@@ -1,0 +1,182 @@
+<?php
+/**
+ * Import / Export settings for OneClick WP Hello.
+ *
+ * Provides:
+ *  - Export: download all plugin settings + agents as a JSON file
+ *  - Import: upload a JSON file to restore settings
+ *  - Reset:  restore all settings to plugin defaults (with confirmation)
+ *
+ * All actions are nonce-protected and capability-checked.
+ *
+ * @package    OneClick_WP_Hello
+ * @author     Walter Pinem
+ * @link       https://walterpinem.me
+ * @copyright  Copyright (c) 2019–2026, Walter Pinem
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Class OCWAHELLO_ImportExport
+ */
+class OCWAHELLO_ImportExport {
+
+	/** @var OCWAHELLO_Settings */
+	private $settings;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param OCWAHELLO_Settings $settings Settings instance.
+	 */
+	public function __construct( OCWAHELLO_Settings $settings ) {
+		$this->settings = $settings;
+		add_action( 'admin_init', array( $this, 'handle_export' ) );
+		add_action( 'admin_init', array( $this, 'handle_import' ) );
+		add_action( 'admin_init', array( $this, 'handle_reset' ) );
+	}
+
+	// -----------------------------------------------------------------------
+	// Export
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Handle the export download request.
+	 * Triggered by a form POST with action=ocwahello_export.
+	 */
+	public function handle_export() {
+		if ( ! isset( $_POST['ocwahello_export_nonce'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( $_POST['ocwahello_export_nonce'] ), 'ocwahello_export' ) ) {
+			return;
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$export = array(
+			'plugin'   => 'oneclick-wp-hello',
+			'version'  => OCWAHELLO_VERSION,
+			'exported' => gmdate( 'Y-m-d H:i:s' ),
+			'settings' => get_option( OCWAHELLO_Settings::OPTION_KEY, array() ),
+			'agents'   => OCWAHELLO_Agents::get_all(),
+		);
+
+		$filename = 'ocwahello-settings-' . gmdate( 'Y-m-d' ) . '.json';
+
+		header( 'Content-Type: application/json; charset=utf-8' );
+		header( 'Content-Disposition: attachment; filename="' . $filename . '"' );
+		header( 'Cache-Control: no-cache, no-store, must-revalidate' );
+		header( 'Pragma: no-cache' );
+		header( 'Expires: 0' );
+
+		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		echo wp_json_encode( $export, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE );
+		exit;
+	}
+
+	// -----------------------------------------------------------------------
+	// Import
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Handle the import upload request.
+	 * Triggered by a form POST with action=ocwahello_import.
+	 */
+	public function handle_import() {
+		if ( ! isset( $_POST['ocwahello_import_nonce'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( $_POST['ocwahello_import_nonce'] ), 'ocwahello_import' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'oneclick-whatsapp-hello' ) );
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'oneclick-whatsapp-hello' ) );
+		}
+
+		if ( empty( $_FILES['ocwahello_import_file']['tmp_name'] ) ) {
+			add_settings_error( 'ocwahello_import', 'no_file', esc_html__( 'No file selected.', 'oneclick-whatsapp-hello' ), 'error' );
+			set_transient( 'settings_errors', get_settings_errors(), 30 );
+			wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=import_error' ) );
+			exit;
+		}
+
+		// Validate file extension.
+		$file_type = wp_check_filetype( $_FILES['ocwahello_import_file']['name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		if ( 'json' !== $file_type['ext'] ) {
+			add_settings_error( 'ocwahello_import', 'bad_type', esc_html__( 'Invalid file type. Please upload a .json file.', 'oneclick-whatsapp-hello' ), 'error' );
+			set_transient( 'settings_errors', get_settings_errors(), 30 );
+			wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=import_error' ) );
+			exit;
+		}
+
+		// Read and decode — validate JSON is well-formed.
+		$raw  = file_get_contents( $_FILES['ocwahello_import_file']['tmp_name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput, WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents
+		$data = json_decode( $raw, true );
+
+		if ( JSON_ERROR_NONE !== json_last_error() || ! is_array( $data ) ) {
+			add_settings_error( 'ocwahello_import', 'bad_json', esc_html__( 'The file could not be parsed. Please upload a valid JSON file exported from OneClick WP Hello.', 'oneclick-whatsapp-hello' ), 'error' );
+			set_transient( 'settings_errors', get_settings_errors(), 30 );
+			wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=import_error' ) );
+			exit;
+		}
+
+		if ( empty( $data['plugin'] ) || 'oneclick-wp-hello' !== $data['plugin'] ) {
+			add_settings_error( 'ocwahello_import', 'bad_data', esc_html__( 'Invalid settings file. Please use a file exported from OneClick WP Hello.', 'oneclick-whatsapp-hello' ), 'error' );
+			set_transient( 'settings_errors', get_settings_errors(), 30 );
+			wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=import_error' ) );
+			exit;
+		}
+
+		// Import settings — strip any keys not in DEFAULTS (allowlist) then fill gaps with defaults.
+		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
+			$allowed = array_intersect_key( $data['settings'], OCWAHELLO_Settings::DEFAULTS );
+			$clean   = wp_parse_args( $allowed, OCWAHELLO_Settings::DEFAULTS );
+			update_option( OCWAHELLO_Settings::OPTION_KEY, $clean );
+		}
+
+		// Import agents.
+		if ( isset( $data['agents'] ) && is_array( $data['agents'] ) ) {
+			$clean_agents = array();
+			foreach ( $data['agents'] as $raw_agent ) {
+				if ( is_array( $raw_agent ) ) {
+					$clean_agents[] = OCWAHELLO_Agents::sanitize_agent( $raw_agent );
+				}
+			}
+			OCWAHELLO_Agents::save_all( $clean_agents );
+		}
+
+		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=imported' ) );
+		exit;
+	}
+
+	// -----------------------------------------------------------------------
+	// Reset
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Handle the reset-to-defaults request.
+	 */
+	public function handle_reset() {
+		if ( ! isset( $_POST['ocwahello_reset_nonce'] ) ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( $_POST['ocwahello_reset_nonce'] ), 'ocwahello_reset' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'oneclick-whatsapp-hello' ) );
+		}
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'Insufficient permissions.', 'oneclick-whatsapp-hello' ) );
+		}
+
+		update_option( OCWAHELLO_Settings::OPTION_KEY, OCWAHELLO_Settings::DEFAULTS );
+		OCWAHELLO_Agents::save_all( array() );
+
+		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=reset' ) );
+		exit;
+	}
+}

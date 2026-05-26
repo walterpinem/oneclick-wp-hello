@@ -1,0 +1,343 @@
+<?php
+/**
+ * Agents manager for OneClick WP Hello.
+ *
+ * Stores multiple WhatsApp contact profiles (agents) as a single
+ * serialised array under the option key `ocwahello_agents`.
+ *
+ * Each agent can be assigned an optional shift schedule (days + open/close
+ * time).  Agents without a shift are always available.  When shift
+ * scheduling is enabled globally, the floating button popup auto-filters
+ * to show only agents whose shift is currently active.  If no agents are
+ * on shift the offline behaviour configured in the Availability tab applies.
+ *
+ * When only one active agent is on shift the popup is skipped and the
+ * button links directly to that agent's WhatsApp (handled client-side by
+ * ocwahello-availability.js).
+ *
+ * Agent data structure (per agent):
+ *   name         string  Display name
+ *   role         string  Role/title label
+ *   phone        string  Digits-only phone with country code
+ *   message      string  Custom pre-filled message (overrides global)
+ *   avatar       int     Attachment ID of the agent avatar (0 = none)
+ *   active       string  'yes' or '' — allows disabling without deleting
+ *   shift_enable string  'yes' = use shift hours; '' = always available
+ *   shift_days   array   e.g. ['mon','tue','wed','thu','fri']
+ *   shift_open   string  HH:MM  e.g. '09:00'
+ *   shift_close  string  HH:MM  e.g. '17:00'
+ *
+ * @package    OneClick_WP_Hello
+ * @author     Walter Pinem
+ * @link       https://walterpinem.me
+ * @copyright  Copyright (c) 2019–2026, Walter Pinem
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Class OCWAHELLO_Agents
+ */
+class OCWAHELLO_Agents {
+
+	/** WordPress option key for the agents array. */
+	const OPTION_KEY = 'ocwahello_agents';
+
+	/** Valid short day keys. */
+	const VALID_DAYS = array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' );
+
+	/** @var OCWAHELLO_Settings */
+	private $settings;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param OCWAHELLO_Settings $settings Settings instance.
+	 */
+	public function __construct( OCWAHELLO_Settings $settings ) {
+		$this->settings = $settings;
+	}
+
+	// -----------------------------------------------------------------------
+	// Data access
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Return all saved agents (active and inactive).
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function get_all() {
+		$agents = get_option( self::OPTION_KEY, array() );
+		return is_array( $agents ) ? $agents : array();
+	}
+
+	/**
+	 * Return only active agents (active === 'yes').
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	public static function get_active() {
+		return array_values(
+			array_filter(
+				self::get_all(),
+				static function ( $agent ) {
+					return isset( $agent['active'] ) && 'yes' === $agent['active'];
+				}
+			)
+		);
+	}
+
+	/**
+	 * Return a single agent by 1-based index (as used in the shortcode).
+	 * Returns null if the index is out of range or the agent is inactive.
+	 *
+	 * @param  int $index 1-based agent index.
+	 * @return array<string,mixed>|null
+	 */
+	public static function get_by_index( $index ) {
+		$all = self::get_all();
+		$idx = (int) $index - 1;
+		if ( $idx < 0 || ! isset( $all[ $idx ] ) ) {
+			return null;
+		}
+		$agent = $all[ $idx ];
+		return ( isset( $agent['active'] ) && 'yes' === $agent['active'] ) ? $agent : null;
+	}
+
+	/**
+	 * Save the full agents array.
+	 *
+	 * @param array<int,array<string,mixed>> $agents
+	 */
+	public static function save_all( array $agents ) {
+		update_option( self::OPTION_KEY, $agents );
+	}
+
+	/**
+	 * Sanitize a single agent row submitted from the admin form.
+	 *
+	 * @param  array $raw Raw $_POST agent data.
+	 * @return array<string,mixed> Sanitized agent array.
+	 */
+	public static function sanitize_agent( array $raw ) {
+		return array(
+			'name'         => sanitize_text_field( $raw['name'] ?? '' ),
+			'role'         => sanitize_text_field( $raw['role'] ?? '' ),
+			'phone'        => preg_replace( '/[^0-9]/', '', (string) ( $raw['phone'] ?? '' ) ),
+			'message'      => sanitize_textarea_field( $raw['message'] ?? '' ),
+			'avatar'       => absint( $raw['avatar'] ?? 0 ),
+			'active'       => ( isset( $raw['active'] ) && 'yes' === $raw['active'] ) ? 'yes' : '',
+			'shift_enable' => ( isset( $raw['shift_enable'] ) && 'yes' === $raw['shift_enable'] ) ? 'yes' : '',
+			'shift_days'   => self::sanitize_shift_days( $raw['shift_days'] ?? array() ),
+			'shift_open'   => self::sanitize_time( $raw['shift_open'] ?? '09:00', '09:00' ),
+			'shift_close'  => self::sanitize_time( $raw['shift_close'] ?? '17:00', '17:00' ),
+		);
+	}
+
+	/**
+	 * Sanitize an array of shift day keys.
+	 *
+	 * @param  mixed $raw Raw input (should be array of strings).
+	 * @return array<string>
+	 */
+	private static function sanitize_shift_days( $raw ) {
+		if ( ! is_array( $raw ) ) {
+			return array();
+		}
+		$valid = self::VALID_DAYS;
+		return array_values(
+			array_filter(
+				array_map( 'sanitize_key', $raw ),
+				static function ( $d ) use ( $valid ) {
+					return in_array( $d, $valid, true );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Sanitize a time string (HH:MM, 24-hour).
+	 *
+	 * @param  mixed  $value    Raw input.
+	 * @param  string $fallback Fallback value when input is invalid.
+	 * @return string
+	 */
+	private static function sanitize_time( $value, $fallback = '09:00' ) {
+		$value = (string) $value;
+		return preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $value ) ? $value : $fallback;
+	}
+
+	/**
+	 * Delete all agents. Called on uninstall.
+	 */
+	public static function delete_all() {
+		delete_option( self::OPTION_KEY );
+	}
+
+	// -----------------------------------------------------------------------
+	// JS config
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Return per-agent shift configuration for the frontend JS.
+	 * Called by OCWAHELLO_Availability::get_schedule_for_js().
+	 *
+	 * @return array<int,array>
+	 */
+	public static function get_agents_for_js() {
+		$agents = self::get_active();
+		$result = array();
+		foreach ( $agents as $i => $agent ) {
+			$result[] = array(
+				'index'       => $i,
+				'shiftEnable' => 'yes' === ( $agent['shift_enable'] ?? '' ),
+				'shiftDays'   => $agent['shift_days']  ?? array(),
+				'shiftOpen'   => $agent['shift_open']  ?? '09:00',
+				'shiftClose'  => $agent['shift_close'] ?? '17:00',
+			);
+		}
+		return $result;
+	}
+
+	// -----------------------------------------------------------------------
+	// Frontend rendering
+	// -----------------------------------------------------------------------
+
+	/**
+	 * Render the floating button area in multi-agent popup mode.
+	 *
+	 * All active agents are rendered into the popup HTML.  The JS
+	 * (ocwahello-availability.js) then hides any agents whose shift
+	 * is not currently active at runtime.
+	 *
+	 * Each <li> carries data-agent-index (0-based) and data-agent-url
+	 * so the JS can filter and, when only one agent remains, redirect
+	 * directly without showing the popup.
+	 *
+	 * @param OCWAHELLO_Settings $settings Settings instance.
+	 * @param string             $position 'left' or 'right'.
+	 * @param string             $target   '_blank' or '_self'.
+	 */
+	public static function render_floating_popup( OCWAHELLO_Settings $settings, $position, $target ) {
+		$active_agents = self::get_active();
+
+		if ( empty( $active_agents ) ) {
+			return;
+		}
+
+		$position_css     = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
+		$target_attr      = ocwahello_target_attr( $target );
+		$tooltip_side_css = ( 'left' === $position ) ? 'left:85px;' : 'right:85px;';
+		$popup_side_class = ( 'left' === $position ) ? 'ocwahello-popup--left' : 'ocwahello-popup--right';
+
+		// Style templates.
+		$btn_style        = ocwahello_sanitize_floating_btn_style( $settings->get( 'floating_button_style', 'circle' ) );
+		$btn_label        = $settings->get( 'floating_button_label', '' );
+		$btn_extra_class  = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
+		$popup_style       = ocwahello_sanitize_popup_style( $settings->get( 'popup_style', 'classic' ) );
+		$popup_style_class = ( 'classic' !== $popup_style ) ? ' ocwahello-popup--style-' . $popup_style : '';
+
+		// Tooltip — disabled for pill style (label text serves the same purpose).
+		$tooltip_enabled  = $settings->get( 'floating_tooltip_enable' );
+		$tooltip_text     = $settings->get( 'floating_tooltip' );
+		$show_tooltip     = ( 'yes' === $tooltip_enabled && '' !== $tooltip_text && 'pill' !== $btn_style );
+		?>
+		<div class="ocwahello-floating-wrap" id="ocwahello-agents-wrap">
+
+			<?php /* Floating trigger button */ ?>
+			<button type="button"
+			        class="floating_button<?php echo esc_attr( $btn_extra_class ); ?> ocwahello-agents-trigger"
+			        aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
+			        aria-expanded="false"
+			        aria-controls="ocwahello-agents-popup"
+			        style="<?php echo esc_attr( $position_css ); ?>">
+				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
+					<span class="ocwahello-float-label"><?php echo esc_html( $btn_label ); ?></span>
+				<?php endif; ?>
+			</button>
+
+			<?php /* Optional tooltip */ ?>
+			<?php if ( $show_tooltip ) : ?>
+			<div class="label-container" style="<?php echo esc_attr( $tooltip_side_css ); ?>">
+				<?php if ( 'left' === $position ) : ?>
+					<span class="label-arrow-left"></span>
+					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
+				<?php else : ?>
+					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
+					<span class="label-arrow-right"></span>
+				<?php endif; ?>
+			</div>
+			<?php endif; ?>
+
+			<?php /* Agent selection popup */ ?>
+			<div class="ocwahello-agents-popup <?php echo esc_attr( $popup_side_class . $popup_style_class ); ?>"
+			     id="ocwahello-agents-popup"
+			     role="dialog"
+			     aria-label="<?php esc_attr_e( 'Select a contact', 'oneclick-whatsapp-hello' ); ?>"
+			     aria-hidden="true"
+			     style="<?php echo esc_attr( $position_css ); ?>">
+
+				<div class="ocwahello-popup-header">
+					<span><?php esc_html_e( 'Chat with us', 'oneclick-whatsapp-hello' ); ?></span>
+					<button type="button" class="ocwahello-popup-close" aria-label="<?php esc_attr_e( 'Close', 'oneclick-whatsapp-hello' ); ?>">
+						&times;
+					</button>
+				</div>
+
+				<ul class="ocwahello-agents-list" role="list">
+					<?php foreach ( $active_agents as $i => $agent ) :
+						$phone   = preg_replace( '/[^0-9]/', '', $agent['phone'] );
+						$message = ! empty( $agent['message'] )
+							? $agent['message']
+							: $settings->get( 'floating_message' );
+						$wa_url  = 'https://wa.me/' . $phone;
+						if ( '' !== trim( $message ) ) {
+							$wa_url .= '?text=' . rawurlencode( $message );
+						}
+						?>
+						<li class="ocwahello-agent-item"
+						    role="listitem"
+						    data-agent-index="<?php echo esc_attr( $i ); ?>"
+						    data-agent-url="<?php echo esc_url( $wa_url ); ?>">
+							<a class="ocwahello-agent-link"
+							   href="<?php echo esc_url( $wa_url ); ?>"
+							   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+							   data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
+							   <?php if ( 'yes' === $settings->get( 'variables_enable' ) ) : ?>
+							   data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
+							   data-ocwahello-phone="<?php echo esc_attr( $phone ); ?>"
+							   <?php endif; ?>
+							   aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), $agent['name'] ) ); ?>">
+								<div class="ocwahello-agent-avatar" aria-hidden="true">
+									<?php
+									$avatar_id  = absint( $agent['avatar'] ?? 0 );
+									$avatar_url = $avatar_id ? wp_get_attachment_image_url( $avatar_id, array( 48, 48 ) ) : '';
+									if ( $avatar_url ) {
+										echo '<img src="' . esc_url( $avatar_url ) . '" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">';
+									} else {
+										echo ocwahello_svg_whatsapp( 'ocwahello-agent-avatar-icon', '22px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+									}
+									?>
+								</div>
+								<div class="ocwahello-agent-info">
+									<span class="ocwahello-agent-name"><?php echo esc_html( $agent['name'] ); ?></span>
+									<?php if ( ! empty( $agent['role'] ) ) : ?>
+										<span class="ocwahello-agent-role"><?php echo esc_html( $agent['role'] ); ?></span>
+									<?php endif; ?>
+								</div>
+								<div class="ocwahello-agent-arrow" aria-hidden="true">&#8250;</div>
+							</a>
+						</li>
+					<?php endforeach; ?>
+				</ul>
+			</div>
+
+		</div>
+		<?php
+	}
+}

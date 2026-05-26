@@ -1,0 +1,215 @@
+<?php
+/**
+ * Appearance / style customization for OneClick WP Hello.
+ *
+ * Outputs a single <style> block in wp_head with CSS custom properties
+ * derived from the user's appearance settings.  All button elements
+ * reference these variables, so one block controls everything.
+ *
+ * Settings managed here:
+ *   btn_bg_color       — button background (#25d366 default)
+ *   btn_text_color     — button icon/text color (#ffffff default)
+ *   btn_hover_color    — hover background (#21bd5b default)
+ *   btn_size           — 'small' | 'medium' | 'large'
+ *   btn_border_radius  — 'pill' | 'rounded' | 'square'
+ *   btn_pulse          — '' | 'always' | 'timed'
+ *   btn_pulse_seconds  — seconds before pulse stops (when mode = 'timed')
+ *   btn_shadow         — 'yes' | ''
+ *
+ * @package    OneClick_WP_Hello
+ * @author     Walter Pinem
+ * @link       https://walterpinem.me
+ * @copyright  Copyright (c) 2019–2026, Walter Pinem
+ * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Class OCWAHELLO_Appearance
+ */
+class OCWAHELLO_Appearance {
+
+	/** @var OCWAHELLO_Settings */
+	private $settings;
+
+	/**
+	 * Size map: setting value → pixel dimensions.
+	 *
+	 * btn      — floating button width/height
+	 * icon     — floating button SVG icon width/height
+	 * pad      — shortcode text-button padding (asymmetric — pill/rectangular shape)
+	 * icon_pad — shortcode icon-only button padding (equal on all sides → square → circle)
+	 */
+	const SIZE_MAP = array(
+		'small'  => array( 'btn' => '48px', 'icon' => '24px', 'pad' => '4px 18px', 'icon_pad' => '5px' ),
+		'medium' => array( 'btn' => '60px', 'icon' => '30px', 'pad' => '5px 25px', 'icon_pad' => '8px' ),
+		'large'  => array( 'btn' => '72px', 'icon' => '36px', 'pad' => '7px 32px', 'icon_pad' => '10px' ),
+	);
+
+	/** Border-radius map. */
+	const RADIUS_MAP = array(
+		'pill'    => '50px',
+		'rounded' => '8px',
+		'square'  => '3px',
+	);
+
+	/**
+	 * Constructor.
+	 *
+	 * @param OCWAHELLO_Settings $settings Settings instance.
+	 */
+	public function __construct( OCWAHELLO_Settings $settings ) {
+		$this->settings = $settings;
+		add_action( 'wp_head', array( $this, 'output_styles' ), 20 );
+	}
+
+	/**
+	 * Output the dynamic <style> block.
+	 * Runs at priority 20 so it lands after enqueued stylesheets (printed at ~8).
+	 */
+	public function output_styles() {
+		// ── Shortcode button ─────────────────────────────────────────────────
+		$sc_bg     = $this->sanitize_color( $this->settings->get( 'sc_bg_color',      '#25d366' ) );
+		$sc_text   = $this->sanitize_color( $this->settings->get( 'sc_text_color',    '#ffffff' ) );
+		$sc_hover  = $this->sanitize_color( $this->settings->get( 'sc_hover_color',   '#21bd5b' ) );
+		$sc_size   = $this->settings->get( 'sc_size',          'medium' );
+		$sc_radius = $this->settings->get( 'sc_border_radius', 'pill' );
+		$sc_shadow = $this->settings->get( 'sc_shadow',        'yes' );
+
+		$sc_sv  = self::SIZE_MAP[ $sc_size ]     ?? self::SIZE_MAP['medium'];
+		$sc_rv  = self::RADIUS_MAP[ $sc_radius ] ?? self::RADIUS_MAP['pill'];
+		$sc_shv = ( 'yes' === $sc_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+
+		// ── Floating button ──────────────────────────────────────────────────
+		$fl_bg     = $this->sanitize_color( $this->settings->get( 'btn_bg_color',     '#25d366' ) );
+		$fl_text   = $this->sanitize_color( $this->settings->get( 'btn_text_color',   '#ffffff' ) );
+		$fl_hover  = $this->sanitize_color( $this->settings->get( 'btn_hover_color',  '#21bd5b' ) );
+		$fl_size   = $this->settings->get( 'btn_size',   'medium' );
+		$fl_shadow = $this->settings->get( 'btn_shadow', 'yes' );
+		$pulse     = $this->settings->get( 'btn_pulse',  '' );
+		$tt_bg     = $this->sanitize_color( $this->settings->get( 'tooltip_bg_color',   '#1a1a1a' ) );
+		$tt_text   = $this->sanitize_color( $this->settings->get( 'tooltip_text_color', '#ffffff' ) );
+
+		$fl_sv  = self::SIZE_MAP[ $fl_size ] ?? self::SIZE_MAP['medium'];
+		$fl_shv = ( 'yes' === $fl_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+
+		// ── Share button ─────────────────────────────────────────────────────
+		$sh_bg     = $this->sanitize_color( $this->settings->get( 'share_bg_color',      '#25d366' ) );
+		$sh_text   = $this->sanitize_color( $this->settings->get( 'share_text_color',    '#ffffff' ) );
+		$sh_hover  = $this->sanitize_color( $this->settings->get( 'share_hover_color',   '#21bd5b' ) );
+		$sh_size   = $this->settings->get( 'share_size',          'medium' );
+		$sh_radius = $this->settings->get( 'share_border_radius', 'pill' );
+		$sh_shadow = $this->settings->get( 'share_shadow',        'yes' );
+
+		$sh_sv  = self::SIZE_MAP[ $sh_size ]     ?? self::SIZE_MAP['medium'];
+		$sh_rv  = self::RADIUS_MAP[ $sh_radius ] ?? self::RADIUS_MAP['pill'];
+		$sh_shv = ( 'yes' === $sh_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+
+		$css = "
+/* ── Shortcode button (text variants) ──────────────────────────────────── */
+.wa-hello-button,.gdpr_wa_button_input,.shortcode_wa_button,
+.gdpr_wa_button_input_nt,.shortcode_gdpr_nt {
+	background: {$sc_bg} !important;
+	color: {$sc_text} !important;
+	border-radius: {$sc_rv} !important;
+	box-shadow: {$sc_shv} !important;
+	padding: {$sc_sv['pad']} !important;
+}
+/* Icon-only shortcode link — equal padding keeps it square so border-radius circles it */
+.shortcode_wa_button_nt {
+	background: {$sc_bg} !important;
+	color: {$sc_text} !important;
+	border-radius: {$sc_rv} !important;
+	box-shadow: {$sc_shv} !important;
+	padding: {$sc_sv['icon_pad']} !important;
+}
+.wa-hello-class:hover,.wa-hello-button:hover,.shortcode_wa_button:hover,
+.shortcode_wa_button_nt:hover,.gdpr_wa_button_input:hover,.gdpr_wa_button_input_nt:hover {
+	background: {$sc_hover} !important;
+}
+
+/* ── Floating button ────────────────────────────────────────────────────── */
+.floating_button {
+	background-color: {$fl_bg} !important;
+	color: {$fl_text} !important;
+	width: {$fl_sv['btn']} !important;
+	height: {$fl_sv['btn']} !important;
+	border-radius: 50px !important;
+	box-shadow: {$fl_shv} !important;
+}
+.floating_button:hover {
+	background-color: {$fl_hover} !important;
+}
+.floating_button .ocwahello-float-icon,
+.floating_button .ocwahello-float-icon svg {
+	width: {$fl_sv['icon']} !important;
+	height: {$fl_sv['icon']} !important;
+}
+/* Pill: width must expand to fit label — two-class specificity overrides the size rule above */
+.floating_button.floating_button--pill {
+	width: auto !important;
+	min-width: {$fl_sv['btn']} !important;
+	height: {$fl_sv['btn']} !important;
+	border-radius: 40px !important;
+	padding: 0 20px 0 14px !important;
+	gap: 10px !important;
+}
+/* Square: restore square corners — two-class specificity overrides border-radius above */
+.floating_button.floating_button--square {
+	border-radius: 16px !important;
+}
+
+/* ── Share button ───────────────────────────────────────────────────────── */
+.ocwahello-share-button {
+	background: {$sh_bg} !important;
+	color: {$sh_text} !important;
+	border-radius: {$sh_rv} !important;
+	box-shadow: {$sh_shv} !important;
+	padding: {$sh_sv['pad']} !important;
+}
+.ocwahello-share-btn:hover .ocwahello-share-button {
+	background: {$sh_hover} !important;
+}
+
+/* ── Floating button tooltip ────────────────────────────────────────────── */
+.label-text        { background: {$tt_bg}   !important; color: {$tt_text} !important; }
+.label-arrow-left  { border-right-color: {$tt_bg} !important; }
+.label-arrow-right { border-left-color:  {$tt_bg} !important; }
+
+/* ── Agent popup accent colours (follow floating button colour) ─────────── */
+.ocwahello-agent-avatar { background: {$fl_bg} !important; }
+.ocwahello-popup-header { background: {$fl_bg} !important; }
+.ocwahello-agent-arrow  { color: {$fl_bg} !important; }
+";
+
+		// Pulse animation.
+		if ( 'always' === $pulse || 'timed' === $pulse ) {
+			$css .= "
+@keyframes ocwahello-pulse {
+	0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.5); }
+	70%  { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
+	100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+}
+.floating_button.ocwahello-pulse-active {
+	animation: ocwahello-pulse 1.8s ease-out infinite;
+}
+";
+		}
+
+		echo '<style id="ocwahello-appearance">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/**
+	 * Sanitize a hex color value.
+	 *
+	 * @param  string $color Raw color string.
+	 * @return string        Sanitized hex color or the default green.
+	 */
+	private function sanitize_color( $color ) {
+		$color = sanitize_hex_color( $color );
+		return $color ?: '#25d366';
+	}
+}

@@ -1,0 +1,32 @@
+{
+	"apiVersion": 3,
+	"name": "oneclick-wp-hello/wa-hello-contact",
+	"version": "1.0.0",
+	"title": "WhatsApp Contact Button",
+	"category": "widgets",
+	"icon": "format-chat",
+	"description": "Display a WhatsApp contact button. Equivalent to the [wa-hello] shortcode.",
+	"keywords": [ "whatsapp", "contact", "chat", "button" ],
+	"textdomain": "oneclick-whatsapp-hello",
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php",
+	"supports": {
+		"html": false,
+		"align": [ "left", "center", "right" ]
+	},
+	"attributes": {
+		"agent": {
+			"type": "string",
+			"default": ""
+		},
+		"preview": {
+			"type": "boolean",
+			"default": false
+		}
+	},
+	"example": {
+		"attributes": {
+			"preview": true
+		}
+	}
+}
