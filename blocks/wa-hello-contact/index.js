@@ -1,72 +1,63 @@
 /**
- * WhatsApp Contact Button — Block Editor Script
+ * WhatsApp Contact Button: the block in the editor.
  *
- * Registers the block in the editor with a live preview placeholder.
- * The actual rendering is handled server-side via render.php.
+ * The button itself is made by render.php, in the editor too.
  *
  * @package OneClick_WP_Hello
  * @since   1.0.0
  */
-
-( function ( blocks, element, blockEditor, components, i18n ) {
+( function ( wp ) {
 	'use strict';
 
-	var el          = element.createElement;
-	var __          = i18n.__;
-	var useBlockProps = blockEditor.useBlockProps;
-	var InspectorControls = blockEditor.InspectorControls;
-	var PanelBody   = components.PanelBody;
-	var TextControl = components.TextControl;
+	var el     = wp.element.createElement;
+	var __     = wp.i18n.__;
+	var editor = wp.blockEditor;
+	var ui     = wp.components;
+	var agents = ( window.ocwahelloBlocks || {} ).agents || [];
+	var Render = wp.serverSideRender.ServerSideRender || wp.serverSideRender;
 
-	blocks.registerBlockType( 'oneclick-wp-hello/wa-hello-contact', {
-
+	wp.blocks.registerBlockType( 'oneclick-wp-hello/wa-hello-contact', {
 		edit: function ( props ) {
-			var blockProps = useBlockProps( {
-				className: 'ocwahello-block-preview',
-			} );
-			var agent = props.attributes.agent;
+			var a = props.attributes;
 
-			return el(
-				'div',
-				blockProps,
-				el(
-					InspectorControls,
-					null,
-					el(
-						PanelBody,
-						{ title: __( 'Button Settings', 'oneclick-whatsapp-hello' ), initialOpen: true },
-						el( TextControl, {
-							label: __( 'Agent Number (optional)', 'oneclick-whatsapp-hello' ),
-							help:  __( 'Enter a 1-based agent number to target a specific agent, e.g. 2. Leave blank to use global settings.', 'oneclick-whatsapp-hello' ),
-							value: agent,
-							onChange: function ( val ) {
-								props.setAttributes( { agent: val } );
-							},
-						} )
+			function field( type, name, label, help, more ) {
+				return el( type, Object.assign( {
+					key: name,
+					label: label,
+					help: help,
+					value: a[ name ],
+					onChange: function ( value ) {
+						var change = {};
+						change[ name ] = value;
+						props.setAttributes( change );
+					},
+					__next40pxDefaultSize: true,
+					__nextHasNoMarginBottom: true,
+				}, more ) );
+			}
+
+			var choices = [ { value: '', label: __( 'None, use a number', 'oneclick-whatsapp-hello' ) } ].concat( agents );
+			if ( a.agent && ! agents.some( function ( agent ) { return agent.value === a.agent; } ) ) {
+				choices.push( { value: a.agent, label: a.agent } ); // Switched off or removed since.
+			}
+
+			return el( 'div', editor.useBlockProps(),
+				el( editor.BlockControls, { group: 'block' },
+					el( editor.AlignmentControl, {
+						value: a.align,
+						onChange: function ( value ) { props.setAttributes( { align: value || '' } ); },
+					} )
+				),
+				el( editor.InspectorControls, null,
+					el( ui.PanelBody, { title: __( 'Button', 'oneclick-whatsapp-hello' ) },
+						choices.length > 1 && field( ui.SelectControl, 'agent', __( 'Agent', 'oneclick-whatsapp-hello' ), '', { options: choices } ),
+						! a.agent && field( ui.TextControl, 'phone', __( 'WhatsApp number', 'oneclick-whatsapp-hello' ), __( 'With the country code. Leave empty to use the number from the settings.', 'oneclick-whatsapp-hello' ) ),
+						field( ui.TextControl, 'text', __( 'Button text', 'oneclick-whatsapp-hello' ), a.agent ? __( 'Leave empty to show only the icon.', 'oneclick-whatsapp-hello' ) : __( 'Leave empty to use the text from the settings.', 'oneclick-whatsapp-hello' ) ),
+						field( ui.TextareaControl, 'message', __( 'Message', 'oneclick-whatsapp-hello' ), __( 'Leave empty to use the message from the settings. Variables such as {page_title} work here too.', 'oneclick-whatsapp-hello' ), { __next40pxDefaultSize: undefined } )
 					)
 				),
-				el(
-					'div',
-					{ className: 'ocwahello-block-placeholder' },
-					el( 'span', { className: 'ocwahello-block-icon', 'aria-hidden': 'true' }, '💬' ),
-					el( 'span', null, __( 'WhatsApp Contact Button', 'oneclick-whatsapp-hello' ) ),
-					agent
-						? el( 'span', { className: 'ocwahello-block-meta' }, __( 'Agent:', 'oneclick-whatsapp-hello' ) + ' ' + agent )
-						: null
-				)
+				el( Render, { block: props.name, attributes: a } )
 			);
 		},
-
-		// No save — server-side rendered.
-		save: function () {
-			return null;
-		},
 	} );
-
-} )(
-	window.wp.blocks,
-	window.wp.element,
-	window.wp.blockEditor,
-	window.wp.components,
-	window.wp.i18n
-);
+} )( window.wp );

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts and numbers that WPML and Polylang can have per language. -->
+<wpml-config>
+	<admin-texts>
+		<key name="ocwahello_settings">
+			<key name="whatsapp_number" />
+			<key name="shortcode_text_button" />
+			<key name="shortcode_message" />
+			<key name="gdpr_message" />
+			<key name="floating_message" />
+			<key name="floating_tooltip" />
+			<key name="floating_button_label" />
+			<key name="share_button_text" />
+			<key name="share_message_template" />
+			<key name="teaser_message" />
+			<key name="availability_offline_message" />
+		</key>
+		<key name="ocwahello_agents">
+			<key name="*">
+				<key name="role" />
+				<key name="phone" />
+				<key name="message" />
+			</key>
+		</key>
+	</admin-texts>
+	<shortcodes>
+		<shortcode>
+			<tag>wa-hello</tag>
+			<attributes>
+				<attribute>phone</attribute>
+				<attribute>text</attribute>
+				<attribute>message</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>wa-hello-share</tag>
+			<attributes>
+				<attribute>text</attribute>
+				<attribute>template</attribute>
+			</attributes>
+		</shortcode>
+	</shortcodes>
+	<gutenberg-blocks>
+		<gutenberg-block type="oneclick-wp-hello/wa-hello-contact" translate="1">
+			<key name="phone" />
+			<key name="text" />
+			<key name="message" />
+		</gutenberg-block>
+		<gutenberg-block type="oneclick-wp-hello/wa-hello-share" translate="1">
+			<key name="text" />
+			<key name="template" />
+		</gutenberg-block>
+	</gutenberg-blocks>
+</wpml-config>

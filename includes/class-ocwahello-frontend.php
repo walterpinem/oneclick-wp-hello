@@ -350,6 +350,7 @@ class OCWAHELLO_Frontend {
 		if ( ! $page ) {
 			return '';
 		}
+		$page = apply_filters( 'wpml_object_id', $page->ID, 'page', true ); // Its translation, with WPML or Polylang.
 
 		return sprintf(
 			'<a href="%s" target="_blank" rel="noopener noreferrer"><strong>%s</strong></a>',

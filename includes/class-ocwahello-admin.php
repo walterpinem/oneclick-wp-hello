@@ -111,6 +111,22 @@ class OCWAHELLO_Admin {
 			$enqueue( 'ocwahello-admin-appearance', 'admin-appearance.js' );
 		}
 
+		if ( in_array( $tab, array( 'button_config', 'agents' ), true ) ) {
+			if ( 'button_config' === $tab ) {
+				$enqueue( 'ocwahello-qrcode', 'vendor/qrcode-generator/qrcode.js' );
+			}
+			$enqueue( 'ocwahello-admin-number', 'admin-number.js' );
+			wp_localize_script( 'ocwahello-admin-number', 'ocwahelloNumber', array(
+				'letters'   => __( 'Type only the number, no letters or links.', 'oneclick-whatsapp-hello' ),
+				'zero'      => __( 'Start with the country code instead of 0. For Indonesia, 0812... becomes 62812...', 'oneclick-whatsapp-hello' ),
+				'tooShort'  => __( 'Too short. Does it have the country code in front?', 'oneclick-whatsapp-hello' ),
+				'tooLong'   => __( 'Too long. A number has at most 15 digits, country code included.', 'oneclick-whatsapp-hello' ),
+				'test'      => __( 'Test', 'oneclick-whatsapp-hello' ),
+				'qrTitle'   => __( 'QR code of the link', 'oneclick-whatsapp-hello' ),
+				'qrCaption' => __( 'Scan it to test the number with your phone.', 'oneclick-whatsapp-hello' ),
+			) );
+		}
+
 		// Variable buttons: any tab with a message field.
 		if ( in_array( $tab, array( 'button_config', 'floating_button', 'agents', 'share_button' ), true ) ) {
 			$enqueue( 'ocwahello-admin-variables', 'admin-variables.js' );
@@ -843,9 +859,7 @@ class OCWAHELLO_Admin {
 	private function render_shortcode_builder() {
 		$this->card_open( 'shortcode', __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ), __( 'For a button that differs from the defaults above. Copy the shortcode into any post, page or widget. Nothing here is saved.', 'oneclick-whatsapp-hello' ) );
 		// Numbered like the shortcode does: inactive agents count, but can't be chosen.
-		$agents = array_filter( OCWAHELLO_Agents::get_all(), static function ( $agent ) {
-			return 'yes' === ( $agent['active'] ?? '' );
-		} );
+		$agents = OCWAHELLO_Agents::get_choices();
 		?>
 		<div class="ocwahello-sc-builder">
 			<div class="ocwahello-sc-config">
@@ -854,8 +868,8 @@ class OCWAHELLO_Admin {
 					<label for="sb-agent"><?php esc_html_e( 'Agent', 'oneclick-whatsapp-hello' ); ?></label>
 					<select id="sb-agent">
 						<option value=""><?php esc_html_e( 'None, use a number', 'oneclick-whatsapp-hello' ); ?></option>
-						<?php foreach ( $agents as $i => $agent ) : ?>
-						<option value="<?php echo esc_attr( $i + 1 ); ?>"><?php echo esc_html( implode( ', ', array_filter( array( $agent['name'], $agent['role'] ) ) ) ?: ( $i + 1 ) ); ?></option>
+						<?php foreach ( $agents as $agent ) : ?>
+						<option value="<?php echo esc_attr( $agent['value'] ); ?>"><?php echo esc_html( $agent['label'] ); ?></option>
 						<?php endforeach; ?>
 					</select>
 				</div>

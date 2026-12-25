@@ -1,33 +1,13 @@
-/* ---------------------------------------------------------------------------
-   OneClick WP Hello — Block Editor Styles
-   Shown only inside the Gutenberg editor, not on the frontend.
-   --------------------------------------------------------------------------- */
+/* OneClick WP Hello: only in the block editor. The buttons themselves use main-style.css. */
 
-.ocwahello-block-preview {
-	display: inline-flex;
+/* A click selects the block instead of opening WhatsApp. */
+.wp-block-oneclick-wp-hello-wa-hello-contact a,
+.wp-block-oneclick-wp-hello-wa-hello-share a {
+	pointer-events: none;
 }
 
-.ocwahello-block-placeholder {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	background: #25d366;
-	color: #ffffff;
-	border-radius: 5px;
-	padding: 6px 20px;
-	font-size: 14px;
-	font-weight: 600;
-	cursor: default;
-	user-select: none;
-}
-
-.ocwahello-block-icon {
-	font-size: 18px;
-	line-height: 1;
-}
-
-.ocwahello-block-meta {
-	font-size: 11px;
-	opacity: 0.8;
-	margin-left: 4px;
+/* Buttons for phones or computers only: always visible while editing. */
+.wp-block-oneclick-wp-hello-wa-hello-share .ocwahello-only-mobile,
+.wp-block-oneclick-wp-hello-wa-hello-share .ocwahello-only-desktop {
+	display: block !important;
 }

@@ -1650,6 +1650,41 @@ form + .owh-settings-card {
 	}
 }
 
+/* Number check, under a number field ---------------------------------------- */
+
+.owh-number {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	font-size: 13px;
+	gap: 8px 10px;
+}
+
+.owh-number:not(:empty) {
+	margin-block-start: 8px;
+}
+
+.owh-number--wrong {
+	color: #b3331b;
+	font-weight: 600;
+}
+
+.owh-number__qr {
+	align-items: center;
+	color: var(--owh-muted);
+	display: flex;
+	flex-basis: 100%;
+	gap: 14px;
+}
+
+.owh-number__qr svg {
+	border: 1px solid var(--owh-line);
+	border-radius: 8px;
+	flex: none;
+	height: 112px;
+	width: 112px;
+}
+
 /* A file field in the look of the secondary button. */
 
 .owh-settings-content input[type="file"] {

@@ -64,6 +64,14 @@ class OCWAHELLO_Appearance {
 	public function __construct( OCWAHELLO_Settings $settings ) {
 		$this->settings = $settings;
 		add_action( 'wp_head', array( $this, 'output_styles' ), 20 );
+		add_action( 'enqueue_block_assets', array( $this, 'add_editor_styles' ), 20 );
+	}
+
+	/** The same rules for the blocks in the editor. */
+	public function add_editor_styles() {
+		if ( is_admin() ) {
+			wp_add_inline_style( 'ocwahello-main', $this->get_css() );
+		}
 	}
 
 	/**
@@ -71,6 +79,15 @@ class OCWAHELLO_Appearance {
 	 * Runs at priority 20 so it lands after enqueued stylesheets (printed at ~8).
 	 */
 	public function output_styles() {
+		echo '<style id="ocwahello-appearance">' . $this->get_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- colours are checked, the rest is fixed text.
+	}
+
+	/**
+	 * The rules for the chosen colours, sizes, corners, shadows and pulse.
+	 *
+	 * @return string
+	 */
+	private function get_css() {
 		// ── Shortcode button ─────────────────────────────────────────────────
 		$sc_bg     = $this->sanitize_color( $this->settings->get( 'sc_bg_color',      '#25d366' ) );
 		$sc_text   = $this->sanitize_color( $this->settings->get( 'sc_text_color',    '#ffffff' ) );
@@ -207,7 +224,7 @@ class OCWAHELLO_Appearance {
 ';
 		}
 
-		echo '<style id="ocwahello-appearance">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		return $css;
 	}
 
 	/**

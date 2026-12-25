@@ -72,6 +72,9 @@ function ocwahello_init() {
 	$settings   = OCWAHELLO_Settings::get_instance();
 	$visibility = new OCWAHELLO_Visibility( $settings );
 
+	// Polylang knows the visitor's language only now, and translates the texts as they are read.
+	add_action( 'wp', array( $settings, 'reload' ), 0 );
+
 	new OCWAHELLO_Frontend( $settings, $visibility );
 	new OCWAHELLO_Share( $settings );
 	new OCWAHELLO_Appearance( $settings );
@@ -103,14 +106,24 @@ function ocwahello_register_blocks() {
 add_action( 'init', 'ocwahello_register_blocks' );
 
 /**
- * Enqueue shared editor stylesheet for both blocks.
+ * The buttons look the same in the editor as on the site (colours: OCWAHELLO_Appearance).
+ */
+function ocwahello_enqueue_block_styles() {
+	if ( is_admin() ) {
+		wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
+		wp_enqueue_style( 'ocwahello-block-editor', OCWAHELLO_PLUGIN_URL . 'blocks/editor.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
+	}
+}
+add_action( 'enqueue_block_assets', 'ocwahello_enqueue_block_styles' );
+
+/**
+ * The agents to choose from in the contact block.
  */
 function ocwahello_enqueue_block_editor_assets() {
-	wp_enqueue_style(
-		'ocwahello-block-editor',
-		OCWAHELLO_PLUGIN_URL . 'blocks/editor.css',
-		array( 'wp-edit-blocks' ),
-		OCWAHELLO_VERSION
+	wp_add_inline_script(
+		generate_block_asset_handle( 'oneclick-wp-hello/wa-hello-contact', 'editorScript' ),
+		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'agents' => OCWAHELLO_Agents::get_choices() ) ) . ';',
+		'before'
 	);
 }
 add_action( 'enqueue_block_editor_assets', 'ocwahello_enqueue_block_editor_assets' );

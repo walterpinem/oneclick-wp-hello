@@ -105,6 +105,22 @@ class OCWAHELLO_Agents {
 	}
 
 	/**
+	 * Active agents to choose from, in the Shortcode Builder and the contact block.
+	 *
+	 * @return array<int,array{value:string,label:string}> Value: the number for the shortcode's agent="".
+	 */
+	public static function get_choices() {
+		$choices = array();
+		foreach ( self::get_all() as $i => $agent ) {
+			if ( 'yes' === ( $agent['active'] ?? '' ) ) {
+				$name      = implode( ', ', array_filter( array( $agent['name'] ?? '', $agent['role'] ?? '' ) ) );
+				$choices[] = array( 'value' => (string) ( $i + 1 ), 'label' => $name ?: (string) ( $i + 1 ) );
+			}
+		}
+		return $choices;
+	}
+
+	/**
 	 * Return a single agent by 1-based index (as used in the shortcode).
 	 * Returns null if the index is out of range or the agent is inactive.
 	 *
