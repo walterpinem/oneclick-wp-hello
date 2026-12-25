@@ -48,6 +48,7 @@ require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-visibility.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-appearance.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-teaser.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-analytics.php';
+require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-report.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-importexport.php';
 
 // Sanitization helpers used by both the class and options.php callbacks.
@@ -199,6 +200,7 @@ function ocwahello_enqueue_frontend_scripts() {
 		wp_enqueue_script( 'ocwahello-analytics', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-analytics.js', array(), OCWAHELLO_VERSION, true );
 		wp_localize_script( 'ocwahello-analytics', 'ocwahelloAnalytics', array(
 			'restUrl'     => esc_url_raw( rest_url( 'ocwahello/v1/track' ) ),
+			'post'        => OCWAHELLO_Visibility::current_post_id(),
 			'ga4Enable'   => 'yes' === $settings->get( 'analytics_ga4_enable' ),
 			'ga4Events'   => array(
 				'shortcode' => sanitize_text_field( $settings->get( 'analytics_ga4_event_shortcode', 'whatsapp_shortcode_click' ) ),

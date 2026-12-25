@@ -65,7 +65,9 @@ Messages can hold variables that are filled in for the page the visitor is on:
 
 ### Click counts
 
-* Counts clicks per kind of button and per agent, on your own site. Off until you switch it on.
+* A report with charts for the last 7 days, 28 days or 3 months, compared with the time before.
+* See which buttons, agents and pages bring you chats, and on which weekday and at what hour.
+* Everything is counted on your own site. Off until you switch it on.
 * Can send an event to Google Analytics 4 or the Facebook Pixel, when your site already has them.
 
 ### Good to know
@@ -74,13 +76,13 @@ Messages can hold variables that are filled in for the page the visitor is on:
 * Works from right to left as well.
 * Export, import and reset the settings on the Advanced tab.
 * Deleting the plugin keeps your settings, unless you ask for them to be removed too.
-* Styles and scripts load only for the features you use. The plugin adds no database tables.
+* Styles and scripts load only for the features you use. The plugin adds one small database table, and only when you count clicks.
 
 ### Privacy
 
 The buttons are plain links to WhatsApp. Nothing is sent to WhatsApp before a visitor clicks.
 
-Click counts are stored on your own site as totals. To keep one visitor from inflating them, a scrambled form of the visitor's IP address is kept for up to a day. The chat teaser sets a cookie when a visitor closes it, so that it stays closed.
+Click counts are stored on your own site: how many clicks per hour, for each button, agent and page. Nothing about the visitor is saved with them. To keep one visitor from inflating them, a scrambled form of the visitor's IP address is kept for up to a day. The chat teaser sets a cookie when a visitor closes it, so that it stays closed.
 
 ### Do you run a WooCommerce store?
 
@@ -176,6 +178,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 **New**
 
 * A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections.
+* A click report: clicks per day against the time before, and the buttons, agents, pages and hours that bring the most. Clicks from before this version have no date, so they are only in the total.
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.
 * The blocks show the real button in the editor and have all options: agent, number, text, message and alignment.
@@ -198,7 +201,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * The share button no longer ends up in excerpts or in other posts listed on a page.
 * Agents can be reached with the keyboard only when the list is open, and a long list scrolls.
 * Next to OneClick Chat to Order, each plugin's buttons keep their own look.
-* Clicks are counted when the chat opens in the same tab, and each click counts once.
+* Clicks are counted when the chat opens in the same tab, and each click counts once, also when several visitors click at the same moment.
 * An agent keeps its shortcode number when you move or remove others.
 * The choice in the editor also counts for the page of posts and the shop page.
 * `{page_title}` on lists of posts, and `{current_date}` in languages where the month changes next to a day.

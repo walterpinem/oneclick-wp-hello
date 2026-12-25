@@ -115,6 +115,10 @@ class OCWAHELLO_Admin {
 			$enqueue( 'ocwahello-admin-appearance', 'admin-appearance.js' );
 		}
 
+		if ( 'analytics' === $tab ) {
+			$enqueue( 'ocwahello-admin-report', 'admin-report.js' );
+		}
+
 		if ( in_array( $tab, array( 'button_config', 'agents' ), true ) ) {
 			if ( 'button_config' === $tab ) {
 				$enqueue( 'ocwahello-qrcode', 'vendor/qrcode-generator/qrcode.js' );
@@ -397,9 +401,10 @@ class OCWAHELLO_Admin {
 				'share'     => __( 'Share Button', 'oneclick-whatsapp-hello' ),
 			),
 			'analytics'       => array(
-				'clicks' => __( 'Clicks', 'oneclick-whatsapp-hello' ),
-				'ga4'    => __( 'Google Analytics 4', 'oneclick-whatsapp-hello' ),
-				'pixel'  => __( 'Facebook Pixel', 'oneclick-whatsapp-hello' ),
+				'report'   => __( 'Report', 'oneclick-whatsapp-hello' ),
+				'settings' => __( 'Settings', 'oneclick-whatsapp-hello' ),
+				'ga4'      => __( 'Google Analytics 4', 'oneclick-whatsapp-hello' ),
+				'pixel'    => __( 'Facebook Pixel', 'oneclick-whatsapp-hello' ),
 			),
 		);
 	}
@@ -433,7 +438,7 @@ class OCWAHELLO_Admin {
 	 * @param  string $section Optional section of the tab.
 	 * @return string Escaped URL.
 	 */
-	private function tab_url( $tab, $section = '' ) {
+	public function tab_url( $tab, $section = '' ) {
 		return esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=' . $tab . ( $section ? '&section=' . $section : '' ) ) );
 	}
 
@@ -535,7 +540,7 @@ class OCWAHELLO_Admin {
 	 * @param string $title       Heading.
 	 * @param string $description Optional first line. May hold links and code.
 	 */
-	private function card_open( $icon, $title, $description = '' ) {
+	public function card_open( $icon, $title, $description = '' ) {
 		echo '<div class="owh-settings-card"><div class="owh-card-header"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" aria-hidden="true"></span><h2>' . esc_html( $title ) . '</h2></div><div class="owh-card-body">';
 		if ( '' !== $description ) {
 			echo '<p class="owh-card-description">' . $this->kses( $description ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -543,7 +548,7 @@ class OCWAHELLO_Admin {
 	}
 
 	/** Close a card. */
-	private function card_close() {
+	public function card_close() {
 		echo '</div></div>';
 	}
 
@@ -586,7 +591,7 @@ class OCWAHELLO_Admin {
 	 *
 	 * @param string $text Text. May hold links and code.
 	 */
-	private function info( $text ) {
+	public function info( $text ) {
 		echo '<div class="owh-notice-info"><span class="dashicons dashicons-info" aria-hidden="true"></span><p>' . $this->kses( $text ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
@@ -887,7 +892,7 @@ class OCWAHELLO_Admin {
 			array( 'share', __( 'Share button', 'oneclick-whatsapp-hello' ), __( 'Readers send your page to the people they choose.', 'oneclick-whatsapp-hello' ) ),
 			array( 'visibility', __( 'Display rules', 'oneclick-whatsapp-hello' ), __( 'Show the floating button everywhere, only on some pages, or everywhere except those.', 'oneclick-whatsapp-hello' ) ),
 			array( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Ask for consent with a tick box and a link to your privacy policy before a chat opens.', 'oneclick-whatsapp-hello' ) ),
-			array( 'chart-bar', __( 'Click counts', 'oneclick-whatsapp-hello' ), __( 'Totals per button and per agent, stored on your own site.', 'oneclick-whatsapp-hello' ) ),
+			array( 'chart-bar', __( 'Click report', 'oneclick-whatsapp-hello' ), __( 'Which buttons, agents, pages and hours bring you chats, counted on your own site.', 'oneclick-whatsapp-hello' ) ),
 		);
 		$this->card_open( 'star-filled', __( 'What you can do with it', 'oneclick-whatsapp-hello' ) );
 		echo '<div class="owh-features">';
@@ -1659,10 +1664,14 @@ class OCWAHELLO_Admin {
 		};
 		$help = __( 'Each event also carries button_type and, for agents, agent_name.', 'oneclick-whatsapp-hello' );
 
+		$this->section_open( 'report' );
+		( new OCWAHELLO_Report( $this ) )->render( $types );
+		$this->section_close();
+
 		$this->form_open( 'analytics' );
 
-		$this->section_open( 'clicks' );
-		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. A scrambled form of the IP address is kept for up to a day, so that one visitor cannot inflate the totals.', 'oneclick-whatsapp-hello' ) );
+		$this->section_open( 'settings' );
+		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Counts clicks per hour, button, agent and page, on your own site. Nothing about the visitor is saved with them. A scrambled form of the IP address is kept for up to a day, so that one visitor cannot inflate the counts.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'analytics_enable', __( 'Count clicks', 'oneclick-whatsapp-hello' ), __( 'Count clicks on the buttons', 'oneclick-whatsapp-hello' ), __( 'Also needed for Google Analytics and Facebook Pixel.', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'analytics_dashboard_widget', __( 'Dashboard', 'oneclick-whatsapp-hello' ), __( 'Show the totals on the WordPress dashboard', 'oneclick-whatsapp-hello' ) );
@@ -1688,29 +1697,11 @@ class OCWAHELLO_Admin {
 		$this->card_close();
 		$this->section_close();
 
-		$this->save_bar();
+		$this->save_bar( '', 'settings ga4 pixel' );
 		echo '</form>';
 
-		$stats = OCWAHELLO_Analytics::get_stats();
-		$row   = static function ( $label, $count ) {
-			echo '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( number_format_i18n( $count ) ) . '</td></tr>';
-		};
-		$this->section_open( 'clicks' );
-		$this->card_open( 'list-view', __( 'Click counts', 'oneclick-whatsapp-hello' ) );
-		echo '<table class="widefat striped owh-counts"><thead><tr><th scope="col">' . esc_html__( 'Button', 'oneclick-whatsapp-hello' ) . '</th><th scope="col">' . esc_html__( 'Clicks', 'oneclick-whatsapp-hello' ) . '</th></tr></thead><tbody>';
-		foreach ( $types as $type => $label ) {
-			$row( $label, $stats[ $type ] );
-		}
-		if ( $stats['contact'] > 0 ) {
-			$row( __( 'Clicks from before version 1.0.0', 'oneclick-whatsapp-hello' ), $stats['contact'] );
-		}
-		if ( ! empty( $stats['agents'] ) ) {
-			echo '</tbody><thead><tr><th scope="col">' . esc_html__( 'Agent', 'oneclick-whatsapp-hello' ) . '</th><th scope="col">' . esc_html__( 'Clicks', 'oneclick-whatsapp-hello' ) . '</th></tr></thead><tbody>';
-			foreach ( $stats['agents'] as $name => $count ) {
-				$row( $name, $count );
-			}
-		}
-		echo '</tbody></table>';
+		$this->section_open( 'settings' );
+		$this->card_open( 'undo', __( 'Reset', 'oneclick-whatsapp-hello' ), __( 'Sets the report and all totals back to zero.', 'oneclick-whatsapp-hello' ) );
 		$this->action_form( 'ocwahello_reset_stats', 'ocwahello_reset_stats_nonce', __( 'Reset click counts', 'oneclick-whatsapp-hello' ), __( 'Set all click counts back to zero? This cannot be undone.', 'oneclick-whatsapp-hello' ) );
 		$this->card_close();
 		$this->section_close();

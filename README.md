@@ -58,7 +58,8 @@ Messages can hold `{page_title}`, `{page_url}`, `{site_name}`, `{site_url}`, `{s
 ## For developers
 
 - PHP 7.4 or newer, WordPress 6.2 or newer. Plain JavaScript and CSS, no libraries to install.
-- Settings are in the option `ocwahello_settings`, agents in `ocwahello_agents`, click counts in `ocwahello_stats`. No database tables.
+- Settings are in the option `ocwahello_settings`, agents in `ocwahello_agents`, click totals without a date in `ocwahello_stats`.
+- Clicks per day, hour, button, agent and page are in the table `{prefix}ocwahello_clicks`. It is made on the first admin page after counting is switched on.
 - Styles and scripts load only for the features in use.
 - Clicks are counted through `POST /wp-json/ocwahello/v1/track`. It is open to visitors, so it also works on cached pages, and takes at most 30 clicks per hour from one IP address.
 - Only administrators can open or save the settings. An imported file can only set options that the plugin knows.

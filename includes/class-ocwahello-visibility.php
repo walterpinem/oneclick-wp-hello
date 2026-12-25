@@ -136,16 +136,25 @@ class OCWAHELLO_Visibility {
 	// -----------------------------------------------------------------------
 
 	/**
+	 * ID of the post or page the visitor is on. The page of posts and the shop page count too.
+	 *
+	 * @return int 0 on other lists.
+	 */
+	public static function current_post_id() {
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			return max( 0, wc_get_page_id( 'shop' ) );
+		}
+		return is_singular() || is_home() ? get_queried_object_id() : 0;
+	}
+
+	/**
 	 * Return the per-post floating button override for the current post.
 	 *
 	 * @return string 'show', 'hide', or '' (use global setting).
 	 */
 	private function get_post_override() {
-		$id = is_singular() || is_home() ? get_queried_object_id() : 0;
-		if ( function_exists( 'is_shop' ) && is_shop() ) {
-			$id = wc_get_page_id( 'shop' );
-		}
-		$value = $id > 0 ? get_post_meta( $id, self::META_KEY, true ) : '';
+		$id    = self::current_post_id();
+		$value = $id ? get_post_meta( $id, self::META_KEY, true ) : '';
 		if ( in_array( $value, array( 'show', 'hide' ), true ) ) {
 			return $value;
 		}

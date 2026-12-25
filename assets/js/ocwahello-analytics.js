@@ -12,6 +12,7 @@
  *
  * Reads config from window.ocwahelloAnalytics (set by PHP via wp_localize_script):
  *   restUrl      — REST endpoint URL
+ *   post         — ID of the post or page, 0 on other pages
  *   ga4Enable    — boolean
  *   ga4Event     — string event name
  *   pixelEnable  — boolean
@@ -34,7 +35,7 @@
 	function track( type, agentName ) {
 		if ( ! cfg.restUrl ) return;
 
-		var body = { type: type };
+		var body = { type: type, post: cfg.post };
 		if ( agentName ) {
 			body.agent = agentName;
 		}
