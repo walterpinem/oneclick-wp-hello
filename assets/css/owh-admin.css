@@ -100,7 +100,7 @@
 	overflow-y: hidden;
 	overscroll-behavior-x: contain;
 	padding-block-end: 2px;
-	scroll-padding-inline: 48px;
+	scroll-padding-inline: 64px;
 }
 
 /* The scrollbar is hidden only when scripts run (the arrows then help); without them it stays. */
@@ -113,7 +113,7 @@
 	display: none;
 }
 
-/* A fade where tabs continue past an edge (set by owh-tabs.js), under the arrow. */
+/* Where tabs continue past an edge (set by owh-tabs.js): the page colour under the arrow, then a fade. */
 
 .owh-tabs-wrap::before,
 .owh-tabs-wrap::after {
@@ -123,26 +123,26 @@
 	pointer-events: none;
 	position: absolute;
 	transition: opacity 0.2s ease;
-	width: 48px;
+	width: 64px;
 	z-index: 1;
 }
 
 .owh-tabs-wrap::before {
-	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1), transparent);
+	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1) var(--owh-tabs-solid, 40px), transparent);
 	inset-inline-start: 0;
 }
 
 .owh-tabs-wrap::after {
-	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1), transparent);
+	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1) var(--owh-tabs-solid, 40px), transparent);
 	inset-inline-end: 0;
 }
 
 .rtl .owh-tabs-wrap::before {
-	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1), transparent);
+	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1) var(--owh-tabs-solid, 40px), transparent);
 }
 
 .rtl .owh-tabs-wrap::after {
-	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1), transparent);
+	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1) var(--owh-tabs-solid, 40px), transparent);
 }
 
 .owh-tabs-wrap[data-owh-more~="start"]::before,
@@ -197,6 +197,10 @@
 /* Touch screens swipe: no arrows, the fades stay. */
 
 @media (hover: none) {
+	.owh-tabs-wrap {
+		--owh-tabs-solid: 0px;
+	}
+
 	.owh-tabs__scroll {
 		display: none;
 	}
@@ -230,6 +234,12 @@
 
 .owh-tabs__tab:hover {
 	background: var(--owh-brand-tint);
+	color: var(--owh-text);
+}
+
+/* WordPress colours focused links blue and rings them. */
+.owh-tabs__tab:focus {
+	box-shadow: none;
 	color: var(--owh-text);
 }
 
@@ -424,6 +434,10 @@ a.owh-button-secondary:visited {
 	z-index: 20;
 }
 
+form + .owh-settings-card {
+	margin-block-start: 24px;
+}
+
 /* Notices ----------------------------------------------------------------- */
 
 .owh-notice-info,
@@ -548,6 +562,7 @@ a.owh-button-secondary:visited {
 	color: var(--owh-text);
 	font-size: 14px;
 	line-height: 1.5;
+	margin: 0;
 	max-width: 100%;
 	min-height: 44px;
 	padding: 8px 12px;
@@ -603,6 +618,7 @@ a.owh-button-secondary:visited {
 }
 
 .owh-settings-content textarea.owh-code {
+	field-sizing: content; /* As tall as the shortcode, where the browser can. */
 	padding: 12px 14px;
 }
 
@@ -624,6 +640,7 @@ a.owh-button-secondary:visited {
 	border-radius: 26px;
 	box-shadow: none;
 	cursor: pointer;
+	flex: none;
 	height: 26px;
 	margin: 0;
 	margin-inline-end: 12px;
@@ -725,6 +742,11 @@ a.owh-button-secondary:visited {
 		width: auto;
 	}
 
+	/* Label and field are stacked here: one line above the label is enough. */
+	.owh-settings-content .form-table tr + tr td {
+		border-block-start: 0;
+	}
+
 	.owh-settings-content input[type="text"],
 	.owh-settings-content select,
 	.owh-settings-content textarea {
@@ -789,29 +811,77 @@ a.owh-button-secondary:visited {
 	padding: 0;
 }
 
-.owh-radio {
-	display: block;
-	margin-block-end: 10px;
+/* Choices. WordPress gives labels in a fieldset an !important margin, so the space comes from gap. */
+
+.owh-choices,
+.owh-checks {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
 }
 
-.owh-radio:last-child {
-	margin-block-end: 0;
+.owh-settings-content fieldset.owh-choices {
+	padding-block: 4px;
 }
 
-.owh-radio--inline {
-	display: inline-block;
-	margin-block: 4px;
-	margin-inline-end: 20px;
+.owh-choices--inline {
+	flex-flow: row wrap;
+	gap: 10px 28px;
 }
 
-.owh-checks label {
-	display: block;
-	margin-block-end: 8px;
+.owh-settings-content .owh-choices label,
+.owh-settings-content .owh-checks label,
+.owh-settings-content .owh-switch-row {
+	align-items: flex-start;
+	display: flex;
+	gap: 8px;
+	line-height: 1.5;
+	margin: 0 !important;
+}
+
+.owh-settings-content .owh-choices input,
+.owh-settings-content .owh-checks input {
+	flex: none;
+	margin: 2px 0 0;
+}
+
+.owh-settings-content .owh-switch-row {
+	align-items: center;
+	gap: 0;
+	width: fit-content;
+}
+
+.owh-settings-content .owh-switch-row + .owh-button-secondary {
+	margin-block-start: 16px;
+}
+
+.owh-settings-content .ocwahello-color-reset {
+	margin-inline-start: 6px;
+}
+
+.owh-settings-content legend {
+	padding: 0;
+}
+
+/* WordPress draws bigger boxes on phones: as high as the line of text beside them. */
+@media screen and (max-width: 782px) {
+	.owh-settings-content .owh-choices label,
+	.owh-settings-content .owh-checks label {
+		line-height: 25px;
+	}
+
+	.owh-settings-content .owh-choices input,
+	.owh-settings-content .owh-checks input {
+		margin-block-start: 0;
+	}
+}
+
+.owh-settings-content code {
+	background: var(--owh-canvas-soft);
+	color: var(--owh-muted-strong);
 }
 
 .owh-checks code {
-	background: var(--owh-canvas-soft);
-	color: var(--owh-muted-strong);
 	font-size: 12px;
 }
 
@@ -1144,6 +1214,15 @@ a.owh-button-secondary:visited {
 	margin-block-end: 0;
 }
 
+/* The pill's text row stands between two pickers. */
+.owh-settings-content fieldset + .form-table th {
+	padding-block-start: 10px;
+}
+
+.owh-settings-content fieldset + .form-table td {
+	padding-block: 0 28px;
+}
+
 .ocwahello-style-card {
 	align-items: center;
 	background: var(--owh-surface);
@@ -1443,6 +1522,12 @@ a.owh-button-secondary:visited {
 	padding: 20px 24px;
 }
 
+.ocwahello-shift-time-row label {
+	align-items: center;
+	display: flex;
+	gap: 8px;
+}
+
 .ocwahello-field-group {
 	align-items: start;
 	display: grid;
@@ -1508,7 +1593,7 @@ a.owh-button-secondary:visited {
 	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
-	gap: 10px;
+	gap: 10px 20px;
 }
 
 @media screen and (max-width: 960px) {
@@ -1526,10 +1611,15 @@ a.owh-button-secondary:visited {
 		flex-wrap: wrap;
 	}
 
+	/* First the photo with name and role, then the handle, the number and the buttons. */
+	.ocwahello-agent-avatar-wrap,
 	.ocwahello-agent-header-info {
-		flex-basis: 100%;
+		order: -1;
+	}
+
+	.ocwahello-agent-header-info {
+		flex: 1 1 calc(100% - 64px);
 		grid-template-columns: minmax(0, 1fr);
-		order: 5;
 	}
 
 	.ocwahello-agent-header-controls {
@@ -1558,4 +1648,34 @@ a.owh-button-secondary:visited {
 	.owh-features {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+
+/* A file field in the look of the secondary button. */
+
+.owh-settings-content input[type="file"] {
+	color: var(--owh-muted);
+	font-size: 14px;
+	max-width: 100%;
+}
+
+.owh-settings-content input[type="file"]::file-selector-button {
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	color: var(--owh-text);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	margin-inline-end: 12px;
+	padding: 9px 16px;
+}
+
+.owh-settings-content input[type="file"]::file-selector-button:hover {
+	border-color: var(--owh-line-strong);
+}
+
+/* A field that takes focus stays clear of the admin bar and the Save bar. */
+
+html:has(.owh-settings-content) {
+	scroll-padding-block: 48px 104px;
 }

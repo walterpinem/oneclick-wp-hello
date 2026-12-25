@@ -153,7 +153,7 @@ function ocwahello_donate_button() {
 		<p>
 			<?php esc_html_e( 'To keep this plugin free, I spent cups of coffee building it. If you love it and find it super helpful, you can always', 'oneclick-whatsapp-hello' ); ?>
 		</p>
-		<a class="ocwahello-donate-button" href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
+		<a class="ocwahello-donate-button owh-button-secondary wp-element-button" href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
 			&#9749; <?php esc_html_e( 'Buy Me a Coffee', 'oneclick-whatsapp-hello' ); ?>
 		</a>
 	</div>

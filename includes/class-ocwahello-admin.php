@@ -555,7 +555,7 @@ class OCWAHELLO_Admin {
 	/** The switch itself, for places outside a table. Same arguments as switch_row(). */
 	private function render_switch( $key, $text, $value = 'yes' ) {
 		printf(
-			'<input type="checkbox" class="owh-switch" id="%1$s" name="%1$s" value="%2$s"%3$s> <label for="%1$s">%4$s</label>',
+			'<div class="owh-switch-row"><input type="checkbox" class="owh-switch" id="%1$s" name="%1$s" value="%2$s"%3$s> <label for="%1$s">%4$s</label></div>',
 			esc_attr( self::field( $key ) ),
 			esc_attr( $value ),
 			checked( $this->settings->get( $key ), $value, false ),
@@ -635,11 +635,10 @@ class OCWAHELLO_Admin {
 	 */
 	private function radio_row( $key, $label, array $options, $inline = false, $help = '' ) {
 		$this->row_open( $label );
-		echo '<fieldset><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
+		echo '<fieldset class="owh-choices' . ( $inline ? ' owh-choices--inline' : '' ) . '"><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
 		foreach ( $options as $value => $text ) {
 			printf(
-				'<label class="owh-radio%1$s"><input type="radio" name="%2$s" value="%3$s"%4$s> %5$s</label>',
-				$inline ? ' owh-radio--inline' : '',
+				'<label><input type="radio" name="%1$s" value="%2$s"%3$s> <span>%4$s</span></label>',
 				esc_attr( self::field( $key ) ),
 				esc_attr( $value ),
 				checked( $this->settings->get( $key ), $value, false ),
@@ -714,11 +713,10 @@ class OCWAHELLO_Admin {
 	/**
 	 * Weekday tick boxes and two time fields.
 	 *
-	 * @param string   $name  Field name before [shift_days] and so on, or before _days for the site's hours.
+	 * @param string[] $names Field names of days, open and close.
 	 * @param string[] $days  Ticked days.
 	 * @param string   $open  HH:MM.
 	 * @param string   $close HH:MM.
-	 * @param string[] $names Field names of days, open and close.
 	 */
 	private function render_hours( array $names, array $days, $open, $close ) {
 		global $wp_locale;
@@ -736,10 +734,13 @@ class OCWAHELLO_Admin {
 		}
 		echo '</div><div class="ocwahello-shift-time-row">';
 		printf(
-			/* translators: 1: opening time field, 2: closing time field */
-			esc_html__( 'From %1$s to %2$s', 'oneclick-whatsapp-hello' ),
-			'<input type="time" name="' . esc_attr( $names[1] ) . '" value="' . esc_attr( $open ) . '" aria-label="' . esc_attr__( 'Opens at', 'oneclick-whatsapp-hello' ) . '">',
-			'<input type="time" name="' . esc_attr( $names[2] ) . '" value="' . esc_attr( $close ) . '" aria-label="' . esc_attr__( 'Closes at', 'oneclick-whatsapp-hello' ) . '">'
+			'<label>%1$s <input type="time" name="%2$s" value="%3$s"></label><label>%4$s <input type="time" name="%5$s" value="%6$s"></label>',
+			esc_html__( 'Opens at', 'oneclick-whatsapp-hello' ),
+			esc_attr( $names[1] ),
+			esc_attr( $open ),
+			esc_html__( 'Closes at', 'oneclick-whatsapp-hello' ),
+			esc_attr( $names[2] ),
+			esc_attr( $close )
 		);
 		echo '</div><p class="description">' . esc_html__( 'A closing time earlier than the opening time means the next day, such as 22:00 to 06:00.', 'oneclick-whatsapp-hello' ) . '</p>';
 	}
@@ -1188,7 +1189,7 @@ class OCWAHELLO_Admin {
 				<span class="ocwahello-drag-handle dashicons dashicons-move" title="<?php esc_attr_e( 'Drag to reorder', 'oneclick-whatsapp-hello' ); ?>" aria-hidden="true"></span>
 				<span class="ocwahello-agent-num"><?php echo esc_html( is_int( $i ) ? $i + 1 : '' ); ?></span>
 				<span class="ocwahello-agent-avatar-wrap">
-					<img class="ocwahello-agent-avatar-preview" src="<?php echo esc_url( $avatar_url ); ?>" alt="" width="44" height="44"<?php echo $avatar_url ? '' : ' style="display:none"'; ?>>
+					<img class="ocwahello-agent-avatar-preview" alt="" width="44" height="44" <?php echo $avatar_url ? 'src="' . esc_url( $avatar_url ) . '"' : 'style="display:none"'; ?>>
 					<span class="ocwahello-no-avatar dashicons dashicons-admin-users" aria-hidden="true"<?php echo $avatar_url ? ' style="display:none"' : ''; ?>></span>
 					<input type="hidden" name="<?php echo esc_attr( $name ); ?>[avatar]" value="<?php echo esc_attr( $avatar_id ); ?>" class="ocwahello-agent-avatar-id">
 				</span>
@@ -1231,7 +1232,7 @@ class OCWAHELLO_Admin {
 				<div class="ocwahello-field-group">
 					<span class="ocwahello-field-label"><?php esc_html_e( 'Working hours', 'oneclick-whatsapp-hello' ); ?></span>
 					<div>
-						<label><input type="checkbox" class="owh-switch ocwahello-shift-toggle" name="<?php echo esc_attr( $name ); ?>[shift_enable]" value="yes" <?php checked( $has_shift ); ?>><?php esc_html_e( 'This agent has hours of their own', 'oneclick-whatsapp-hello' ); ?></label>
+						<label class="owh-switch-row"><input type="checkbox" class="owh-switch ocwahello-shift-toggle" name="<?php echo esc_attr( $name ); ?>[shift_enable]" value="yes" <?php checked( $has_shift ); ?>><?php esc_html_e( 'This agent has hours of their own', 'oneclick-whatsapp-hello' ); ?></label>
 						<div class="ocwahello-shift-fields"<?php echo $has_shift ? '' : ' style="display:none"'; ?>>
 							<?php
 							$this->render_hours( array( $name . '[shift_days]', $name . '[shift_open]', $name . '[shift_close]' ), (array) $agent['shift_days'], $agent['shift_open'], $agent['shift_close'] );
@@ -1516,9 +1517,8 @@ class OCWAHELLO_Admin {
 
 		$this->card_open( 'trash', __( 'Uninstall', 'oneclick-whatsapp-hello' ), __( 'When you delete the plugin, its data stays, so you can come back to it later. Switch this on to delete all settings, agents, click counts and the choices made on single posts together with the plugin.', 'oneclick-whatsapp-hello' ) );
 		$this->form_open( 'advanced' );
-		echo '<p>';
 		$this->render_switch( 'delete_on_uninstall', __( 'Delete all data when the plugin is deleted', 'oneclick-whatsapp-hello' ) );
-		echo '</p><button type="submit" class="owh-button-secondary">' . esc_html__( 'Save this choice', 'oneclick-whatsapp-hello' ) . '</button></form>';
+		echo '<button type="submit" class="owh-button-secondary">' . esc_html__( 'Save this choice', 'oneclick-whatsapp-hello' ) . '</button></form>';
 		$this->card_close();
 	}
 

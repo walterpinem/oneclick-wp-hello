@@ -61,7 +61,7 @@
 			e.preventDefault();
 		});
 	});
-	// A tab that takes focus is brought clear of the two 48px edge zones (arrow and fade).
+	// A tab that takes focus is brought clear of the two 64px edge zones (arrow and fade).
 	nav.addEventListener('focusin', function (e) {
 		var tab = e.target.closest ? e.target.closest('.owh-tabs__tab') : null;
 		if (!tab) {
@@ -69,8 +69,8 @@
 		}
 		var t = tab.getBoundingClientRect();
 		var n = nav.getBoundingClientRect();
-		var past = t.right - (n.right - 48);
-		var before = (n.left + 48) - t.left;
+		var past = t.right - (n.right - 64);
+		var before = (n.left + 64) - t.left;
 		if (past > 0) {
 			nav.scrollLeft += past;
 		} else if (before > 0) {
