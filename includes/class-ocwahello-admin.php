@@ -839,7 +839,7 @@ class OCWAHELLO_Admin {
 		$this->render_variable_reference();
 		$this->card_close();
 
-		$this->card_open( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Puts a tick box above the button. The button works once the visitor has ticked it.', 'oneclick-whatsapp-hello' ) );
+		$this->card_open( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Puts a tick box under the button. The button works once the visitor has ticked it.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'gdpr_status_enable', __( 'Ask for consent', 'oneclick-whatsapp-hello' ), __( 'Show the tick box', 'oneclick-whatsapp-hello' ) );
 		$this->message_row( 'gdpr_message', __( 'Text next to the box', 'oneclick-whatsapp-hello' ), __( 'e.g. I have read the [ocwahello-gdpr]', 'oneclick-whatsapp-hello' ), __( '<code>[ocwahello-gdpr]</code> prints a link to the page below. <code>[gdpr]</code> still works.', 'oneclick-whatsapp-hello' ), false );

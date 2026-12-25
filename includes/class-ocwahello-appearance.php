@@ -140,7 +140,7 @@ class OCWAHELLO_Appearance {
 	padding: {$sc_sv['pad']} !important;
 }
 /* Icon only: equal padding makes it a circle */
-{$sc} .shortcode_wa_button_nt {
+{$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
 	padding: {$sc_sv['icon_pad']} !important;
 }
 {$sc} a:hover:where(:not([aria-disabled])) {

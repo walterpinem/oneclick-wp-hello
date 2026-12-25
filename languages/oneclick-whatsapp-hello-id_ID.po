@@ -506,8 +506,8 @@ msgid "Hide the button on computers"
 msgstr "Sembunyikan tombol di komputer"
 
 #: includes/class-ocwahello-admin.php:842
-msgid "Puts a tick box above the button. The button works once the visitor has ticked it."
-msgstr "Menampilkan kotak centang di atas tombol. Tombol baru aktif setelah pengunjung mencentangnya."
+msgid "Puts a tick box under the button. The button works once the visitor has ticked it."
+msgstr "Menampilkan kotak centang di bawah tombol. Tombol baru aktif setelah pengunjung mencentangnya."
 
 #: includes/class-ocwahello-admin.php:844
 msgid "Ask for consent"
