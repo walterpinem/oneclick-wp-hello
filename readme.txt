@@ -60,7 +60,7 @@ Messages can hold variables that are filled in for the page the visitor is on:
 
 ### Looks
 
-* Colors, size, corners and shadow, separately for the contact, floating and share buttons.
+* Colors, size, corners and shadow, separately for the contact, floating and share buttons. The icon follows the size of the button, or gets a size of its own.
 * An optional pulse around the floating button. It respects the "reduce motion" setting of the visitor's device.
 
 ### Click counts
@@ -191,6 +191,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 **Fixed**
 
+* The icon on small and medium contact and share buttons was as big as on large ones. It now follows the size of the button, and you can set its size yourself.
 * Export and import bring back every setting, also on sites that started with version 0.1.0.
 * Reset and uninstall clear everything they should, also on every site of a network.
 * The privacy tick box works for every button on a page.

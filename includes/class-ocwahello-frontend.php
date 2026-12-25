@@ -235,7 +235,7 @@ class OCWAHELLO_Frontend {
 				<?php endif; ?>
 			><?php
 			if ( '' === $label || 'no' !== $atts['icon'] ) {
-				echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
+				echo $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::button_icon( $saved['size'], $saved['icon_size'] ) : OCWAHELLO_Appearance::button_icon( $this->settings->get( 'sc_size' ), $this->settings->get( 'sc_icon_size' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
 			}
 			echo esc_html( $label );
 			echo $list ? '</button>' : '</a>';

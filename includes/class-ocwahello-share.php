@@ -211,7 +211,7 @@ class OCWAHELLO_Share {
 			   data-ocwahello-phone=""
 			   <?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 			>
-				<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
+				<?php echo OCWAHELLO_Appearance::button_icon( $this->settings->get( 'share_size' ), $this->settings->get( 'share_icon_size' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
 				<?php echo esc_html( $button_text ); ?>
 			</a>
 		</div>

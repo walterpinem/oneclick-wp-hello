@@ -221,6 +221,9 @@ function ocwahello_sanitize_setting( $key, $value ) {
 	if ( ! is_scalar( $value ) ) {
 		return $default;
 	}
+	if ( 'sc_icon_size' === $key || 'share_icon_size' === $key ) {
+		return absint( $value ) ? max( 10, min( 64, absint( $value ) ) ) : 0;
+	}
 	if ( is_int( $default ) ) {
 		return ocwahello_sanitize_positive_int( $value );
 	}

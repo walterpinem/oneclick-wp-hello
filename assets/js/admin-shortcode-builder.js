@@ -51,9 +51,10 @@
 		var align = field( 'align' ).value || set.align;
 		var look  = own ? {} : set.look;
 		var count = 0;
+		var px;
 
 		if ( own ) {
-			[ 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius' ].forEach( function( key ) { look[ key ] = field( key ).value; } );
+			[ 'bg_color', 'text_color', 'hover_color', 'size', 'icon_size', 'border_radius' ].forEach( function( key ) { look[ key ] = field( key ).value; } );
 			look.shadow = field( 'shadow' ).checked;
 		}
 		[ wrap, list ].forEach( function( el ) {
@@ -73,6 +74,8 @@
 		label.textContent  = text;
 		label.hidden       = ! text;
 		icon.hidden        = text && ! field( 'icon' ).checked;
+		px                 = parseInt( look.icon_size, 10 );
+		icon.style.width   = icon.style.height = ( px ? Math.max( 10, Math.min( 64, px ) ) : set.sizes[ look.size ].sc_icon ) + 'px';
 		[ wrap, list ].forEach( function( el ) {
 			el.style.textAlign = 'full' === align ? '' : align;
 			el.classList.toggle( 'owh-preview--full', 'full' === align );
@@ -80,6 +83,7 @@
 
 		form.querySelectorAll( '[data-owh-who]' ).forEach( function( part ) { part.hidden = part.getAttribute( 'data-owh-who' ) !== who; } );
 		[ 'colors', 'size', 'corners', 'shadow' ].forEach( function( row ) { document.getElementById( 'owh-own-' + row ).style.display = own ? '' : 'none'; } );
+		document.getElementById( 'owh-own-icon-size' ).style.display = own && ! icon.hidden ? '' : 'none';
 
 		list.querySelectorAll( '[data-owh-agent]' ).forEach( function( item ) {
 			var tick = form.querySelector( '.owh-people input[value="' + item.getAttribute( 'data-owh-agent' ) + '"]' );

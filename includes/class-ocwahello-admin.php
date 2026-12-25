@@ -36,9 +36,9 @@ class OCWAHELLO_Admin {
 		'availability'    => array( 'availability_enable', 'availability_timezone', 'availability_hours_enable', 'availability_days', 'availability_open', 'availability_close', 'availability_offline_behavior', 'availability_offline_message', 'availability_status_dot' ),
 		'display_rules'   => array( 'display_mode', 'display_post_types', 'display_specific_ids', 'display_on_homepage', 'display_on_archives' ),
 		'appearance'      => array(
-			'sc_bg_color', 'sc_text_color', 'sc_hover_color', 'sc_size', 'sc_border_radius', 'sc_shadow',
+			'sc_bg_color', 'sc_text_color', 'sc_hover_color', 'sc_size', 'sc_icon_size', 'sc_border_radius', 'sc_shadow',
 			'btn_bg_color', 'btn_text_color', 'btn_hover_color', 'btn_size', 'btn_shadow', 'btn_pulse', 'btn_pulse_seconds', 'tooltip_bg_color', 'tooltip_text_color',
-			'share_bg_color', 'share_text_color', 'share_hover_color', 'share_size', 'share_border_radius', 'share_shadow',
+			'share_bg_color', 'share_text_color', 'share_hover_color', 'share_size', 'share_icon_size', 'share_border_radius', 'share_shadow',
 		),
 		'analytics'       => array(
 			'analytics_enable', 'analytics_dashboard_widget',
@@ -831,6 +831,24 @@ class OCWAHELLO_Admin {
 		$this->row_close( $help );
 	}
 
+	/**
+	 * The size of the icon on a button. Empty: it goes with the size of the button.
+	 *
+	 * @param string $key   Setting key.
+	 * @param string $id    Optional id of the row.
+	 * @param bool   $shown False hides the row until a script shows it.
+	 */
+	private function icon_size_row( $key, $id = '', $shown = true ) {
+		$this->row_open( __( 'Icon size', 'oneclick-whatsapp-hello' ), self::field( $key ), $id, $shown );
+		printf(
+			'<input type="number" id="%1$s" name="%1$s" min="10" max="64" value="%2$s" placeholder="%3$s">',
+			esc_attr( self::field( $key ) ),
+			esc_attr( $this->value( $key ) ?: '' ),
+			esc_attr__( 'Automatic', 'oneclick-whatsapp-hello' )
+		);
+		$this->row_close( __( 'In pixels, from 10 to 64. Leave empty and the icon follows the size of the button.', 'oneclick-whatsapp-hello' ) );
+	}
+
 	/** The choice itself, for places outside a table. Same arguments as radio_row(). */
 	private function radios( $key, $label, array $options, $inline = false ) {
 		echo '<fieldset class="owh-choices' . ( $inline ? ' owh-choices--inline' : '' ) . '"><legend class="screen-reader-text">' . esc_html( $label ) . '</legend>';
@@ -1164,11 +1182,12 @@ class OCWAHELLO_Admin {
 	 * @param array<string,mixed> $button Button.
 	 */
 	private function render_button_preview( array $button ) {
+		$look = 'own' === $button['look'] ? $button : OCWAHELLO_Buttons::blank();
 		printf(
 			'<div class="ocwahello-shortcode-wrap owh-preview" style="%1$s"><span class="owh-preview__button %2$s">%3$s<span%4$s>%5$s</span></span></div>',
-			esc_attr( OCWAHELLO_Appearance::custom_properties( 'own' === $button['look'] ? $button : OCWAHELLO_Buttons::blank() ) ),
+			esc_attr( OCWAHELLO_Appearance::custom_properties( $look ) ),
 			'' === $button['text'] ? 'shortcode_wa_button_nt' : 'gdpr_wa_button_input',
-			str_replace( '<span ', '<span ' . ( '' === $button['icon'] && '' !== $button['text'] ? 'hidden ' : '' ), ocwahello_svg_whatsapp() ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			str_replace( '<span ', '<span ' . ( '' === $button['icon'] && '' !== $button['text'] ? 'hidden ' : '' ), OCWAHELLO_Appearance::button_icon( $look['size'], $look['icon_size'] ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			'' === $button['text'] ? ' hidden' : '',
 			esc_html( $button['text'] )
 		);
@@ -1261,6 +1280,7 @@ class OCWAHELLO_Admin {
 			$this->render_switch( 'shadow', __( 'Show a shadow', 'oneclick-whatsapp-hello' ) );
 			$this->row_close();
 			$this->switch_row( 'icon', __( 'Icon', 'oneclick-whatsapp-hello' ), __( 'Show the WhatsApp icon', 'oneclick-whatsapp-hello' ) );
+			$this->icon_size_row( 'icon_size', 'owh-own-icon-size', $own );
 			$this->row_open( __( 'Alignment', 'oneclick-whatsapp-hello' ), self::field( 'align' ) );
 			echo '<select name="' . esc_attr( self::field( 'align' ) ) . '" id="' . esc_attr( self::field( 'align' ) ) . '">';
 			foreach ( array(
@@ -1911,6 +1931,7 @@ class OCWAHELLO_Admin {
 		$this->rows_open();
 		$colors( 'sc' );
 		$this->radio_row( 'sc_size', $size, $sizes, true );
+		$this->icon_size_row( 'sc_icon_size' );
 		$this->radio_row( 'sc_border_radius', $corner, $radii, true );
 		$this->switch_row( 'sc_shadow', $shadow, $show );
 		$this->rows_close();
@@ -1944,6 +1965,7 @@ class OCWAHELLO_Admin {
 		$this->rows_open();
 		$colors( 'share' );
 		$this->radio_row( 'share_size', $size, $sizes, true );
+		$this->icon_size_row( 'share_icon_size' );
 		$this->radio_row( 'share_border_radius', $corner, $radii, true );
 		$this->switch_row( 'share_shadow', $shadow, $show );
 		$this->rows_close();

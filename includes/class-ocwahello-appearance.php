@@ -11,6 +11,7 @@
  *   btn_text_color     — button icon/text color (#ffffff default)
  *   btn_hover_color    — hover background (#21bd5b default)
  *   btn_size           — 'small' | 'medium' | 'large'
+ *   sc_icon_size       — px, or 0: goes with the size
  *   btn_border_radius  — 'pill' | 'rounded' | 'square'
  *   btn_pulse          — '' | 'always' | 'timed'
  *   btn_pulse_seconds  — seconds before pulse stops (when mode = 'timed')
@@ -44,9 +45,9 @@ class OCWAHELLO_Appearance {
 	 * icon_pad — shortcode icon-only button padding (equal on all sides → square → circle)
 	 */
 	const SIZE_MAP = array(
-		'small'  => array( 'btn' => '48px', 'icon' => '24px', 'pad' => '4px 18px', 'icon_pad' => '5px' ),
-		'medium' => array( 'btn' => '60px', 'icon' => '30px', 'pad' => '5px 25px', 'icon_pad' => '8px' ),
-		'large'  => array( 'btn' => '72px', 'icon' => '36px', 'pad' => '7px 32px', 'icon_pad' => '10px' ),
+		'small'  => array( 'btn' => '48px', 'icon' => '24px', 'pad' => '4px 18px', 'icon_pad' => '8px', 'sc_icon' => 16 ),
+		'medium' => array( 'btn' => '60px', 'icon' => '30px', 'pad' => '5px 25px', 'icon_pad' => '10px', 'sc_icon' => 18 ),
+		'large'  => array( 'btn' => '72px', 'icon' => '36px', 'pad' => '7px 32px', 'icon_pad' => '10px', 'sc_icon' => 22 ),
 	);
 
 	/** Border-radius map. */
@@ -87,6 +88,17 @@ class OCWAHELLO_Appearance {
 		if ( false !== strpos( $hook_suffix, 'whatsapp-hello' ) ) {
 			wp_add_inline_style( 'ocwahello-main', $this->get_css() );
 		}
+	}
+
+	/**
+	 * The icon of a shortcode or share button.
+	 *
+	 * @param  string $size 'small' | 'medium' | 'large'.
+	 * @param  int    $own  Its own size in px, or 0 to go with the size of the button.
+	 * @return string
+	 */
+	public static function button_icon( $size, $own ) {
+		return ocwahello_svg_whatsapp( 'ocwahello-btn-icon', ( (int) $own ?: ( self::SIZE_MAP[ $size ] ?? self::SIZE_MAP['medium'] )['sc_icon'] ) . 'px' );
 	}
 
 	/**

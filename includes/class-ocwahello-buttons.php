@@ -42,11 +42,12 @@ class OCWAHELLO_Buttons {
 			'agents'        => array(),
 			'icon'          => 'yes',
 			'align'         => '',   // Empty: as in the settings. Or left, center, right or full.
-			'look'          => '',   // Empty: as on the Appearance tab. "own": the next six.
+			'look'          => '',   // Empty: as on the Appearance tab. "own": the next seven.
 			'bg_color'      => $settings->get( 'sc_bg_color' ),
 			'text_color'    => $settings->get( 'sc_text_color' ),
 			'hover_color'   => $settings->get( 'sc_hover_color' ),
 			'size'          => $settings->get( 'sc_size' ),
+			'icon_size'     => $settings->get( 'sc_icon_size' ),
 			'border_radius' => $settings->get( 'sc_border_radius' ),
 			'shadow'        => $settings->get( 'sc_shadow' ),
 			'target'        => $settings->get( 'shortcode_target' ),
@@ -160,7 +161,7 @@ class OCWAHELLO_Buttons {
 			'consent' => ocwahello_sanitize_checkbox( $raw['consent'] ?? '' ),
 			'offline' => $one_of( 'offline', array( 'show', 'message', 'hide' ) ),
 		);
-		foreach ( array( 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius', 'shadow' ) as $key ) {
+		foreach ( array( 'bg_color', 'text_color', 'hover_color', 'size', 'icon_size', 'border_radius', 'shadow' ) as $key ) {
 			$button[ $key ] = ocwahello_sanitize_setting( 'sc_' . $key, $raw[ $key ] ?? '' );
 		}
 		return $button;

@@ -215,6 +215,7 @@ class OCWAHELLO_Settings {
 		'sc_text_color'                 => '#ffffff',
 		'sc_hover_color'                => '#21bd5b',
 		'sc_size'                       => 'medium',
+		'sc_icon_size'                  => 0, // Goes with the size of the button.
 		'sc_border_radius'              => 'pill',
 		'sc_shadow'                     => 'yes',
 		// --- Share button appearance (share_bg_color etc. — distinct from share feature keys) ---
@@ -222,6 +223,7 @@ class OCWAHELLO_Settings {
 		'share_text_color'              => '#ffffff',
 		'share_hover_color'             => '#21bd5b',
 		'share_size'                    => 'medium',
+		'share_icon_size'               => 0,
 		'share_border_radius'           => 'pill',
 		'share_shadow'                  => 'yes',
 		// --- Advanced ---
