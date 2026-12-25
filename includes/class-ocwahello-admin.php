@@ -632,9 +632,10 @@ class OCWAHELLO_Admin {
 	 * @param string $icon        Dashicon name without "dashicons-".
 	 * @param string $title       Heading.
 	 * @param string $description Optional first line. May hold links and code.
+	 * @param string $action      Optional escaped button at the end of the head.
 	 */
-	public function card_open( $icon, $title, $description = '' ) {
-		echo '<div class="owh-settings-card"><div class="owh-card-header"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" aria-hidden="true"></span><h2>' . esc_html( $title ) . '</h2></div><div class="owh-card-body">';
+	public function card_open( $icon, $title, $description = '', $action = '' ) {
+		echo '<div class="owh-settings-card"><div class="owh-card-header"><span class="dashicons dashicons-' . esc_attr( $icon ) . '" aria-hidden="true"></span><h2>' . esc_html( $title ) . '</h2>' . $action . '</div><div class="owh-card-body">'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		if ( '' !== $description ) {
 			echo '<p class="owh-card-description">' . $this->kses( $description ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
@@ -1150,19 +1151,20 @@ class OCWAHELLO_Admin {
 	/** Render the Shortcode Builder: the list of saved buttons. */
 	private function render_button_list() {
 		$this->section_open( 'builder' );
-		$this->card_open( 'shortcode', __( 'Your buttons', 'oneclick-whatsapp-hello' ) );
 		$list = OCWAHELLO_Buttons::get_all();
 		$text = __( 'Make as many buttons as you like, each with its own text, look and people. Change one here and it changes on every page.', 'oneclick-whatsapp-hello' );
-		$new  = '<a class="owh-button-primary" href="' . $this->button_url( 'new' ) . '">' . esc_html__( 'New button', 'oneclick-whatsapp-hello' ) . '</a>';
+		$link = 'href="' . $this->button_url( 'new' ) . '"';
+		$new  = esc_html__( 'New button', 'oneclick-whatsapp-hello' );
 		if ( ! $list ) {
-			echo '<div class="owh-report__none"><span class="dashicons dashicons-shortcode" aria-hidden="true"></span><strong>' . esc_html__( 'No buttons yet', 'oneclick-whatsapp-hello' ) . '</strong><span>' . esc_html( $text ) . '</span>' . $new . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			$this->card_open( 'shortcode', __( 'Your buttons', 'oneclick-whatsapp-hello' ) );
+			echo '<div class="owh-report__none"><span class="dashicons dashicons-shortcode" aria-hidden="true"></span><strong>' . esc_html__( 'No buttons yet', 'oneclick-whatsapp-hello' ) . '</strong><span>' . esc_html( $text ) . '</span><a class="owh-button-primary" ' . $link . '>' . $new . '</a></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 			$this->card_close();
 			$this->section_close();
 			return;
 		}
+		$this->card_open( 'shortcode', __( 'Your buttons', 'oneclick-whatsapp-hello' ), $text, '<a class="owh-button-primary owh-button--small" ' . $link . '><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span>' . $new . '</a>' );
 		$clicks = 'yes' === $this->settings->get( 'analytics_enable' ) ? OCWAHELLO_Analytics::get_stats()['buttons'] : null;
 		?>
-		<div class="owh-buttons__top"><p class="owh-card-description"><?php echo esc_html( $text ); ?></p><?php echo $new; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 		<form method="post" action="<?php echo $this->tab_url( 'button_config', 'builder' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>" class="owh-buttons">
 			<?php wp_nonce_field( 'ocwahello_button_list', 'ocwahello_button_list_nonce' ); ?>
 			<ul>
@@ -1185,9 +1187,9 @@ class OCWAHELLO_Admin {
 					<div class="owh-buttons__name"><h3><?php echo esc_html( $name ); ?></h3><p><?php echo esc_html( implode( ' · ', $info ) ); ?></p></div>
 					<?php $this->render_copy( $id, $of ); ?>
 					<div class="owh-buttons__actions">
-						<a class="owh-text-button" href="<?php echo $this->button_url( $id ); ?>"><?php echo esc_html__( 'Edit', 'oneclick-whatsapp-hello' ) . $of; ?></a>
-						<button type="submit" class="owh-text-button" name="ocwahello_duplicate" value="<?php echo (int) $id; ?>"><?php echo esc_html__( 'Duplicate', 'oneclick-whatsapp-hello' ) . $of; ?></button>
-						<button type="submit" class="owh-text-button owh-text-button--danger" name="ocwahello_delete" value="<?php echo (int) $id; ?>" onclick="return confirm(<?php echo esc_attr( wp_json_encode( $ask ) ); ?>)"><?php echo esc_html__( 'Delete', 'oneclick-whatsapp-hello' ) . $of; ?></button>
+						<a class="owh-button-secondary owh-button--small" href="<?php echo $this->button_url( $id ); ?>"><span class="dashicons dashicons-edit" aria-hidden="true"></span><?php echo esc_html__( 'Edit', 'oneclick-whatsapp-hello' ) . $of; ?></a>
+						<button type="submit" class="owh-button-secondary owh-button--small owh-buttons__icon" name="ocwahello_duplicate" value="<?php echo (int) $id; ?>" title="<?php esc_attr_e( 'Duplicate', 'oneclick-whatsapp-hello' ); ?>"><span class="dashicons dashicons-admin-page" aria-hidden="true"></span><span><?php echo esc_html__( 'Duplicate', 'oneclick-whatsapp-hello' ) . $of; ?></span></button>
+						<button type="submit" class="owh-button-secondary owh-button--small owh-button--danger owh-buttons__icon" name="ocwahello_delete" value="<?php echo (int) $id; ?>" title="<?php esc_attr_e( 'Delete', 'oneclick-whatsapp-hello' ); ?>" onclick="return confirm(<?php echo esc_attr( wp_json_encode( $ask ) ); ?>)"><span class="dashicons dashicons-trash" aria-hidden="true"></span><span><?php echo esc_html__( 'Delete', 'oneclick-whatsapp-hello' ) . $of; ?></span></button>
 					</div>
 				</li>
 					<?php

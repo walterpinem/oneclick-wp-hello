@@ -357,6 +357,16 @@
 	padding: 0;
 }
 
+/* An action in the head. It takes no part in the height, so every head is as high. */
+.owh-card-header .owh-button-primary.owh-button--small {
+	gap: 6px;
+	margin-block: -8px;
+	margin-inline-start: auto;
+	min-height: 38px;
+	padding-block: 0;
+	padding-inline: 14px 18px;
+}
+
 .owh-card-body {
 	padding: 24px;
 }
@@ -1055,6 +1065,7 @@ form + [data-owh-section="settings"] {
 	border-color: var(--owh-brand-strong);
 }
 
+.owh-button-secondary:focus-visible,
 .owh-icon-button:focus-visible {
 	outline: 2px solid var(--owh-brand-deep);
 	outline-offset: 2px;
@@ -1211,7 +1222,9 @@ form + [data-owh-section="settings"] {
 	gap: 8px;
 }
 
-.owh-plugin__actions .dashicons {
+.owh-plugin__actions .dashicons,
+.owh-button--small .dashicons {
+	color: inherit;
 	font-size: 16px;
 	height: 16px;
 	width: 16px;
@@ -2030,20 +2043,6 @@ form + [data-owh-section="settings"] {
 
 /* Shortcode Builder: the list of saved buttons ------------------------------ */
 
-.owh-buttons__top {
-	align-items: center;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 16px 32px;
-	justify-content: space-between;
-	margin-block-end: 24px;
-}
-
-.owh-buttons__top .owh-card-description {
-	flex: 1 1 320px;
-	margin: 0;
-}
-
 .owh-buttons {
 	container-type: inline-size;
 }
@@ -2076,61 +2075,65 @@ form + [data-owh-section="settings"] {
 	overflow-wrap: anywhere;
 }
 
+/* The word for what is used most. The others are an icon as long as a button takes one line. */
 .owh-buttons__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 16px;
-}
-
-/* An action in a list: looks like a link, whether it opens a page or sends a form. */
-.owh-settings-content .owh-text-button {
-	background: none;
-	border: 0;
-	color: var(--owh-ink);
-	cursor: pointer;
-	font-size: 13px;
-	font-weight: 500;
-	line-height: 20px;
-	padding: 6px 0;
-	text-decoration: underline;
-}
-
-.owh-settings-content .owh-text-button--danger {
-	color: #b3331b;
-}
-
-.owh-settings-content .owh-text-button:hover {
-	text-decoration-thickness: 2px;
-}
-
-.owh-settings-content .owh-text-button:focus-visible {
-	border-radius: 2px;
-	box-shadow: none;
-	outline: 2px solid var(--owh-brand-deep);
-	outline-offset: 2px;
-}
-
-/* A shortcode with its Copy button. Wide enough for three digits and for "Copied", so the rows of a list line up. */
-.owh-copy {
-	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
 }
 
+.owh-buttons__actions .owh-button-secondary {
+	gap: 6px;
+	justify-content: center;
+	min-height: 38px;
+	padding-inline: 12px;
+}
+
+@container (min-width: 921px) {
+	.owh-buttons__actions .owh-buttons__icon {
+		padding: 0;
+		position: relative;
+		width: 38px;
+	}
+
+	.owh-buttons__icon span:not(.dashicons) {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
+}
+
+/* A shortcode and its Copy button, as one field. Wide enough for three digits and for "Copied", so the rows of a list line up. */
+.owh-copy {
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	display: flex;
+	overflow: hidden;
+}
+
 .owh-copy code {
-	border: 1px solid var(--owh-line);
-	border-radius: 6px;
+	flex: 1 0 auto;
 	font-size: 13px;
-	line-height: 20px;
+	line-height: 34px;
 	margin: 0;
 	min-width: 23ch;
-	padding: 6px 10px;
+	padding: 0 12px;
 }
 
 .owh-copy .owh-button-secondary {
+	border-radius: 0;
+	border-width: 0;
+	border-inline-start-width: 2px;
 	justify-content: center;
 	min-width: 82px;
+	padding: 0 12px;
+}
+
+.owh-copy .owh-button-secondary:focus-visible {
+	outline-offset: -4px;
 }
 
 /* Two lines per button, then everything below each other. */
