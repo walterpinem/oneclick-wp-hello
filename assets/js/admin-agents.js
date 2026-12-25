@@ -1,152 +1,110 @@
+/**
+ * Agents tab: add, remove, reorder, open and close the boxes, choose photos.
+ *
+ * Clicks are caught on the list, so boxes added later need no setup of their own.
+ *
+ * @package OneClick_WP_Hello
+ */
 ( function() {
 	'use strict';
 
 	var list   = document.getElementById( 'ocwahello-agents-list' );
 	var addBtn = document.getElementById( 'ocwahello-add-agent' );
 	var tpl    = document.getElementById( 'ocwahello-agent-card-tpl' );
-	if ( ! list || ! addBtn ) { return; }
+	if ( ! list || ! addBtn || ! tpl ) { return; }
 
-	/* ---- Reindex card numbers and field names ---- */
+	var added = 1000; // Ids of new boxes stay clear of the saved ones, also after removing some.
+
+	/* ---- Card numbers and field names follow the order on the screen ---- */
 	function reindex() {
 		list.querySelectorAll( '.ocwahello-agent-card' ).forEach( function( card, i ) {
 			card.querySelectorAll( '[name]' ).forEach( function( el ) {
-				el.name = el.name.replace( /\[\d+\]/, '[' + i + ']' );
+				el.name = el.name.replace( /\[(\d+|INDEX)\]/, '[' + i + ']' );
 			} );
-			var num = card.querySelector( '.ocwahello-agent-num' );
-			if ( num ) { num.textContent = i + 1; }
+			card.querySelector( '.ocwahello-agent-num' ).textContent = i + 1;
 		} );
 	}
 
-	/* ---- Card expand / collapse toggle ---- */
-	function attachToggle( btn ) {
-		if ( ! btn ) { return; }
-		btn.addEventListener( 'click', function() {
-			var card = btn.closest( '.ocwahello-agent-card' );
-			var body = card ? card.querySelector( '.ocwahello-agent-card-body' ) : null;
-			if ( ! body ) { return; }
-			var open = 'true' === btn.getAttribute( 'aria-expanded' );
-			if ( open ) {
-				body.style.display = 'none';
-				btn.setAttribute( 'aria-expanded', 'false' );
-				btn.innerHTML = '&#9660;';
-				card.classList.remove( 'is-open' );
-			} else {
-				body.style.display = '';
-				btn.setAttribute( 'aria-expanded', 'true' );
-				btn.innerHTML = '&#9650;';
-				card.classList.add( 'is-open' );
-			}
-		} );
+	function setAvatar( card, id, url ) {
+		var preview = card.querySelector( '.ocwahello-agent-avatar-preview' );
+		card.querySelector( '.ocwahello-agent-avatar-id' ).value = id;
+		preview.src = url;
+		preview.style.display = url ? '' : 'none';
+		card.querySelector( '.ocwahello-no-avatar' ).style.display = url ? 'none' : '';
+		card.querySelector( '.ocwahello-remove-avatar' ).style.display = url ? '' : 'none';
 	}
-	list.querySelectorAll( '.ocwahello-card-toggle' ).forEach( attachToggle );
 
-	/* ---- Remove button ---- */
-	function attachRemove( btn ) {
-		if ( ! btn ) { return; }
-		btn.addEventListener( 'click', function() {
-			btn.closest( '.ocwahello-agent-card' ).remove();
-			reindex();
-		} );
-	}
-	list.querySelectorAll( '.ocwahello-remove-agent' ).forEach( attachRemove );
+	/* ---- WordPress Media Library ---- */
+	var mediaFrame = null;
+	var mediaCard  = null;
 
-	/* ---- Shift toggle ---- */
-	function attachShiftToggle( checkbox ) {
-		if ( ! checkbox ) { return; }
-		checkbox.addEventListener( 'change', function() {
-			var fields = checkbox.closest( '.ocwahello-field-group' ).querySelector( '.ocwahello-shift-fields' );
-			if ( fields ) { fields.style.display = checkbox.checked ? '' : 'none'; }
-		} );
-	}
-	list.querySelectorAll( '.ocwahello-shift-toggle' ).forEach( attachShiftToggle );
-
-	/* ---- Add Agent button ---- */
-	addBtn.addEventListener( 'click', function() {
-		if ( ! tpl ) { return; }
-		var idx   = list.querySelectorAll( '.ocwahello-agent-card' ).length;
-		var clone = document.importNode( tpl.content, true );
-		clone.querySelectorAll( '[name*="INDEX"]' ).forEach( function( el ) {
-			el.name = el.name.replace( /INDEX/g, String( idx ) );
-		} );
-		list.appendChild( clone );
-		reindex();
-		var card = list.querySelectorAll( '.ocwahello-agent-card' )[ idx ];
-		attachToggle( card.querySelector( '.ocwahello-card-toggle' ) );
-		attachRemove( card.querySelector( '.ocwahello-remove-agent' ) );
-		attachShiftToggle( card.querySelector( '.ocwahello-shift-toggle' ) );
-		attachAvatarPicker( card.querySelector( '.ocwahello-choose-avatar' ) );
-		attachAvatarRemove( card.querySelector( '.ocwahello-remove-avatar' ) );
-		card.querySelector( '.ocwahello-agent-name-input' ).focus();
-	} );
-
-	/* ---- jQuery UI Sortable — deferred to document.ready so footer scripts load first ---- */
-	jQuery( document ).ready( function() {
-		if ( jQuery.fn.sortable ) {
-			jQuery( '#ocwahello-agents-list' ).sortable( {
-				handle:               '.ocwahello-drag-handle',
-				axis:                 'y',
-				items:                '.ocwahello-agent-card',
-				opacity:              0.75,
-				placeholder:          'ocwahello-drag-placeholder',
-				forcePlaceholderSize: true,
-				stop:                 function() { reindex(); }
-			} );
-		}
-	} );
-
-	/* ---- WordPress Media Library avatar uploader ---- */
-	var mediaFrame      = null;
-	var activeAvatarBtn = null;
-
-	function openMediaUploader( btn ) {
-		activeAvatarBtn = btn;
-		if ( typeof wp === 'undefined' || ! wp.media ) { return; }
+	function chooseAvatar( card ) {
+		mediaCard = card;
+		if ( ! window.wp || ! wp.media ) { return; }
 		if ( ! mediaFrame ) {
 			mediaFrame = wp.media( {
-				title:    ( typeof ocwahelloAgents !== 'undefined' ? ocwahelloAgents.selectAvatarTitle : 'Select Agent Avatar' ),
-				button:   { text: ( typeof ocwahelloAgents !== 'undefined' ? ocwahelloAgents.useImageText : 'Use this image' ) },
+				title:    ocwahelloAgents.selectAvatarTitle,
+				button:   { text: ocwahelloAgents.useImageText },
 				multiple: false,
 				library:  { type: 'image' }
 			} );
 			mediaFrame.on( 'select', function() {
-				var attachment = mediaFrame.state().get( 'selection' ).first().toJSON();
-				var url = ( attachment.sizes && attachment.sizes.thumbnail )
-					? attachment.sizes.thumbnail.url
-					: attachment.url;
-				var card       = activeAvatarBtn.closest( '.ocwahello-agent-card' );
-				var preview    = card.querySelector( '.ocwahello-agent-avatar-preview' );
-				var idInput    = card.querySelector( '.ocwahello-agent-avatar-id' );
-				var removeLink = card.querySelector( '.ocwahello-remove-avatar' );
-				var noAvatar   = card.querySelector( '.ocwahello-no-avatar' );
-				preview.src           = url;
-				preview.style.display = 'block';
-				idInput.value         = attachment.id;
-				if ( removeLink ) { removeLink.style.display = 'inline'; }
-				if ( noAvatar )   { noAvatar.style.display   = 'none';   }
+				var image = mediaFrame.state().get( 'selection' ).first().toJSON();
+				setAvatar( mediaCard, image.id, image.sizes && image.sizes.thumbnail ? image.sizes.thumbnail.url : image.url );
 			} );
 		}
 		mediaFrame.open();
 	}
 
-	function removeAvatar( link ) {
-		var card       = link.closest( '.ocwahello-agent-card' );
-		var preview    = card.querySelector( '.ocwahello-agent-avatar-preview' );
-		var idInput    = card.querySelector( '.ocwahello-agent-avatar-id' );
-		var noAvatar   = card.querySelector( '.ocwahello-no-avatar' );
-		preview.src           = '';
-		preview.style.display = 'none';
-		idInput.value         = '0';
-		link.style.display    = 'none';
-		if ( noAvatar ) { noAvatar.style.display = 'block'; }
-	}
+	list.addEventListener( 'click', function( e ) {
+		var btn  = e.target.closest( 'button' );
+		var card = btn && btn.closest( '.ocwahello-agent-card' );
+		if ( ! card ) { return; }
 
-	function attachAvatarPicker( btn ) {
-		if ( btn ) { btn.addEventListener( 'click', function() { openMediaUploader( btn ); } ); }
-	}
-	function attachAvatarRemove( link ) {
-		if ( link ) { link.addEventListener( 'click', function( e ) { e.preventDefault(); removeAvatar( link ); } ); }
-	}
+		if ( btn.classList.contains( 'ocwahello-card-toggle' ) ) {
+			var open = 'true' !== btn.getAttribute( 'aria-expanded' );
+			card.querySelector( '.ocwahello-agent-card-body' ).style.display = open ? '' : 'none';
+			btn.setAttribute( 'aria-expanded', String( open ) );
+			card.classList.toggle( 'is-open', open );
+		} else if ( btn.classList.contains( 'ocwahello-remove-agent' ) ) {
+			var near = card.nextElementSibling || card.previousElementSibling;
+			card.remove();
+			reindex();
+			( near ? near.querySelector( '.ocwahello-agent-name-input' ) : addBtn ).focus();
+		} else if ( btn.classList.contains( 'ocwahello-choose-avatar' ) ) {
+			chooseAvatar( card );
+		} else if ( btn.classList.contains( 'ocwahello-remove-avatar' ) ) {
+			setAvatar( card, 0, '' );
+			card.querySelector( '.ocwahello-choose-avatar' ).focus();
+		}
+	} );
 
-	list.querySelectorAll( '.ocwahello-choose-avatar' ).forEach( attachAvatarPicker );
-	list.querySelectorAll( '.ocwahello-remove-avatar' ).forEach( attachAvatarRemove );
+	list.addEventListener( 'change', function( e ) {
+		if ( e.target.classList.contains( 'ocwahello-shift-toggle' ) ) {
+			e.target.closest( '.ocwahello-field-group' ).querySelector( '.ocwahello-shift-fields' ).style.display = e.target.checked ? '' : 'none';
+		}
+	} );
+
+	addBtn.addEventListener( 'click', function() {
+		var card = document.importNode( tpl.content, true ).querySelector( '.ocwahello-agent-card' );
+		added++;
+		[ 'id', 'for', 'data-target' ].forEach( function( attr ) {
+			card.querySelectorAll( '[' + attr + '*="INDEX"]' ).forEach( function( el ) {
+				el.setAttribute( attr, el.getAttribute( attr ).replace( 'INDEX', added ) );
+			} );
+		} );
+		list.appendChild( card );
+		reindex();
+		card.querySelector( '.ocwahello-agent-name-input' ).focus();
+	} );
+
+	jQuery( list ).sortable( {
+		handle:               '.ocwahello-drag-handle',
+		axis:                 'y',
+		items:                '.ocwahello-agent-card',
+		opacity:              0.75,
+		placeholder:          'ocwahello-drag-placeholder',
+		forcePlaceholderSize: true,
+		stop:                 reindex
+	} );
 } )();

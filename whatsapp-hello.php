@@ -257,7 +257,8 @@ function ocwahello_enqueue_admin_styles( $hook_suffix ) {
 	if ( false === strpos( $hook_suffix, 'whatsapp-hello' ) ) {
 		return;
 	}
-	wp_enqueue_style( 'ocwahello-admin', OCWAHELLO_PLUGIN_URL . 'assets/css/admin-style.css', array(), OCWAHELLO_VERSION );
+	wp_enqueue_style( 'ocwahello-admin-tokens', OCWAHELLO_PLUGIN_URL . 'assets/css/owh-tokens.css', array(), OCWAHELLO_VERSION );
+	wp_enqueue_style( 'ocwahello-admin', OCWAHELLO_PLUGIN_URL . 'assets/css/owh-admin.css', array( 'ocwahello-admin-tokens', 'dashicons' ), OCWAHELLO_VERSION );
 }
 add_action( 'admin_enqueue_scripts', 'ocwahello_enqueue_admin_styles' );
 

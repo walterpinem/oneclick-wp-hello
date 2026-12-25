@@ -144,7 +144,7 @@ class OCWAHELLO_Agents {
 	 * @param  mixed $raw Raw input (should be array of strings).
 	 * @return array<string>
 	 */
-	private static function sanitize_shift_days( $raw ) {
+	public static function sanitize_shift_days( $raw ) {
 		if ( ! is_array( $raw ) ) {
 			return array();
 		}
@@ -166,7 +166,7 @@ class OCWAHELLO_Agents {
 	 * @param  string $fallback Fallback value when input is invalid.
 	 * @return string
 	 */
-	private static function sanitize_time( $value, $fallback = '09:00' ) {
+	public static function sanitize_time( $value, $fallback = '09:00' ) {
 		$value = (string) $value;
 		return preg_match( '/^([01]\d|2[0-3]):([0-5]\d)$/', $value ) ? $value : $fallback;
 	}

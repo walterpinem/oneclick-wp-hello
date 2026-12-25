@@ -202,6 +202,10 @@ class OCWAHELLO_Settings {
 		'availability_offline_behavior' => 'normal',
 		'availability_offline_message'  => '',
 		'availability_status_dot'       => '',
+		'availability_hours_enable'     => '',
+		'availability_days'             => array( 'mon', 'tue', 'wed', 'thu', 'fri' ),
+		'availability_open'             => '09:00',
+		'availability_close'            => '17:00',
 		// --- Style templates ---
 		'floating_button_style'         => 'circle',
 		'floating_button_label'         => 'Chat with us',
@@ -337,8 +341,22 @@ class OCWAHELLO_Settings {
 	}
 
 	/**
-	 * Delete all plugin settings from the database.
-	 * Called on deactivation / uninstall.
+	 * Delete the options from 0.1.0, which load() puts on top of the settings array.
+	 *
+	 * @param string[]|null $keys Only those of these settings. Null deletes all.
+	 */
+	public static function delete_legacy( $keys = null ) {
+		foreach ( self::LEGACY_MAP as $legacy_key => $key ) {
+			if ( null === $keys || in_array( $key, $keys, true ) ) {
+				delete_option( $legacy_key );
+			}
+		}
+		self::get_instance()->reload();
+	}
+
+	/**
+	 * Delete all plugin data from the database.
+	 * Called on uninstall.
 	 */
 	public static function delete_all() {
 		delete_option( self::OPTION_KEY );

@@ -187,3 +187,119 @@ function ocwahello_sanitize_floating_btn_style( $value ) {
 function ocwahello_sanitize_popup_style( $value ) {
 	return in_array( $value, array( 'classic', 'minimal', 'dark' ), true ) ? $value : 'classic';
 }
+
+/**
+ * Sanitize a time zone: '' (the site's own), a name such as 'Asia/Jakarta', or an offset such as '+07:00'.
+ *
+ * WordPress's list of time zones posts offsets as 'UTC+7' or 'UTC-9.5'.
+ *
+ * @param  mixed $value Raw input.
+ * @return string
+ */
+function ocwahello_sanitize_timezone( $value ) {
+	$value = (string) $value;
+	if ( preg_match( '/^UTC([+-])(\d{1,2})(\.\d+)?$/', $value, $m ) ) {
+		return sprintf( '%s%02d:%02d', $m[1], $m[2], 60 * (float) ( $m[3] ?? 0 ) );
+	}
+	$known = in_array( $value, timezone_identifiers_list( DateTimeZone::ALL_WITH_BC ), true ) || preg_match( '/^[+-]\d\d:\d\d$/', $value );
+	return $known ? $value : '';
+}
+
+/**
+ * Sanitize the value of any setting by its key. Used when saving a tab and when importing a file.
+ *
+ * @param  string $key   Key in OCWAHELLO_Settings::DEFAULTS.
+ * @param  mixed  $value Raw input, without slashes.
+ * @return mixed
+ */
+function ocwahello_sanitize_setting( $key, $value ) {
+	$default = OCWAHELLO_Settings::DEFAULTS[ $key ];
+
+	if ( is_array( $default ) ) {
+		return 'availability_days' === $key ? OCWAHELLO_Agents::sanitize_shift_days( $value ) : ocwahello_sanitize_post_types( $value );
+	}
+	if ( ! is_scalar( $value ) ) {
+		return $default;
+	}
+	if ( is_int( $default ) ) {
+		return ocwahello_sanitize_positive_int( $value );
+	}
+	if ( '#' === substr( $default, 0, 1 ) ) {
+		return sanitize_hex_color( $value ) ?: $default;
+	}
+
+	switch ( $key ) {
+		case 'whatsapp_number':
+			return ocwahello_sanitize_phone_number( $value );
+		case 'gdpr_message':
+			return wp_kses_post( $value );
+		case 'shortcode_message':
+		case 'floating_message':
+		case 'share_message_template':
+			return sanitize_textarea_field( $value );
+		case 'shortcode_target':
+		case 'floating_target':
+		case 'share_target':
+			return ocwahello_sanitize_target( $value );
+		case 'shortcode_align':
+		case 'share_align':
+			return in_array( $value, array( 'left', 'center', 'right' ), true ) ? $value : '';
+		case 'floating_button_position':
+			return ocwahello_sanitize_position( $value );
+		case 'share_placement':
+			return ocwahello_sanitize_placement( $value );
+		case 'share_device_visibility':
+			return ocwahello_sanitize_device_visibility( $value );
+		case 'display_mode':
+			return ocwahello_sanitize_display_mode( $value );
+		case 'btn_size':
+		case 'sc_size':
+		case 'share_size':
+			return ocwahello_sanitize_btn_size( $value );
+		case 'btn_border_radius':
+		case 'sc_border_radius':
+		case 'share_border_radius':
+			return ocwahello_sanitize_border_radius( $value );
+		case 'btn_pulse':
+			return ocwahello_sanitize_pulse( $value );
+		case 'teaser_trigger':
+			return ocwahello_sanitize_teaser_trigger( $value );
+		case 'availability_timezone':
+			return ocwahello_sanitize_timezone( $value );
+		case 'availability_offline_behavior':
+			return ocwahello_sanitize_availability_behavior( $value );
+		case 'availability_open':
+		case 'availability_close':
+			return OCWAHELLO_Agents::sanitize_time( $value, $default );
+		case 'floating_button_style':
+			return ocwahello_sanitize_floating_btn_style( $value );
+		case 'popup_style':
+			return ocwahello_sanitize_popup_style( $value );
+		case 'hide_button':
+		case 'gdpr_status_enable':
+		case 'floating_button':
+		case 'floating_tooltip_enable':
+		case 'floating_hide_mobile':
+		case 'share_button_enable':
+		case 'variables_enable':
+		case 'display_on_homepage':
+		case 'display_on_archives':
+		case 'btn_shadow':
+		case 'sc_shadow':
+		case 'share_shadow':
+		case 'teaser_enable':
+		case 'teaser_mobile':
+		case 'teaser_typing':
+		case 'analytics_enable':
+		case 'analytics_dashboard_widget':
+		case 'analytics_ga4_enable':
+		case 'analytics_pixel_enable':
+		case 'availability_enable':
+		case 'availability_hours_enable':
+		case 'availability_status_dot':
+		case 'delete_on_uninstall':
+			return ocwahello_sanitize_checkbox( $value );
+		default:
+			return sanitize_text_field( $value );
+	}
+}

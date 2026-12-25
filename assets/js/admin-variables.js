@@ -1,14 +1,13 @@
 /**
- * OneClick WP Hello — Admin Variable Picker
+ * Variable buttons above a message field
  *
- * Handles click-to-insert for variable token chips displayed above
- * message template textareas and inputs.
+ * Handles click-to-insert for the variable buttons above message fields.
  *
- * Each chip carries:
- *   data-token   — the raw {token} string to insert
+ * Each button carries:
+ *   data-token   the raw {token} string to insert
  *
  * The parent .ocwahello-var-picker carries:
- *   data-target  — ID of the textarea/input to insert into
+ *   data-target  ID of the textarea/input to insert into
  *
  * @package OneClick_WP_Hello
  */
@@ -35,8 +34,8 @@
 		field.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	}
 
-	// Use event delegation — works for chips rendered anywhere on the page,
-	// including inside dynamically added agent cards.
+	// Use event delegation: works for chips rendered anywhere on the page,
+	// inside new agent boxes too.
 	document.addEventListener( 'click', function ( e ) {
 		var chip = e.target.closest( '.ocwahello-var-chip' );
 		if ( ! chip ) { return; }
@@ -49,15 +48,6 @@
 		if ( ! field || ! token ) { return; }
 
 		insertAtCursor( field, token );
-	} );
-
-	// Also support keyboard activation (Enter / Space) for accessibility.
-	document.addEventListener( 'keydown', function ( e ) {
-		if ( e.key !== 'Enter' && e.key !== ' ' ) { return; }
-		var chip = e.target.closest( '.ocwahello-var-chip' );
-		if ( ! chip ) { return; }
-		e.preventDefault();
-		chip.click();
 	} );
 
 } )();

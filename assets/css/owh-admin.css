@@ -1,0 +1,1561 @@
+/**
+ * Settings screen: the Online Store Kit house layout, ported from OneClick Chat to Order 1.3.0.
+ *
+ * Header, icon tabs, cards, fields, switches, buttons and notices first; WP Hello's own pieces
+ * at the end. Logical properties are used where direction matters, so right-to-left needs no file of its own.
+ *
+ * @package OneClick_WP_Hello
+ * @since   1.1.0
+ */
+
+/* ============================================================================
+   Settings page
+   ========================================================================= */
+
+.owh-settings-wrap {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+	Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	margin-block: 20px 0;
+	margin-inline: 0 20px;
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.owh-settings-header {
+	background: var(--owh-gradient-brand);
+	border-radius: var(--owh-radius);
+	box-shadow: var(--owh-shadow-lg);
+	margin-block-end: 30px;
+	padding: 30px 40px;
+}
+
+.owh-settings-header-content {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+}
+
+.owh-settings-header-left {
+	align-items: center;
+	display: flex;
+	gap: 20px;
+}
+
+/*
+ * The header sits on the brand yellow, so everything on it is ink (8.1:1 or more).
+ * White on yellow lands around 1.4:1 and is unreadable. The icon's yellow tile
+ * blends into the header's yellow, so what shows is its dark card: no plate, radius or shadow.
+ */
+
+.owh-settings-icon {
+	height: 60px;
+	width: 60px;
+}
+
+.owh-settings-header h1 {
+	color: var(--owh-ink);
+	font-size: 28px;
+	font-weight: 700;
+	letter-spacing: -0.01em;
+	margin: 0;
+	padding: 0;
+}
+
+.owh-settings-subtitle {
+	color: rgba(38, 46, 51, 0.85); /* 0.75 in the reference: 4.6:1 on the darker yellow; 0.85 gives 5.8:1. */
+	font-size: 14px;
+	margin: 5px 0 0;
+}
+
+.owh-version-badge {
+	background: var(--owh-ink);
+	border-radius: 20px;
+	color: #fff;
+	font-size: 13px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	padding: 6px 16px;
+}
+
+/* Tabs -------------------------------------------------------------------- */
+
+/*
+ * One row that never wraps. The wrapper carries the line and the space below;
+ * the strip inside scrolls sideways (touch, trackpad, Shift + wheel, arrows)
+ * with its scrollbar hidden. The strip's bottom padding and negative margin
+ * keep each tab's 3px underline sitting on the wrapper's 2px line, as before.
+ */
+
+.owh-tabs-wrap {
+	border-block-end: 2px solid var(--owh-line);
+	margin-block-end: 30px;
+	position: relative;
+}
+
+.owh-tabs {
+	display: flex;
+	gap: 4px;
+	margin-block-end: -2px;
+	overflow-x: auto;
+	overflow-y: hidden;
+	overscroll-behavior-x: contain;
+	padding-block-end: 2px;
+	scroll-padding-inline: 48px;
+}
+
+/* The scrollbar is hidden only when scripts run (the arrows then help); without them it stays. */
+
+.js .owh-tabs {
+	scrollbar-width: none;
+}
+
+.js .owh-tabs::-webkit-scrollbar {
+	display: none;
+}
+
+/* A fade where tabs continue past an edge (set by owh-tabs.js), under the arrow. */
+
+.owh-tabs-wrap::before,
+.owh-tabs-wrap::after {
+	content: "";
+	inset-block: 0;
+	opacity: 0;
+	pointer-events: none;
+	position: absolute;
+	transition: opacity 0.2s ease;
+	width: 48px;
+	z-index: 1;
+}
+
+.owh-tabs-wrap::before {
+	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1), transparent);
+	inset-inline-start: 0;
+}
+
+.owh-tabs-wrap::after {
+	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1), transparent);
+	inset-inline-end: 0;
+}
+
+.rtl .owh-tabs-wrap::before {
+	background: linear-gradient(to left, var(--owh-tabs-bg, #f0f0f1), transparent);
+}
+
+.rtl .owh-tabs-wrap::after {
+	background: linear-gradient(to right, var(--owh-tabs-bg, #f0f0f1), transparent);
+}
+
+.owh-tabs-wrap[data-owh-more~="start"]::before,
+.owh-tabs-wrap[data-owh-more~="end"]::after {
+	opacity: 1;
+}
+
+.owh-tabs__scroll {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 1px solid var(--owh-line);
+	border-radius: 50%;
+	box-shadow: var(--owh-shadow-sm);
+	box-sizing: border-box;
+	color: var(--owh-muted);
+	cursor: pointer;
+	display: flex;
+	height: 32px;
+	inset-block-start: calc(50% - 1px);
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	position: absolute;
+	transform: translateY(-50%);
+	transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+	width: 32px;
+	z-index: 2;
+}
+
+.owh-tabs__scroll[hidden] {
+	display: none;
+}
+
+.owh-tabs__scroll--prev {
+	inset-inline-start: 4px;
+}
+
+.owh-tabs__scroll--next {
+	inset-inline-end: 4px;
+}
+
+.owh-tabs__scroll:hover {
+	background: var(--owh-canvas-soft);
+	border-color: var(--owh-line-strong);
+	color: var(--owh-text);
+}
+
+.rtl .owh-tabs__scroll .dashicons {
+	transform: scaleX(-1);
+}
+
+/* Touch screens swipe: no arrows, the fades stay. */
+
+@media (hover: none) {
+	.owh-tabs__scroll {
+		display: none;
+	}
+}
+
+.owh-tabs__tab {
+	align-items: center;
+	background: transparent;
+	border: none;
+	border-block-end: 3px solid transparent;
+	color: var(--owh-muted-strong);
+	cursor: pointer;
+	display: flex;
+	flex: 0 0 auto;
+	font-size: 14px;
+	font-weight: 500;
+	gap: 8px;
+	inset-block-end: -2px;
+	padding: 12px 16px;
+	position: relative;
+	text-decoration: none;
+	transition: all 0.3s ease;
+	white-space: nowrap;
+}
+
+.owh-tabs__tab .dashicons {
+	font-size: 18px;
+	height: 18px;
+	width: 18px;
+}
+
+.owh-tabs__tab:hover {
+	background: var(--owh-brand-tint);
+	color: var(--owh-text);
+}
+
+.owh-tabs__tab:focus-visible {
+	border-radius: var(--owh-radius-sm) var(--owh-radius-sm) 0 0;
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: -2px;
+}
+
+/* Ink label, gold underline: the line carries the state, not the text. */
+
+.owh-tabs__tab--active {
+	background: var(--owh-brand-soft);
+	border-block-end-color: var(--owh-brand-deep);
+	color: var(--owh-ink);
+	font-weight: 600;
+}
+
+.owh-tabs__tab--active .dashicons {
+	color: var(--owh-brand-deep);
+}
+
+/* Content region ---------------------------------------------------------- */
+
+.owh-settings-content {
+	background: var(--owh-canvas);
+	border-radius: 12px;
+	padding: 30px;
+}
+
+/* Cards ------------------------------------------------------------------- */
+
+.owh-settings-card {
+	background: var(--owh-surface);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+	margin-block-end: 24px;
+	overflow: hidden;
+}
+
+.owh-card-header {
+	align-items: center;
+	background: linear-gradient(135deg, var(--owh-canvas) 0%, var(--owh-surface) 100%);
+	border-block-end: 1px solid var(--owh-line);
+	display: flex;
+	gap: 12px;
+	padding: 20px 24px;
+}
+
+.owh-card-header .dashicons {
+	color: var(--owh-brand-deep);
+	font-size: 24px;
+	height: 24px;
+	width: 24px;
+}
+
+.owh-card-header h2 {
+	color: var(--owh-text);
+	font-size: 18px;
+	font-weight: 600;
+	margin: 0;
+	padding: 0;
+}
+
+.owh-card-body {
+	padding: 24px;
+}
+
+.owh-card-description {
+	color: var(--owh-muted);
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0 0 20px;
+}
+
+/* Buttons ----------------------------------------------------------------- */
+
+/*
+ * Selectors are qualified with .wp-core-ui and .button so they outrank the
+ * per-user admin colour scheme, which styles .wp-core-ui .button-primary and
+ * would otherwise repaint these in whatever accent the user picked.
+ */
+
+.owh-button-primary,
+.wp-core-ui .button.owh-button-primary,
+.wp-core-ui input[type="submit"].owh-button-primary {
+	align-items: center;
+	background: var(--owh-gradient-ink);
+	border: none;
+	border-radius: 8px;
+	box-shadow: var(--owh-shadow-ink);
+	color: #fff;
+	cursor: pointer;
+	display: inline-flex;
+	font-size: 15px;
+	font-weight: 600;
+	gap: 8px;
+	height: auto;
+	line-height: 1.4;
+	padding: 12px 32px;
+	text-decoration: none;
+	text-shadow: none;
+	transition: none;
+}
+
+/* When these components are anchors, core's `a:visited` (0-1-1) outranks the
+   bare class (0-1-0) and paints the label link-blue. Pin the visited state. */
+
+a.owh-button-primary:visited {
+	color: #fff;
+}
+
+a.owh-button-secondary:visited {
+	color: var(--owh-text);
+}
+
+.owh-button-primary:hover,
+.owh-button-primary:focus,
+.wp-core-ui .button.owh-button-primary:hover,
+.wp-core-ui .button.owh-button-primary:focus,
+.wp-core-ui input[type="submit"].owh-button-primary:hover,
+.wp-core-ui input[type="submit"].owh-button-primary:focus {
+	background: var(--owh-ink-hover);
+	border: none;
+	box-shadow: var(--owh-shadow-ink);
+	color: #fff;
+	outline: none;
+}
+
+.owh-button-primary:focus-visible,
+.wp-core-ui .button.owh-button-primary:focus-visible,
+.wp-core-ui input[type="submit"].owh-button-primary:focus-visible {
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 2px;
+}
+
+.owh-button-primary:active,
+.wp-core-ui .button.owh-button-primary:active {
+	color: #fff;
+}
+
+.owh-button-secondary,
+.wp-core-ui .button.owh-button-secondary {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	box-sizing: border-box;
+	color: var(--owh-text);
+	cursor: pointer;
+	display: inline-flex;
+	font-size: 14px;
+	font-weight: 500;
+	gap: 8px;
+	height: auto;
+	line-height: 1.4;
+	padding: 10px 20px;
+	text-decoration: none;
+	transition: all 0.3s ease;
+}
+
+.owh-button-secondary:hover,
+.owh-button-secondary:focus,
+.wp-core-ui .button.owh-button-secondary:hover,
+.wp-core-ui .button.owh-button-secondary:focus {
+	background: var(--owh-brand-soft);
+	border-color: var(--owh-brand-strong);
+	color: var(--owh-ink);
+}
+
+/* Save footer ------------------------------------------------------------- */
+
+/*
+ * Sticky save bar (as in WPNM), so a long tab never needs a scroll back to
+ * save. It floats over the cards while scrolling, so it is opaque and
+ * carries the accent rule. At the very bottom it sits in its own place,
+ * 24px under the last card, and covers nothing.
+ */
+
+.owh-settings-footer {
+	background: var(--owh-surface);
+	border: 1px solid var(--owh-line);
+	border-block-start: 3px solid var(--owh-brand-deep);
+	border-radius: 12px;
+	bottom: 0;
+	box-shadow: 0 -3px 12px rgba(38, 46, 51, 0.09);
+	display: flex;
+	justify-content: flex-end;
+	margin-block-start: 24px;
+	padding: 13px 20px;
+	position: sticky;
+	z-index: 20;
+}
+
+/* Notices ----------------------------------------------------------------- */
+
+.owh-notice-info,
+.owh-notice-success,
+.owh-notice-warning,
+.owh-notice-error {
+	border-radius: 8px;
+	display: flex;
+	font-size: 14px;
+	gap: 12px;
+	line-height: 1.5;
+	margin-block-start: 20px;
+	padding: 16px;
+}
+
+/*
+ * Informational notes use the brand tint rather than the usual admin blue, so
+ * the panel sits with the brand instead of reading as foreign next to it.
+ * Success, warning, and error keep their conventional colours, because those
+ * carry meaning that palette consistency should not override.
+ */
+
+.owh-notice-info {
+	background: var(--owh-brand-tint);
+	border: 1px solid var(--owh-brand-soft);
+	border-inline-start: 4px solid var(--owh-brand-deep);
+	color: var(--owh-text);
+}
+
+.owh-notice-info .dashicons {
+	color: var(--owh-brand-deep);
+}
+
+.owh-notice-success {
+	background: var(--owh-success-soft);
+	border: 1px solid var(--owh-success-line);
+	color: var(--owh-success);
+}
+
+.owh-notice-success .dashicons {
+	color: var(--owh-success);
+}
+
+.owh-notice-warning {
+	background: var(--owh-warning-soft);
+	border: 1px solid var(--owh-warning-line);
+	color: var(--owh-warning);
+}
+
+.owh-notice-warning .dashicons {
+	color: var(--owh-warning);
+}
+
+.owh-notice-error {
+	background: var(--owh-danger-soft);
+	border: 1px solid var(--owh-danger-line);
+	color: var(--owh-danger);
+}
+
+.owh-notice-error .dashicons {
+	color: var(--owh-danger);
+}
+
+/* ============================================================================
+   The settings tables inside cards
+   ========================================================================= */
+
+/*
+ * Every tab keeps its own <table class="form-table"> rows, field names and
+ * save path; these rules only dress them in the house field and toggle look.
+ * Scoped to the plugin's own screen through .owh-settings-content.
+ */
+
+.owh-settings-content .form-table {
+	margin: 0;
+}
+
+.owh-settings-content .form-table th {
+	color: var(--owh-text);
+	font-size: 14px;
+	font-weight: 600;
+	padding-block: 18px;
+	padding-inline: 0 24px;
+	width: 240px;
+}
+
+.owh-settings-content .form-table td {
+	color: var(--owh-text);
+	font-size: 14px;
+	padding: 14px 0;
+}
+
+.owh-settings-content .form-table tr + tr th,
+.owh-settings-content .form-table tr + tr td {
+	border-block-start: 1px solid var(--owh-canvas-soft);
+}
+
+.owh-settings-content .form-table th b,
+.owh-settings-content .form-table th strong {
+	font-weight: 600;
+}
+
+.owh-settings-content p.description,
+.owh-settings-content .form-table td p.description {
+	color: var(--owh-muted);
+	font-size: 13px;
+	line-height: 1.6;
+	margin-block-start: 8px;
+}
+
+/* Text inputs, selects and textareas: the house field (2px line, 8px radius,
+   brand-deep focus with the brand ring). */
+
+.owh-settings-content input[type="text"],
+.owh-settings-content input[type="number"],
+.owh-settings-content select,
+.owh-settings-content textarea {
+	background-color: var(--owh-surface); /* Not the shorthand: core draws the select arrow as a background image. */
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	box-shadow: none;
+	color: var(--owh-text);
+	font-size: 14px;
+	line-height: 1.5;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 8px 12px;
+	transition: all 0.3s ease;
+	width: 480px;
+}
+
+/* Text areas: the column's width, up to 46rem. */
+
+.owh-settings-content textarea {
+	box-sizing: border-box;
+	line-height: 1.7;
+	max-width: 46rem;
+	min-height: 120px;
+	padding: 12px 14px;
+	resize: vertical;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+	width: 100%;
+}
+
+.owh-settings-content select {
+	padding-inline-end: 32px;
+}
+
+.owh-settings-content input[type="text"]:focus,
+.owh-settings-content input[type="number"]:focus,
+.owh-settings-content select:focus,
+.owh-settings-content textarea:focus {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	outline: none;
+}
+
+/* Shortcodes: a code field. */
+
+.owh-settings-content input[type="text"].owh-code,
+.owh-settings-content textarea.owh-code {
+	background-color: var(--owh-canvas-soft);
+	border: 1px solid var(--owh-line-strong);
+	box-shadow: inset 0 2px 6px rgba(38, 46, 51, 0.07);
+	color: var(--owh-ink);
+	font-family: Consolas, Monaco, "Andale Mono", "Ubuntu Mono", monospace;
+	font-size: 13px;
+	line-height: 1.6;
+	padding: 10px 14px;
+}
+
+.owh-settings-content input[type="text"].owh-code:focus,
+.owh-settings-content textarea.owh-code:focus {
+	background-color: var(--owh-surface);
+	border-color: var(--owh-brand-deep);
+	box-shadow: inset 0 2px 6px rgba(38, 46, 51, 0.05), 0 0 0 3px var(--owh-brand-ring);
+}
+
+.owh-settings-content textarea.owh-code {
+	padding: 12px 14px;
+}
+
+/* One focus look for every text area, the code ones too. */
+
+.owh-settings-content textarea:focus,
+.owh-settings-content textarea.owh-code:focus {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	outline: 2px solid transparent;
+}
+
+/* Single on/off settings are switches. Still a real checkbox, so the saved value is unchanged. */
+
+.owh-settings-content input.owh-switch[type="checkbox"] {
+	appearance: none;
+	background: var(--owh-line-strong);
+	border: none;
+	border-radius: 26px;
+	box-shadow: none;
+	cursor: pointer;
+	height: 26px;
+	margin: 0;
+	margin-inline-end: 12px;
+	position: relative;
+	transition: all 0.3s ease;
+	vertical-align: middle;
+	width: 48px;
+}
+
+.owh-settings-content input.owh-switch[type="checkbox"]::before {
+	background: var(--owh-surface);
+	border-radius: 50%;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+	content: "";
+	height: 22px;
+	inset-block-start: 2px;
+	inset-inline-start: 2px;
+	margin: 0;
+	position: absolute;
+	transition: all 0.3s ease;
+	width: 22px;
+}
+
+.owh-settings-content input.owh-switch[type="checkbox"]:checked {
+	background: var(--owh-gradient-ink);
+}
+
+.owh-settings-content input.owh-switch[type="checkbox"]:checked::before {
+	content: "";
+	inset-inline-start: 24px;
+}
+
+.owh-settings-content input.owh-switch[type="checkbox"]:focus,
+.owh-settings-content input.owh-switch[type="checkbox"]:focus-visible {
+	box-shadow: 0 0 0 2px var(--owh-brand-deep);
+	outline: none;
+}
+
+/* One look for a radio on every settings screen: gold ring and dot on white. WordPress 7.x fills a checked
+   radio with the admin colour and draws a white dot in it, earlier versions draw only the dot in that colour. */
+
+.owh-settings-content input[type="radio"]:checked {
+	background-color: var(--owh-surface);
+	border-color: var(--owh-brand-deep);
+}
+
+.owh-settings-content input[type="radio"]:checked::before {
+	background-color: var(--owh-brand-deep);
+}
+
+.owh-settings-content input[type="radio"]:focus {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 2px var(--owh-brand-deep);
+}
+
+/* Card body pieces on settings tabs. */
+
+.owh-card-body > .owh-card-description:last-child {
+	margin-block-end: 0;
+}
+
+.owh-card-body > .form-table:first-child tr:first-child th,
+.owh-card-body > .form-table:first-child tr:first-child td {
+	padding-block-start: 0;
+}
+
+.owh-card-body > .form-table:last-child tr:last-child th,
+.owh-card-body > .form-table:last-child tr:last-child td {
+	padding-block-end: 0;
+}
+
+.owh-credit {
+	color: var(--owh-muted);
+	font-size: 13px;
+	text-align: center;
+}
+
+@media screen and (max-width: 782px) {
+	.owh-settings-wrap {
+		margin-inline-end: 10px;
+	}
+
+	.owh-settings-header {
+		padding: 24px 20px;
+	}
+
+	.owh-settings-header-content {
+		align-items: flex-start;
+		flex-wrap: wrap;
+		gap: 16px;
+	}
+
+	.owh-settings-content {
+		padding: 16px;
+	}
+
+	.owh-settings-content .form-table th {
+		padding-block-end: 4px;
+		width: auto;
+	}
+
+	.owh-settings-content input[type="text"],
+	.owh-settings-content select,
+	.owh-settings-content textarea {
+		min-width: 0;
+		width: 100%;
+	}
+}
+
+/* Notices print their text in ink: the status colours are too pale on their tints for text. The colour stays on the icon and the border. */
+
+.owh-notice-success,
+.owh-notice-warning,
+.owh-notice-error {
+	color: var(--owh-text);
+}
+
+.owh-notice-success {
+	border-inline-start: 4px solid var(--owh-success);
+}
+
+.owh-notice-warning {
+	border-inline-start: 4px solid var(--owh-warning);
+}
+
+.owh-notice-error {
+	border-inline-start: 4px solid var(--owh-danger);
+}
+
+/* ============================================================================
+   WP Hello's own pieces. Class names used by its scripts start with ocwahello-.
+   ========================================================================= */
+
+.owh-settings-content h3 {
+	color: var(--owh-text);
+	font-size: 15px;
+	font-weight: 600;
+	margin: 0;
+}
+
+.owh-settings-content a:not([class]) {
+	color: var(--owh-ink);
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.owh-settings-content a:not([class]):focus-visible {
+	border-radius: 2px;
+	box-shadow: none;
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 2px;
+}
+
+.owh-settings-content input::placeholder,
+.owh-settings-content textarea::placeholder {
+	color: var(--owh-muted);
+	opacity: 1;
+}
+
+.owh-settings-content fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+
+.owh-radio {
+	display: block;
+	margin-block-end: 10px;
+}
+
+.owh-radio:last-child {
+	margin-block-end: 0;
+}
+
+.owh-radio--inline {
+	display: inline-block;
+	margin-block: 4px;
+	margin-inline-end: 20px;
+}
+
+.owh-checks label {
+	display: block;
+	margin-block-end: 8px;
+}
+
+.owh-checks code {
+	background: var(--owh-canvas-soft);
+	color: var(--owh-muted-strong);
+	font-size: 12px;
+}
+
+.owh-settings-content input[type="checkbox"]:not(.owh-switch):checked {
+	background: var(--owh-ink);
+	border-color: var(--owh-ink);
+}
+
+/* WordPress 6.x draws the tick in the admin colour, which would vanish on ink. */
+.owh-settings-content input[type="checkbox"]:not(.owh-switch):checked::before {
+	content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E");
+}
+
+.owh-settings-content input[type="checkbox"]:not(.owh-switch):focus {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 2px var(--owh-brand-deep);
+	outline: 2px solid transparent;
+}
+
+.owh-settings-content input[type="number"] {
+	width: 110px;
+}
+
+.owh-settings-content input[type="color"] {
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	cursor: pointer;
+	height: 40px;
+	margin: 0;
+	padding: 4px;
+	vertical-align: middle;
+	width: 64px;
+}
+
+.owh-settings-content input[type="color"]:focus-visible {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	outline: 2px solid transparent;
+}
+
+.owh-settings-content input[type="time"] {
+	background-color: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	box-shadow: none;
+	color: var(--owh-text);
+	font-size: 14px;
+	min-height: 42px;
+	padding: 6px 12px;
+	width: 130px;
+}
+
+.owh-settings-content input[type="time"]:focus {
+	border-color: var(--owh-brand-deep);
+	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	outline: 2px solid transparent;
+}
+
+.owh-card-body > .owh-notice-info:first-child {
+	margin-block: 0 24px;
+}
+
+.owh-notice-info p {
+	font-size: 14px;
+	margin: 0;
+}
+
+.wp-core-ui .owh-button--small,
+.owh-button--small {
+	font-size: 13px;
+	min-height: 34px;
+	padding: 5px 14px;
+}
+
+.owh-button-secondary.owh-button--danger,
+.owh-icon-button--danger {
+	color: #b3331b;
+}
+
+.owh-button-secondary.owh-button--danger:hover,
+.owh-icon-button--danger:hover {
+	background: var(--owh-danger-soft);
+	border-color: var(--owh-danger-line);
+}
+
+.owh-icon-button {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	cursor: pointer;
+	display: inline-flex;
+	height: 38px;
+	justify-content: center;
+	padding: 0;
+	width: 38px;
+}
+
+.owh-icon-button:not(.owh-icon-button--danger) {
+	color: var(--owh-ink);
+}
+
+.owh-icon-button:not(.owh-icon-button--danger):hover {
+	background: var(--owh-brand-soft);
+	border-color: var(--owh-brand-strong);
+}
+
+.owh-icon-button:focus-visible {
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 2px;
+}
+
+.owh-icon-button[aria-expanded="true"] .dashicons {
+	transform: rotate(180deg);
+}
+
+.owh-done {
+	color: var(--owh-ink);
+	font-weight: 600;
+	margin-inline-start: 10px;
+}
+
+.owh-inline-form {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.owh-links {
+	margin: 0;
+}
+
+/* Welcome ------------------------------------------------------------------ */
+
+.owh-steps {
+	counter-reset: owh-step;
+	display: grid;
+	gap: 16px 24px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	list-style: none;
+	margin: 0;
+}
+
+.owh-steps li {
+	counter-increment: owh-step;
+	margin: 0;
+	padding-inline-start: 48px;
+	position: relative;
+}
+
+.owh-steps li::before {
+	align-items: center;
+	background: var(--owh-brand);
+	border-radius: 50%;
+	color: var(--owh-ink);
+	content: counter(owh-step);
+	display: flex;
+	font-size: 15px;
+	font-weight: 700;
+	height: 34px;
+	inset-block-start: 2px;
+	inset-inline-start: 0;
+	justify-content: center;
+	position: absolute;
+	width: 34px;
+}
+
+.owh-steps a:not([class]) {
+	display: block;
+	font-size: 15px;
+	margin-block-end: 2px;
+}
+
+.owh-steps span {
+	color: var(--owh-muted);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.owh-features {
+	display: grid;
+	gap: 28px 24px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.owh-feature .dashicons {
+	align-items: center;
+	background: var(--owh-brand-soft);
+	border-radius: 12px;
+	color: var(--owh-brand-deep);
+	display: flex;
+	font-size: 26px;
+	height: 52px;
+	justify-content: center;
+	margin-block-end: 12px;
+	width: 52px;
+}
+
+.owh-feature p {
+	color: var(--owh-muted);
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 4px 0 0;
+}
+
+@media (max-width: 1280px) {
+	.owh-features {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.ocwahello-donate-container p {
+	color: var(--owh-muted);
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0 0 16px;
+}
+
+/* Variables: buttons above a message field --------------------------------- */
+
+.ocwahello-var-picker {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-block-end: 12px;
+	max-width: 46rem;
+}
+
+.ocwahello-var-picker__label,
+.ocwahello-var-picker__note {
+	color: var(--owh-muted);
+	font-size: 13px;
+}
+
+.ocwahello-var-picker__note {
+	flex-basis: 100%;
+}
+
+.ocwahello-var-chip {
+	background: var(--owh-canvas-soft);
+	border: 1px solid var(--owh-line-strong);
+	border-radius: 6px;
+	color: var(--owh-ink);
+	cursor: pointer;
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	line-height: 1.6;
+	padding: 2px 8px;
+}
+
+.ocwahello-var-chip--post {
+	background: var(--owh-brand-soft);
+	border-color: var(--owh-brand-strong);
+}
+
+.ocwahello-var-chip:hover {
+	background: var(--owh-brand);
+	border-color: var(--owh-brand-deep);
+}
+
+.ocwahello-var-chip:focus-visible {
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 1px;
+}
+
+.ocwahello-var-reference {
+	margin-block-start: 20px;
+}
+
+.ocwahello-var-reference summary {
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+	width: fit-content;
+}
+
+.ocwahello-var-reference summary:focus-visible {
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 3px;
+}
+
+.owh-settings-content .widefat {
+	border: 1px solid var(--owh-line);
+	border-radius: 8px;
+	border-spacing: 0;
+	box-shadow: none;
+	color: var(--owh-text);
+	margin-block-start: 12px;
+	max-width: 46rem;
+	overflow: hidden;
+}
+
+.owh-settings-content .widefat th {
+	border-block-end: 1px solid var(--owh-line);
+	color: var(--owh-text);
+	font-weight: 600;
+	text-align: start;
+}
+
+.owh-settings-content .widefat td {
+	color: var(--owh-text);
+	font-size: 14px;
+}
+
+.owh-counts th:last-child,
+.owh-counts td:last-child {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	text-align: end;
+}
+
+.owh-counts {
+	margin-block-end: 20px;
+}
+
+/* Style pickers ------------------------------------------------------------ */
+
+.ocwahello-style-picker {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	margin: 14px 0 24px;
+}
+
+.owh-card-body > fieldset:last-child .ocwahello-style-picker {
+	margin-block-end: 0;
+}
+
+.ocwahello-style-card {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 12px;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	justify-content: flex-end;
+	min-width: 132px;
+	padding: 20px 16px 14px;
+}
+
+.ocwahello-style-card:hover {
+	border-color: var(--owh-line-strong);
+}
+
+.ocwahello-style-card:has(input:checked) {
+	background: var(--owh-brand-tint);
+	border-color: var(--owh-brand-deep);
+}
+
+.ocwahello-style-card:has(input:focus-visible) {
+	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+}
+
+.ocwahello-style-label {
+	align-items: center;
+	display: flex;
+	font-size: 14px;
+	font-weight: 600;
+	gap: 6px;
+}
+
+.ocwahello-style-card input[type="radio"] {
+	margin: 0;
+}
+
+.ocwahello-preview-btn {
+	align-items: center;
+	background: #25d366;
+	display: flex;
+	height: 60px;
+	justify-content: center;
+	width: 60px;
+}
+
+.ocwahello-preview-btn--circle {
+	border-radius: 50%;
+}
+
+.ocwahello-preview-btn--pill {
+	border-radius: 30px;
+	gap: 6px;
+	height: 44px;
+	margin-block: 8px;
+	width: 108px;
+}
+
+.ocwahello-preview-btn--square {
+	border-radius: 14px;
+}
+
+.ocwahello-preview-btn__icon {
+	background: rgba(255, 255, 255, 0.92);
+	border-radius: 50%;
+	height: 24px;
+	width: 24px;
+}
+
+.ocwahello-preview-btn__text {
+	background: rgba(255, 255, 255, 0.85);
+	border-radius: 4px;
+	height: 8px;
+	width: 44px;
+}
+
+.ocwahello-preview-popup {
+	border-radius: 8px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+	display: block;
+	overflow: hidden;
+	width: 104px;
+}
+
+.ocwahello-preview-popup__header {
+	background: #25d366;
+	display: block;
+	height: 18px;
+}
+
+.ocwahello-preview-popup__body {
+	background: #fff;
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding: 8px;
+}
+
+.ocwahello-preview-popup__row {
+	background: #ececec;
+	border-radius: 3px;
+	height: 8px;
+}
+
+.ocwahello-preview-popup--minimal .ocwahello-preview-popup__header {
+	background: #f6f6f6;
+	border-block-end: 1px solid #e0e0e0;
+}
+
+.ocwahello-preview-popup--dark .ocwahello-preview-popup__header {
+	background: #16213e;
+}
+
+.ocwahello-preview-popup--dark .ocwahello-preview-popup__body {
+	background: #1e1e2e;
+}
+
+.ocwahello-preview-popup--dark .ocwahello-preview-popup__row {
+	background: rgba(255, 255, 255, 0.16);
+}
+
+/* Shortcode Builder -------------------------------------------------------- */
+
+.ocwahello-sc-builder {
+	display: grid;
+	gap: 32px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ocwahello-sc-field {
+	margin-block-end: 18px;
+}
+
+.ocwahello-sc-field > label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	margin-block-end: 6px;
+}
+
+.ocwahello-sc-field.owh-checks > label {
+	font-weight: 400;
+}
+
+.owh-settings-content .ocwahello-sc-builder input[type="text"],
+.owh-settings-content .ocwahello-sc-builder select,
+.owh-settings-content .ocwahello-sc-builder textarea {
+	width: 100%;
+}
+
+.owh-settings-content .ocwahello-sc-builder textarea {
+	min-height: 84px;
+}
+
+.ocwahello-sc-preview {
+	background: var(--owh-canvas);
+	border: 1px solid var(--owh-line);
+	border-radius: 12px;
+	padding: 20px;
+}
+
+.ocwahello-sc-preview h3:not(:first-child) {
+	margin-block-start: 24px;
+}
+
+.ocwahello-sc-preview-area {
+	background: var(--owh-surface);
+	border: 1px solid var(--owh-line);
+	border-radius: 8px;
+	margin-block-start: 10px;
+	overflow: auto;
+	padding: 24px;
+}
+
+.ocwahello-sc-preview-btn {
+	align-items: center;
+	background: var(--sb-bg);
+	border-radius: var(--sb-radius);
+	color: var(--sb-text);
+	display: inline-flex;
+	font-size: 15px;
+	font-weight: 600;
+	gap: 8px;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+	padding: 12px 20px;
+}
+
+.ocwahello-sc-preview-btn svg {
+	flex: 0 0 auto;
+}
+
+.ocwahello-sc-presets {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-start: 10px;
+}
+
+.ocwahello-sc-code-wrap {
+	margin-block-start: 10px;
+}
+
+.ocwahello-sc-code-wrap .owh-button-primary {
+	margin-block-start: 12px;
+}
+
+/* Agents: one box per person ----------------------------------------------- */
+
+.ocwahello-agent-card,
+.ocwahello-drag-placeholder {
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 12px;
+	margin-block-end: 12px;
+}
+
+.ocwahello-drag-placeholder {
+	background: var(--owh-brand-tint);
+	border-color: var(--owh-brand-strong);
+	border-style: dashed;
+}
+
+.ocwahello-agent-card.is-open {
+	border-color: var(--owh-brand-deep);
+}
+
+.ocwahello-agent-card-header {
+	align-items: center;
+	display: flex;
+	gap: 14px;
+	padding: 14px 16px;
+}
+
+.ocwahello-drag-handle {
+	color: var(--owh-muted);
+	cursor: grab;
+}
+
+.ocwahello-agent-num {
+	color: var(--owh-muted);
+	font-size: 13px;
+	min-width: 12px;
+	text-align: center;
+}
+
+.ocwahello-agent-avatar-wrap {
+	flex: 0 0 44px;
+}
+
+.ocwahello-agent-avatar-preview {
+	border-radius: 50%;
+	display: block;
+	object-fit: cover;
+}
+
+.ocwahello-no-avatar {
+	background: var(--owh-brand-soft);
+	border-radius: 50%;
+	color: var(--owh-brand-deep);
+	display: block;
+	font-size: 24px;
+	height: 44px;
+	line-height: 44px;
+	text-align: center;
+	width: 44px;
+}
+
+.ocwahello-agent-header-info {
+	display: grid;
+	flex: 1;
+	gap: 10px;
+	grid-template-columns: 1fr 1fr;
+	min-width: 0;
+}
+
+.ocwahello-agent-header-controls {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+}
+
+.ocwahello-active-label {
+	align-items: center;
+	display: flex;
+	font-size: 14px;
+	white-space: nowrap;
+}
+
+.ocwahello-agent-card-body {
+	background: var(--owh-canvas);
+	border-block-start: 1px solid var(--owh-line);
+	border-end-end-radius: 10px;
+	border-end-start-radius: 10px;
+	padding: 20px 24px;
+}
+
+.ocwahello-field-group {
+	align-items: start;
+	display: grid;
+	gap: 6px 20px;
+	grid-template-columns: 150px minmax(0, 1fr);
+	margin-block-end: 20px;
+}
+
+.ocwahello-field-group:last-child {
+	margin-block-end: 0;
+}
+
+.ocwahello-field-label {
+	font-size: 14px;
+	font-weight: 600;
+	padding-block-start: 10px;
+}
+
+.ocwahello-avatar-controls {
+	align-items: center;
+	display: flex;
+	gap: 10px;
+	padding-block-start: 4px;
+}
+
+.owh-settings-content .ocwahello-agent-card input[type="text"] {
+	width: 100%;
+}
+
+.ocwahello-shift-day-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block: 14px;
+}
+
+.form-table .ocwahello-shift-day-grid {
+	margin-block-start: 0;
+}
+
+.ocwahello-shift-day-label {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	cursor: pointer;
+	display: flex;
+	font-size: 13px;
+	gap: 8px;
+	padding: 7px 11px;
+}
+
+.ocwahello-shift-day-label:has(input:checked) {
+	background: var(--owh-brand-soft);
+	border-color: var(--owh-brand-deep);
+}
+
+.ocwahello-shift-day-label input[type="checkbox"] {
+	margin: 0;
+}
+
+.ocwahello-shift-time-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+@media screen and (max-width: 960px) {
+	.ocwahello-sc-builder {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media screen and (max-width: 782px) {
+	.owh-steps {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ocwahello-agent-card-header {
+		flex-wrap: wrap;
+	}
+
+	.ocwahello-agent-header-info {
+		flex-basis: 100%;
+		grid-template-columns: minmax(0, 1fr);
+		order: 5;
+	}
+
+	.ocwahello-agent-header-controls {
+		margin-inline-start: auto;
+	}
+
+	.ocwahello-agent-card-body {
+		padding: 16px;
+	}
+
+	.ocwahello-field-group {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ocwahello-field-label {
+		padding-block-start: 0;
+	}
+
+	.ocwahello-style-card {
+		flex: 1 1 120px;
+		min-width: 0;
+	}
+}
+
+@media screen and (max-width: 480px) {
+	.owh-features {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

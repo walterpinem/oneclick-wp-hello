@@ -1,0 +1,53 @@
+/**
+ * Admin design tokens: the Online Store Kit house palette, as in OneClick Chat to Order.
+ *
+ * Contrast, measured: the brand yellow is a fill only, text on it is ink (10.1:1).
+ * The gold (--owh-brand-deep) is 3.8:1 on white: icons, borders and focus rings, never text.
+ *
+ * @package OneClick_WP_Hello
+ * @since   1.1.0
+ */
+
+:root {
+	/* Brand ------------------------------------------------------------- */
+	--owh-brand: #ffd957;
+	--owh-brand-strong: #f7c531;
+	--owh-brand-deep: #a97c07;
+	--owh-brand-soft: #fff8e2;
+	--owh-brand-tint: #fffcf0;
+	--owh-brand-ring: rgba(247, 197, 49, 0.40);
+
+	/* Ink and neutrals -------------------------------------------------- */
+	--owh-ink: #262e33;
+	--owh-ink-hover: #364149;
+	--owh-text: #262e33;
+	--owh-muted: #6b7280;
+	--owh-muted-strong: #5b626e;
+	--owh-line: #e7e4dc;
+	--owh-line-strong: #d5d1c6;
+	--owh-surface: #ffffff;
+	--owh-canvas: #faf8f4;
+	--owh-canvas-soft: #f4f1ea;
+
+	/* Status ------------------------------------------------------------ */
+	--owh-success: #2f9e79;
+	--owh-success-soft: #e8f6f1;
+	--owh-success-line: #bfe5d8;
+	--owh-danger: #d9482c;
+	--owh-danger-soft: #fdeee9;
+	--owh-danger-line: #f6c9bd;
+	--owh-warning: #c47f04;
+	--owh-warning-soft: #fdf4e3;
+	--owh-warning-line: #f3ddab;
+
+	/* Composites -------------------------------------------------------- */
+	--owh-gradient-brand: linear-gradient(135deg, #ffd957 0%, #f7bd2e 100%);
+	--owh-gradient-ink: linear-gradient(135deg, #313b41 0%, #1c2327 100%);
+
+	--owh-shadow-sm: 0 1px 3px rgba(38, 46, 51, 0.08);
+	--owh-shadow-lg: 0 12px 30px rgba(169, 124, 7, 0.20);
+	--owh-shadow-ink: 0 4px 14px rgba(38, 46, 51, 0.24);
+
+	--owh-radius: 12px;
+	--owh-radius-sm: 8px;
+}

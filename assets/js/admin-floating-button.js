@@ -1,40 +1,24 @@
+/**
+ * Floating Button tab: the pill's own text field, and the button that forgets a closed teaser.
+ *
+ * @package OneClick_WP_Hello
+ */
 ( function() {
 	'use strict';
 
-	// Highlight selected card immediately on click.
-	document.querySelectorAll( '.ocwahello-style-picker .ocwahello-style-card' ).forEach( function( card ) {
-		card.addEventListener( 'click', function() {
-			var group = this.closest( '.ocwahello-style-picker' );
-			group.querySelectorAll( '.ocwahello-style-card' ).forEach( function( c ) { c.classList.remove( 'is-selected' ); } );
-			this.classList.add( 'is-selected' );
+	var labelRow = document.getElementById( 'ocwahello-btn-label-row' );
+	document.querySelectorAll( 'input[name="ocwahello_floating_button_style"]' ).forEach( function( input ) {
+		input.addEventListener( 'change', function() {
+			labelRow.style.display = 'pill' === input.value ? '' : 'none';
 		} );
 	} );
 
-	// Show / hide pill-specific UI based on selected button style.
-	var btnStyleInputs  = document.querySelectorAll( 'input[name="ocwahello_floating_button_style"]' );
-	var labelRow        = document.getElementById( 'ocwahello-btn-label-row' );
-	var pillTooltipNote = document.getElementById( 'ocwahello-pill-tooltip-note' );
-	function togglePillUI() {
-		var selected = document.querySelector( 'input[name="ocwahello_floating_button_style"]:checked' );
-		var isPill   = selected && 'pill' === selected.value;
-		if ( labelRow )        { labelRow.style.display        = isPill ? '' : 'none'; }
-		if ( pillTooltipNote ) { pillTooltipNote.style.display = isPill ? '' : 'none'; }
-	}
-	btnStyleInputs.forEach( function( input ) { input.addEventListener( 'change', togglePillUI ); } );
-} )();
-
-( function() {
-	'use strict';
-
-	var clearBtn = document.getElementById( 'ocwahello-clear-teaser-cookie' );
-	var cleared  = document.getElementById( 'ocwahello-cookie-cleared' );
-	if ( clearBtn ) {
-		clearBtn.addEventListener( 'click', function() {
-			var name = 'ocwahello_teaser_dismissed';
-			document.cookie = name + '=; max-age=0; path=/; SameSite=Lax';
-			document.cookie = name + '=; max-age=0; path=/; domain=' + window.location.hostname + '; SameSite=Lax';
-			document.cookie = name + '=; max-age=0; path=/; domain=.' + window.location.hostname + '; SameSite=Lax';
-			if ( cleared ) { cleared.style.display = 'inline'; }
-		} );
-	}
+	var cleared = document.getElementById( 'ocwahello-cookie-cleared' );
+	document.getElementById( 'ocwahello-clear-teaser-cookie' ).addEventListener( 'click', function() {
+		var forget = 'ocwahello_teaser_dismissed=; max-age=0; path=/; SameSite=Lax';
+		document.cookie = forget;
+		document.cookie = forget + '; domain=' + window.location.hostname;
+		document.cookie = forget + '; domain=.' + window.location.hostname;
+		cleared.textContent = cleared.getAttribute( 'data-text' );
+	} );
 } )();
