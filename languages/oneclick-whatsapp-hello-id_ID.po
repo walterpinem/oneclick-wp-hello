@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OneClick WP Hello 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oneclick-whatsapp-hello\n"
-"POT-Creation-Date: 2026-12-25T18:07:55+00:00\n"
+"POT-Creation-Date: 2026-12-25T19:51:39+00:00\n"
 "PO-Revision-Date: 2026-12-25 12:00+0700\n"
 "Last-Translator: Walter Pinem\n"
 "Language-Team: Indonesian\n"
@@ -178,12 +178,9 @@ msgid "Buttons"
 msgstr "Tombol"
 
 #: includes/class-ocwahello-admin.php:442
-#: includes/class-ocwahello-admin.php:481
-#: includes/class-ocwahello-admin.php:1439
-#: includes/class-ocwahello-admin.php:2006
-#: includes/class-ocwahello-admin.php:2009
-msgid "Floating Button"
-msgstr "Tombol Mengambang"
+msgctxt "short name of the tab of the floating button"
+msgid "Floating"
+msgstr "Mengambang"
 
 #: includes/class-ocwahello-admin.php:443
 #: includes/class-ocwahello-admin.php:476
@@ -195,9 +192,9 @@ msgid "Agents"
 msgstr "Agen"
 
 #: includes/class-ocwahello-admin.php:444
-#: includes/class-ocwahello-admin.php:1944
-msgid "Display Rules"
-msgstr "Aturan Tampil"
+msgctxt "short name of the tab Display Rules"
+msgid "Rules"
+msgstr "Aturan"
 
 #: includes/class-ocwahello-admin.php:445
 #: includes/class-ocwahello-admin.php:1500
@@ -275,6 +272,12 @@ msgstr "Ketersediaan"
 #: includes/class-ocwahello-admin.php:1994
 msgid "Shortcode Button"
 msgstr "Tombol Shortcode"
+
+#: includes/class-ocwahello-admin.php:481
+#: includes/class-ocwahello-admin.php:1439
+#: includes/class-ocwahello-admin.php:2006
+msgid "Floating Button"
+msgstr "Tombol Mengambang"
 
 #: includes/class-ocwahello-admin.php:485
 msgid "Report"
@@ -1460,6 +1463,10 @@ msgid "Show a dot on the button: green when someone can answer, gray when nobody
 msgstr "Tampilkan titik di tombol: hijau saat ada yang bisa membalas, abu-abu saat tidak ada"
 
 #: includes/class-ocwahello-admin.php:1944
+msgid "Display Rules"
+msgstr "Aturan Tampil"
+
+#: includes/class-ocwahello-admin.php:1944
 msgid "Where the floating button appears. Shortcodes and blocks are not affected."
 msgstr "Tempat tombol mengambang muncul. Shortcode dan blok tidak terpengaruh."
 
@@ -1535,7 +1542,7 @@ msgstr "Latar belakang saat diarahkan kursor"
 msgid "Buttons made with <code>[wa-hello]</code> or the WhatsApp Contact block."
 msgstr "Tombol yang dibuat dengan <code>[wa-hello]</code> atau blok Kontak WhatsApp."
 
-#. translators: %s: link to the Floating Button tab
+#. translators: %s: link to a tab and its section: Floating › Style
 #: includes/class-ocwahello-admin.php:2008
 #, php-format
 msgid "Its shape is chosen in %s."

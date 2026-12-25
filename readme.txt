@@ -95,7 +95,7 @@ Click counts are stored on your own site: how many clicks per hour, for each but
 2. Click **Install Now**, then **Activate**.
 3. Open **WP Hello** in the menu and go to the **Buttons** tab.
 4. Type your WhatsApp number with the country code, for example 6281234567890, and save.
-5. Put `[wa-hello]` or the WhatsApp Contact Button block in a page, or switch on the floating button on the **Floating Button** tab.
+5. Put `[wa-hello]` or the WhatsApp Contact Button block in a page, or switch on the floating button on the **Floating** tab.
 
 == Frequently Asked Questions ==
 
@@ -129,7 +129,7 @@ Yes. Type `{page_title}`, or click the variable above the message field. Under *
 
 = The chat teaser does not show. Why? =
 
-Your browser probably remembers that you closed it. The **Floating Button** tab has a button to make it forget, under **Chat Teaser**.
+Your browser probably remembers that you closed it. The **Floating** tab has a button to make it forget, under **Chat Teaser**.
 
 = Does it work with WooCommerce? =
 
@@ -165,7 +165,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 * Share buttons open WhatsApp's own list of contacts. Before, they opened a chat with you.
 * The floating button also shows when only your agents have a number. Before, it stayed hidden.
-* The Homepage and Lists of posts switches on the Display Rules tab now work with every choice above them. The defaults show the button as before.
+* The Homepage and Lists of posts switches on the Rules tab now work with every choice above them. The defaults show the button as before.
 * The chat teaser no longer shows where the floating button is hidden, and a click on it opens the chat.
 * When no agent is on shift, the button opens the list again instead of doing nothing.
 * The text colors you chose now reach the icons. Dark and Minimal lists have their own colors, and the pulse can be seen.

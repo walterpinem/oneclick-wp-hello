@@ -24,7 +24,7 @@ class OCWAHELLO_Admin {
 	/**
 	 * The settings each form saves.
 	 *
-	 * Since 1.1.0 'chat_teaser' and 'style_templates' are part of the Floating Button form,
+	 * Since 1.1.0 'chat_teaser' and 'style_templates' are part of the Floating form,
 	 * 'share_button' of the Buttons form, and 'availability' of the form with the agents.
 	 */
 	const FORM_FIELDS = array(
@@ -439,9 +439,9 @@ class OCWAHELLO_Admin {
 		return array(
 			'welcome'          => array( 'admin-home', __( 'Welcome', 'oneclick-whatsapp-hello' ) ),
 			'button_config'    => array( 'shortcode', __( 'Buttons', 'oneclick-whatsapp-hello' ) ),
-			'floating_button'  => array( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ) ),
+			'floating_button'  => array( 'format-chat', _x( 'Floating', 'short name of the tab of the floating button', 'oneclick-whatsapp-hello' ) ),
 			'agents'           => array( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ) ),
-			'display_rules'    => array( 'visibility', __( 'Display Rules', 'oneclick-whatsapp-hello' ) ),
+			'display_rules'    => array( 'visibility', _x( 'Rules', 'short name of the tab Display Rules', 'oneclick-whatsapp-hello' ) ),
 			'appearance'       => array( 'admin-appearance', __( 'Appearance', 'oneclick-whatsapp-hello' ) ),
 			'analytics'        => array( 'chart-bar', __( 'Analytics', 'oneclick-whatsapp-hello' ) ),
 			'advanced'         => array( 'admin-tools', __( 'Advanced', 'oneclick-whatsapp-hello' ) ),
@@ -1428,10 +1428,10 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Floating Button
+	// Tab: Floating
 	// -----------------------------------------------------------------------
 
-	/** Render the Floating Button settings tab: button, teaser and style in one form. */
+	/** Render the Floating settings tab: button, teaser and style in one form. */
 	private function render_tab_floating_button() {
 		$this->form_open( 'floating_button' );
 
@@ -1934,10 +1934,10 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Display Rules
+	// Tab: Rules
 	// -----------------------------------------------------------------------
 
-	/** Render the Display Rules settings tab. */
+	/** Render the Rules settings tab. */
 	private function render_tab_display_rules() {
 		$this->form_open( 'display_rules' );
 
@@ -2004,9 +2004,9 @@ class OCWAHELLO_Admin {
 
 		$this->section_open( 'floating' );
 		$this->card_open( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ), sprintf(
-			/* translators: %s: link to the Floating Button tab */
+			/* translators: %s: link to a tab and its section: Floating › Style */
 			__( 'Its shape is chosen in %s.', 'oneclick-whatsapp-hello' ),
-			'<a href="' . $this->tab_url( 'floating_button', 'style' ) . '">' . esc_html__( 'Floating Button', 'oneclick-whatsapp-hello' ) . '</a>'
+			'<a href="' . $this->tab_url( 'floating_button', 'style' ) . '">' . esc_html( self::tabs()['floating_button'][1] . ' › ' . self::sections()['floating_button']['style'] ) . '</a>'
 		) );
 		$this->rows_open();
 		$colors( 'btn', __( 'Also for the head of the agent list in the Classic style.', 'oneclick-whatsapp-hello' ) );

@@ -1,5 +1,5 @@
 /**
- * Floating Button tab: the pill's own text field, and the button that forgets a closed teaser.
+ * Floating tab: the pill's own text field, and the button that forgets a closed teaser.
  *
  * @package OneClick_WP_Hello
  */
