@@ -125,8 +125,10 @@ class OCWAHELLO_Appearance {
 		$sh_rv  = self::RADIUS_MAP[ $sh_radius ] ?? self::RADIUS_MAP['pill'];
 		$sh_shv = ( 'yes' === $sh_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
 
-		$sc = ':where(.ocwahello-shortcode-wrap)';
-		$fl = ':where(.ocwahello-floating-wrap)';
+		// OneClick Chat to Order styles the same class names, partly in the page footer, so next to it these rules need more weight.
+		$beside = wp_style_is( 'wa_order_style' );
+		$sc     = ':where(.ocwahello-shortcode-wrap)';
+		$fl     = $beside ? '.ocwahello-floating-wrap' : ':where(.ocwahello-floating-wrap)';
 
 		$css = "
 :root { --ocwahello-size: {$fl_sv['btn']}; }
@@ -215,13 +217,19 @@ class OCWAHELLO_Appearance {
 ";
 		}
 
-		// OneClick Chat to Order puts an icon and some sizes on the class names both plugins use.
-		if ( wp_style_is( 'wa_order_style' ) ) {
-			$css .= '
-.ocwahello-floating-wrap .floating_button::before,.ocwahello-shortcode-wrap a::before { content: none !important; }
+		if ( $beside ) {
+			$left = 'left' === $this->settings->get( 'floating_button_position' );
+			$side = $left ? 'left' : 'right';
+			$off  = $left ? 'right' : 'left';
+			$css .= "
+{$fl} .floating_button::before,.ocwahello-shortcode-wrap a::before { content: none !important; }
+{$fl} .floating_button { {$off}: auto !important; {$side}: 20px !important; bottom: 20px !important; margin: 0 !important; padding: 0 !important; }
+{$fl} .label-container { {$off}: auto !important; bottom: 20px !important; display: flex !important; }
+{$fl} .label-text { display: block !important; padding: 7px 12px !important; border-radius: 6px !important; font-size: 13px !important; }
+@media (max-width: 768px) { {$fl} .floating_button,{$fl} .label-container { bottom: 10px !important; } }
 .ocwahello-shortcode-wrap a { min-height: 0 !important; letter-spacing: normal !important; }
 .ocwahello-shortcode-wrap .shortcode_wa_button_nt { margin: 0 !important; }
-';
+";
 		}
 
 		return $css;
