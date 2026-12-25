@@ -82,6 +82,7 @@ class OCWAHELLO_Admin {
 		};
 
 		$enqueue( 'ocwahello-admin-tabs', 'owh-tabs.js' );
+		$enqueue( 'ocwahello-admin-unsaved', 'admin-unsaved.js' );
 
 		if ( 'button_config' === $tab ) {
 			$enqueue( 'ocwahello-admin-sc-builder', 'admin-shortcode-builder.js' );
@@ -96,7 +97,7 @@ class OCWAHELLO_Admin {
 
 		if ( 'agents' === $tab ) {
 			wp_enqueue_media();
-			$enqueue( 'ocwahello-admin-agents', 'admin-agents.js', array( 'jquery', 'jquery-ui-sortable' ) );
+			$enqueue( 'ocwahello-admin-agents', 'admin-agents.js', array( 'jquery', 'jquery-ui-sortable', 'jquery-touch-punch' ) );
 			wp_localize_script( 'ocwahello-admin-agents', 'ocwahelloAgents', array(
 				'selectAvatarTitle' => __( 'Select Agent Photo', 'oneclick-whatsapp-hello' ),
 				'useImageText'      => __( 'Use this image', 'oneclick-whatsapp-hello' ),
@@ -327,7 +328,7 @@ class OCWAHELLO_Admin {
 				$clean[] = $agent;
 			}
 		}
-		OCWAHELLO_Agents::save_all( $clean, max( 0, ...array_column( OCWAHELLO_Agents::get_all(), 'id' ) ) );
+		OCWAHELLO_Agents::save_all( $clean, max( array_column( OCWAHELLO_Agents::get_all(), 'id' ) ?: array( 0 ) ) );
 		$this->redirect( 'agents' );
 	}
 
@@ -758,7 +759,7 @@ class OCWAHELLO_Admin {
 			esc_attr( $names[2] ),
 			esc_attr( $close )
 		);
-		echo '</div><p class="description">' . esc_html__( 'A closing time earlier than the opening time means the next day, such as 22:00 to 06:00.', 'oneclick-whatsapp-hello' ) . '</p>';
+		echo '</div><p class="description">' . esc_html__( 'A closing time earlier than the opening time means the next day, such as 22:00 to 06:00. With no day ticked, it stays closed.', 'oneclick-whatsapp-hello' ) . '</p>';
 	}
 
 	// -----------------------------------------------------------------------
@@ -1163,7 +1164,7 @@ class OCWAHELLO_Admin {
 		<form method="post" action="">
 			<?php
 			wp_nonce_field( 'ocwahello_save_agents', 'ocwahello_agents_nonce' );
-			$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
+			$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order, or use the arrow keys. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
 			?>
 			<div id="ocwahello-agents-list">
 				<?php
@@ -1200,7 +1201,7 @@ class OCWAHELLO_Admin {
 		?>
 		<div class="ocwahello-agent-card<?php echo $open ? ' is-open' : ''; ?>">
 			<div class="ocwahello-agent-card-header">
-				<span class="ocwahello-drag-handle dashicons dashicons-move" title="<?php esc_attr_e( 'Drag to reorder', 'oneclick-whatsapp-hello' ); ?>" aria-hidden="true"></span>
+				<button type="button" class="ocwahello-drag-handle" title="<?php esc_attr_e( 'Drag to reorder', 'oneclick-whatsapp-hello' ); ?>" aria-label="<?php esc_attr_e( 'Move agent: drag, or press the up or down arrow key', 'oneclick-whatsapp-hello' ); ?>"><span class="dashicons dashicons-move" aria-hidden="true"></span></button>
 				<span class="ocwahello-agent-num"><?php echo esc_html( $agent['id'] ); ?></span>
 				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $agent['id'] ); ?>">
 				<span class="ocwahello-agent-avatar-wrap">

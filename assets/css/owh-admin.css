@@ -1460,8 +1460,18 @@ form + .owh-settings-card {
 }
 
 .ocwahello-drag-handle {
+	background: none;
+	border: 0;
+	border-radius: 8px;
 	color: var(--owh-muted);
 	cursor: grab;
+	padding: 8px 4px;
+	touch-action: none; /* Dragging with a finger moves the agent, not the page. */
+}
+
+.ocwahello-drag-handle:focus-visible {
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 0;
 }
 
 .ocwahello-agent-num {
@@ -1609,6 +1619,7 @@ form + .owh-settings-card {
 
 	.ocwahello-agent-card-header {
 		flex-wrap: wrap;
+		gap: 14px 8px; /* Handle, number and buttons fit on one line on a phone. */
 	}
 
 	/* First the photo with name and role, then the handle, the number and the buttons. */

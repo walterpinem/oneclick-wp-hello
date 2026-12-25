@@ -15,6 +15,11 @@
 
 	var added = 1000; // Ids of new boxes stay clear of the saved ones, also after removing some.
 
+	/** Tell admin-unsaved.js about a change that no field reports. */
+	function changed() {
+		list.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+	}
+
 	/* ---- Field names follow the order on the screen ---- */
 	function reindex() {
 		list.querySelectorAll( '.ocwahello-agent-card' ).forEach( function( card, i ) {
@@ -22,6 +27,7 @@
 				el.name = el.name.replace( /\[(\d+|INDEX)\]/, '[' + i + ']' );
 			} );
 		} );
+		changed();
 	}
 
 	function setAvatar( card, id, url ) {
@@ -31,6 +37,7 @@
 		preview.style.display = url ? '' : 'none';
 		card.querySelector( '.ocwahello-no-avatar' ).style.display = url ? 'none' : '';
 		card.querySelector( '.ocwahello-remove-avatar' ).style.display = url ? '' : 'none';
+		changed();
 	}
 
 	/* ---- WordPress Media Library ---- */
@@ -97,8 +104,23 @@
 		card.querySelector( '.ocwahello-agent-name-input' ).focus();
 	} );
 
+	/* ---- Without a mouse ---- */
+	list.addEventListener( 'keydown', function( e ) {
+		var up     = 'ArrowUp' === e.key;
+		var handle = e.target.closest( '.ocwahello-drag-handle' );
+		if ( ! handle || ( ! up && 'ArrowDown' !== e.key ) ) { return; }
+		e.preventDefault(); // The page stays where it is.
+		var card = handle.closest( '.ocwahello-agent-card' );
+		var next = up ? card.previousElementSibling : card.nextElementSibling;
+		if ( ! next ) { return; }
+		next.insertAdjacentElement( up ? 'beforebegin' : 'afterend', card );
+		reindex();
+		handle.focus();
+	} );
+
 	jQuery( list ).sortable( {
 		handle:               '.ocwahello-drag-handle',
+		cancel:               'input,textarea,select', // Without buttons: the handle is one.
 		axis:                 'y',
 		items:                '.ocwahello-agent-card',
 		opacity:              0.75,

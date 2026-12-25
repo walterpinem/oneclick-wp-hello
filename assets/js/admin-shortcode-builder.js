@@ -71,10 +71,12 @@
 		}
 	} );
 
+	var typed = ocwahelloSCBuilder.defaultText;
 	document.querySelectorAll( '.ocwahello-preset-btn' ).forEach( function( btn ) {
 		btn.addEventListener( 'click', function() {
 			var preset = btn.getAttribute( 'data-preset' );
-			text.value   = 'icon-only' === preset ? '' : ( text.value.trim() || ocwahelloSCBuilder.defaultText );
+			typed        = text.value.trim() || typed;
+			text.value   = 'icon-only' === preset ? '' : typed;
 			icon.checked = 'text-only' !== preset;
 			update();
 		} );

@@ -180,6 +180,8 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * Opening hours for the whole site.
 * The blocks show the real button in the editor and have all options: agent, number, text, message and alignment.
 * Alignment in the Shortcode Builder.
+* A question before you leave a tab with unsaved changes.
+* Agents can be moved with the arrow keys and with a finger.
 * Texts and numbers per language with WPML and Polylang.
 * A complete Indonesian translation.
 

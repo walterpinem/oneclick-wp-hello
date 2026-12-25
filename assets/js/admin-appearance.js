@@ -6,6 +6,7 @@
 			var target = document.getElementById( btn.getAttribute( 'data-target' ) );
 			if ( target ) {
 				target.value = btn.getAttribute( 'data-default' );
+				target.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 			}
 		} );
 	} );
