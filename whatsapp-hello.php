@@ -121,7 +121,7 @@ add_action( 'enqueue_block_assets', 'ocwahello_enqueue_block_styles' );
 function ocwahello_enqueue_block_editor_assets() {
 	wp_add_inline_script(
 		generate_block_asset_handle( 'oneclick-wp-hello/wa-hello-contact', 'editorScript' ),
-		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'agents' => OCWAHELLO_Agents::get_choices() ) ) . ';',
+		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'agents' => OCWAHELLO_Agents::get_choices(), 'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ) ) ) . ';',
 		'before'
 	);
 }
@@ -153,8 +153,17 @@ function ocwahello_enqueue_frontend_styles() {
 		wp_enqueue_style( 'ocwahello-agents', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-agents.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
 	}
 }
-// After OneClick Chat to Order (priority 10), which has rules for the same class names.
-add_action( 'wp_enqueue_scripts', 'ocwahello_enqueue_frontend_styles', 20 );
+add_action( 'wp_enqueue_scripts', 'ocwahello_enqueue_frontend_styles' );
+
+/**
+ * Print the styles after those of OneClick Chat to Order, which has rules for the same class names.
+ */
+function ocwahello_styles_after_chat_to_order() {
+	if ( wp_style_is( 'wa_order_style' ) ) {
+		wp_styles()->registered['ocwahello-main']->deps[] = 'wa_order_style';
+	}
+}
+add_action( 'wp_enqueue_scripts', 'ocwahello_styles_after_chat_to_order', 20 );
 
 /**
  * Enqueue the visitor scripts, each only when its feature is on.
@@ -223,14 +232,16 @@ function ocwahello_enqueue_frontend_scripts() {
 	// Resolve post-context values server-side and pass them to JS.
 	// Post-specific fields are empty strings on non-singular pages.
 	$is_singular  = is_singular();
-	$post_id      = $is_singular ? get_the_ID() : 0;
+	$post_id      = $is_singular ? get_queried_object_id() : 0;
 	$post_author  = '';
 	$post_excerpt = '';
 	$post_category = '';
 	if ( $is_singular && $post_id ) {
 		$author_id    = (int) get_post_field( 'post_author', $post_id );
 		$post_author  = get_the_author_meta( 'display_name', $author_id );
-		$post_excerpt = wp_trim_words( get_the_excerpt( $post_id ), 20, '...' );
+		// Not get_the_excerpt(): it runs every plugin's content filters while the head is still being made.
+		$post         = get_post( $post_id );
+		$post_excerpt = post_password_required( $post ) ? '' : wp_trim_words( $post->post_excerpt ?: strip_shortcodes( $post->post_content ), 20, '...' );
 		$cats         = get_the_category( $post_id );
 		$post_category = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
 	}
@@ -239,7 +250,7 @@ function ocwahello_enqueue_frontend_scripts() {
 		'ocwahello-variables',
 		'ocwahelloVars',
 		array(
-			'pageTitle'    => $is_singular ? wp_strip_all_tags( get_the_title( $post_id ) ) : get_bloginfo( 'name' ),
+			'pageTitle'    => $is_singular ? wp_strip_all_tags( get_the_title( $post_id ) ) : ( trim( wp_strip_all_tags( wp_title( '', false ) ) ) ?: get_bloginfo( 'name' ) ),
 			'pageUrl'      => $is_singular ? get_permalink( $post_id ) : home_url( add_query_arg( array() ) ),
 			'siteName'     => get_bloginfo( 'name' ),
 			'siteUrl'      => home_url(),
@@ -281,8 +292,7 @@ function ocwahello_output_teaser_config() {
 		(int) $settings->get( 'teaser_delay', 5 ) . ',cookieDays:' .
 		(int) $settings->get( 'teaser_cookie_days', 1 ) . ',showMobile:' .
 		( 'yes' === $settings->get( 'teaser_mobile', 'yes' ) ? 'true' : 'false' ) . ',hasTyping:' .
-		( 'yes' === $settings->get( 'teaser_typing', '' ) ? 'true' : 'false' ) . ',isLoggedIn:' .
-		( is_user_logged_in() ? 'true' : 'false' ) .
+		( 'yes' === $settings->get( 'teaser_typing', '' ) ? 'true' : 'false' ) .
 		'};</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }
 add_action( 'wp_head', 'ocwahello_output_teaser_config', 1 );

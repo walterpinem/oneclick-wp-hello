@@ -15,13 +15,12 @@
 
 	var added = 1000; // Ids of new boxes stay clear of the saved ones, also after removing some.
 
-	/* ---- Card numbers and field names follow the order on the screen ---- */
+	/* ---- Field names follow the order on the screen ---- */
 	function reindex() {
 		list.querySelectorAll( '.ocwahello-agent-card' ).forEach( function( card, i ) {
 			card.querySelectorAll( '[name]' ).forEach( function( el ) {
 				el.name = el.name.replace( /\[(\d+|INDEX)\]/, '[' + i + ']' );
 			} );
-			card.querySelector( '.ocwahello-agent-num' ).textContent = i + 1;
 		} );
 	}
 

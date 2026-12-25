@@ -64,6 +64,7 @@ class OCWAHELLO_ImportExport {
 			'plugin'   => 'oneclick-wp-hello',
 			'version'  => OCWAHELLO_VERSION,
 			'exported' => gmdate( 'Y-m-d H:i:s' ),
+			'site'     => home_url(),
 			'settings' => array_combine( $keys, array_map( array( $this->settings, 'get' ), $keys ) ),
 			'agents'   => OCWAHELLO_Agents::get_all(),
 		);
@@ -147,9 +148,10 @@ class OCWAHELLO_ImportExport {
 		// Import agents.
 		if ( isset( $data['agents'] ) && is_array( $data['agents'] ) ) {
 			$clean_agents = array();
+			$same_site    = home_url() === ( $data['site'] ?? home_url() ); // Elsewhere the number of a photo means another picture.
 			foreach ( $data['agents'] as $raw_agent ) {
 				if ( is_array( $raw_agent ) ) {
-					$clean_agents[] = OCWAHELLO_Agents::sanitize_agent( $raw_agent );
+					$clean_agents[] = array_merge( OCWAHELLO_Agents::sanitize_agent( $raw_agent ), $same_site ? array() : array( 'avatar' => 0 ) );
 				}
 			}
 			OCWAHELLO_Agents::save_all( $clean_agents );

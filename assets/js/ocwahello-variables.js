@@ -66,10 +66,17 @@
 			options.timeZone = 'UTC';
 			return new Intl.DateTimeFormat( vars.locale || 'en-US', options ).format( d );
 		}
+		// Next to a day, some languages write the month in another form: "25 декабря", not "декабрь".
+		var full = name( { month: 'long' } );
+		if ( /[dj]/.test( pattern ) ) {
+			new Intl.DateTimeFormat( vars.locale || 'en-US', { day: 'numeric', month: 'long', timeZone: 'UTC' } ).formatToParts( d ).forEach( function ( p ) {
+				if ( 'month' === p.type && ! /\d/.test( p.value ) ) { full = p.value; }
+			} );
+		}
 		var hour = d.getUTCHours(), day = d.getUTCDate(), month = d.getUTCMonth() + 1, year = d.getUTCFullYear();
 		var out = {
 			d: pad( day ), j: day, m: pad( month ), n: month, Y: year, y: pad( year % 100 ),
-			D: name( { weekday: 'short' } ), l: name( { weekday: 'long' } ), M: name( { month: 'short' } ), F: name( { month: 'long' } ),
+			D: name( { weekday: 'short' } ), l: name( { weekday: 'long' } ), M: name( { month: 'short' } ), F: full,
 			S: ( day > 10 && day < 14 ) ? 'th' : ( [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] || 'th' ),
 			G: hour, H: pad( hour ), g: hour % 12 || 12, h: pad( hour % 12 || 12 ), a: hour < 12 ? 'am' : 'pm', A: hour < 12 ? 'AM' : 'PM',
 			i: pad( d.getUTCMinutes() ), s: pad( d.getUTCSeconds() )

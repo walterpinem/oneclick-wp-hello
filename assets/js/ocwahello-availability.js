@@ -40,7 +40,8 @@
 		if ( agent && agent.shiftEnable ) {
 			return isOpen( agent.shiftDays, agent.shiftOpen, agent.shiftClose );
 		}
-		return ! cfg.hours.enable || isOpen( cfg.hours.days, cfg.hours.open, cfg.hours.close );
+		// No cfg.hours: a page that a cache kept from version 1.0.0.
+		return ! cfg.hours || ! cfg.hours.enable || isOpen( cfg.hours.days, cfg.hours.open, cfg.hours.close );
 	}
 
 	function add( parent, className, text ) {
@@ -49,20 +50,6 @@
 		el.textContent = text || '';
 		parent.appendChild( el );
 		return el;
-	}
-
-	/** Show the offline message above the button, wherever the button is. */
-	function showMessage( wrap, button ) {
-		if ( ! cfg.offlineMessage ) { return; }
-		var rect = button.getBoundingClientRect();
-		var left = !! button.style.left;
-		var msg  = add( wrap, 'ocwahello-offline-message' + ( left ? ' ocwahello-offline-message--left' : '' ), cfg.offlineMessage );
-		msg.style.bottom = ( window.innerHeight - rect.top + 10 ) + 'px';
-		if ( left ) {
-			msg.style.left = rect.left + 'px';
-		} else {
-			msg.style.right = ( document.documentElement.clientWidth - rect.right ) + 'px';
-		}
 	}
 
 	function run() {
@@ -100,8 +87,8 @@
 			wrap.style.display = 'none';
 		} else if ( 'badge' === cfg.offlineBehavior ) {
 			add( button, 'ocwahello-offline-badge', cfg.offlineLabel );
-		} else if ( 'message' === cfg.offlineBehavior ) {
-			showMessage( wrap, button );
+		} else if ( 'message' === cfg.offlineBehavior && cfg.offlineMessage ) {
+			add( wrap, 'ocwahello-offline-message' + ( button.style.left ? ' ocwahello-offline-message--left' : '' ), cfg.offlineMessage );
 		}
 	}
 

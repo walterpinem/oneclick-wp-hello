@@ -107,7 +107,7 @@ class OCWAHELLO_Analytics {
 		if ( in_array( $type, array( 'shortcode', 'floating', 'agent' ), true ) ) {
 			$stats[ $type ] = ( $stats[ $type ] ?? 0 ) + 1;
 			// Track per-agent breakdown for floating (single-agent) and agent popup clicks.
-			if ( in_array( $agent, array_column( OCWAHELLO_Agents::get_all(), 'name' ), true ) ) {
+			if ( '' !== (string) $agent && in_array( $agent, array_column( OCWAHELLO_Agents::get_all(), 'name' ), true ) ) {
 				$stats['agents'][ $agent ] = ( $stats['agents'][ $agent ] ?? 0 ) + 1;
 			}
 		} elseif ( 'share' === $type ) {
@@ -169,7 +169,7 @@ class OCWAHELLO_Analytics {
 
 	/** Register the dashboard widget. */
 	public function register_dashboard_widget() {
-		if ( 'yes' !== $this->settings->get( 'analytics_dashboard_widget' ) ) {
+		if ( 'yes' !== $this->settings->get( 'analytics_dashboard_widget' ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		wp_add_dashboard_widget(

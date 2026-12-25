@@ -80,7 +80,7 @@ Messages can hold variables that are filled in for the page the visitor is on:
 
 The buttons are plain links to WhatsApp. Nothing is sent to WhatsApp before a visitor clicks.
 
-Click counts are stored on your own site as totals. To keep one visitor from inflating them, a scrambled form of the visitor's IP address is kept for an hour. The chat teaser sets a cookie when a visitor closes it, so that it stays closed.
+Click counts are stored on your own site as totals. To keep one visitor from inflating them, a scrambled form of the visitor's IP address is kept for up to a day. The chat teaser sets a cookie when a visitor closes it, so that it stays closed.
 
 ### Do you run a WooCommerce store?
 
@@ -122,7 +122,7 @@ Yes. On the **Availability** tab, switch on **Use hours** and **Opening hours**,
 
 = Can the message contain the title of the page? =
 
-Yes. Type `{page_title}`, or click the variable under the message field. On the **Share Button** tab you can switch variables off for the other messages.
+Yes. Type `{page_title}`, or click the variable above the message field. On the **Share Button** tab you can switch variables off for the other messages.
 
 = The chat teaser does not show. Why? =
 
@@ -167,6 +167,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * When no agent is on shift, the button opens the list again instead of doing nothing.
 * The text colors you chose now reach the icons. Dark and Minimal lists have their own colors, and the pulse can be seen.
 * Share buttons for phones or computers only follow the same limit as the other buttons: 768 pixels.
+* With **Show it only on those chosen below** and just page IDs filled in, the button shows on those pages only. Before, it also showed on all others.
+* A teaser that someone closed stays closed for logged-in visitors too, and only administrators see the clicks on their dashboard.
+* Buttons are now plain links. If you wrote CSS for `button.gdpr_wa_button_input`, `#ocwahello-sendbtn`, `#ocwahello-gdpr-chk` or `.ocwahello-share-btn .ocwahello-share-button`, use the class name alone.
 * A button without any number is no longer shown to visitors. Administrators see a note instead.
 * The `[donate]` shortcode is gone.
 
@@ -193,6 +196,12 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * Agents can be reached with the keyboard only when the list is open, and a long list scrolls.
 * Next to OneClick Chat to Order, each plugin's buttons keep their own look.
 * Clicks are counted when the chat opens in the same tab, and each click counts once.
+* An agent keeps its shortcode number when you move or remove others.
+* The choice in the editor also counts for the page of posts and the shop page.
+* `{page_title}` on lists of posts, and `{current_date}` in languages where the month changes next to a day.
+* The privacy link to a page below another page.
+* Photos of agents are no longer mixed up when you import on another site.
+* Backslashes in front of quotes in agents. If you still see one from before, delete it once.
 * A blank page after saving on some servers.
 
 = 1.0.0 - May 26, 2026 =

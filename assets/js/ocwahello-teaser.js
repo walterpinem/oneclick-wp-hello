@@ -5,8 +5,13 @@
  *
  * @package OneClick_WP_Hello
  */
-( function () {
+( function init() {
 	'use strict';
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+		return;
+	}
 
 	var teaser = document.getElementById( 'ocwahello-teaser' );
 	if ( ! teaser ) { return; }
@@ -17,8 +22,8 @@
 	var message = document.getElementById( 'ocwahello-teaser-message' );
 
 	function reveal() {
-		// Logged-in users always see it, so that an admin can look at it again.
-		if ( ! cfg.isLoggedIn && document.cookie.indexOf( COOKIE + '=' ) !== -1 ) { return; }
+		if ( document.cookie.indexOf( COOKIE + '=' ) !== -1 ) { return; }
+		if ( document.querySelector( '.ocwahello-agents-popup.is-open' ) ) { return; } // It has the same place.
 		if ( ! cfg.showMobile && window.matchMedia( '(max-width: 768px)' ).matches ) { return; }
 
 		teaser.hidden = false;
@@ -34,6 +39,8 @@
 	}
 
 	function dismiss() {
+		var button = document.querySelector( '.ocwahello-floating-wrap .floating_button' );
+		if ( button && teaser.contains( document.activeElement ) ) { button.focus(); }
 		teaser.hidden = true;
 		document.cookie = COOKIE + '=1; max-age=' + ( cfg.cookieDays || 1 ) * 86400 + '; path=/; SameSite=Lax';
 	}

@@ -141,10 +141,11 @@ class OCWAHELLO_Visibility {
 	 * @return string 'show', 'hide', or '' (use global setting).
 	 */
 	private function get_post_override() {
-		if ( ! is_singular() ) {
-			return '';
+		$id = is_singular() || is_home() ? get_queried_object_id() : 0;
+		if ( function_exists( 'is_shop' ) && is_shop() ) {
+			$id = wc_get_page_id( 'shop' );
 		}
-		$value = get_post_meta( get_queried_object_id(), self::META_KEY, true );
+		$value = $id > 0 ? get_post_meta( $id, self::META_KEY, true ) : '';
 		if ( in_array( $value, array( 'show', 'hide' ), true ) ) {
 			return $value;
 		}
@@ -184,7 +185,7 @@ class OCWAHELLO_Visibility {
 			'show' => esc_html__( 'Always show floating button', 'oneclick-whatsapp-hello' ),
 			'hide' => esc_html__( 'Always hide floating button', 'oneclick-whatsapp-hello' ),
 		);
-		echo '<p style="margin-top:0"><strong>' . esc_html__( 'Floating Button Override', 'oneclick-whatsapp-hello' ) . '</strong></p>';
+		echo '<p style="margin-top:0"><label for="' . esc_attr( self::META_KEY ) . '"><strong>' . esc_html__( 'Floating Button Override', 'oneclick-whatsapp-hello' ) . '</strong></label></p>';
 		echo '<select name="' . esc_attr( self::META_KEY ) . '" id="' . esc_attr( self::META_KEY ) . '" style="width:100%">';
 		foreach ( $options as $val => $label ) {
 			printf(

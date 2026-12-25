@@ -327,7 +327,7 @@ class OCWAHELLO_Admin {
 				$clean[] = $agent;
 			}
 		}
-		OCWAHELLO_Agents::save_all( $clean );
+		OCWAHELLO_Agents::save_all( $clean, max( 0, ...array_column( OCWAHELLO_Agents::get_all(), 'id' ) ) );
 		$this->redirect( 'agents' );
 	}
 
@@ -839,7 +839,7 @@ class OCWAHELLO_Admin {
 		$this->render_variable_reference();
 		$this->card_close();
 
-		$this->card_open( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Puts a tick box under the button. The button works once the visitor has ticked it.', 'oneclick-whatsapp-hello' ) );
+		$this->card_open( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Puts a tick box under the button. The button works once the visitor has ticked it. The floating button, and buttons with an agent or a number of their own, do not ask.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'gdpr_status_enable', __( 'Ask for consent', 'oneclick-whatsapp-hello' ), __( 'Show the tick box', 'oneclick-whatsapp-hello' ) );
 		$this->message_row( 'gdpr_message', __( 'Text next to the box', 'oneclick-whatsapp-hello' ), __( 'e.g. I have read the [ocwahello-gdpr]', 'oneclick-whatsapp-hello' ), __( '<code>[ocwahello-gdpr]</code> prints a link to the page below. <code>[gdpr]</code> still works.', 'oneclick-whatsapp-hello' ), false );
@@ -1163,7 +1163,7 @@ class OCWAHELLO_Admin {
 		<form method="post" action="">
 			<?php
 			wp_nonce_field( 'ocwahello_save_agents', 'ocwahello_agents_nonce' );
-			$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order. A shortcode for one agent: <code>[wa-hello agent="1"]</code>.', 'oneclick-whatsapp-hello' ) );
+			$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
 			?>
 			<div id="ocwahello-agents-list">
 				<?php
@@ -1191,7 +1191,7 @@ class OCWAHELLO_Admin {
 	 * @param bool                $open  Show the details.
 	 */
 	private function render_agent_card( $i, array $agent, $open ) {
-		$agent      = $agent + array( 'name' => '', 'role' => '', 'phone' => '', 'message' => '', 'avatar' => 0, 'active' => '', 'shift_enable' => '', 'shift_days' => array(), 'shift_open' => '09:00', 'shift_close' => '17:00' );
+		$agent      = $agent + array( 'id' => '', 'name' => '', 'role' => '', 'phone' => '', 'message' => '', 'avatar' => 0, 'active' => '', 'shift_enable' => '', 'shift_days' => array(), 'shift_open' => '09:00', 'shift_close' => '17:00' );
 		$name       = 'ocwahello_agents[' . $i . ']';
 		$id         = 'ocwahello-agent-' . $i . '-';
 		$avatar_id  = absint( $agent['avatar'] );
@@ -1201,7 +1201,8 @@ class OCWAHELLO_Admin {
 		<div class="ocwahello-agent-card<?php echo $open ? ' is-open' : ''; ?>">
 			<div class="ocwahello-agent-card-header">
 				<span class="ocwahello-drag-handle dashicons dashicons-move" title="<?php esc_attr_e( 'Drag to reorder', 'oneclick-whatsapp-hello' ); ?>" aria-hidden="true"></span>
-				<span class="ocwahello-agent-num"><?php echo esc_html( is_int( $i ) ? $i + 1 : '' ); ?></span>
+				<span class="ocwahello-agent-num"><?php echo esc_html( $agent['id'] ); ?></span>
+				<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $agent['id'] ); ?>">
 				<span class="ocwahello-agent-avatar-wrap">
 					<img class="ocwahello-agent-avatar-preview" alt="" width="44" height="44" <?php echo $avatar_url ? 'src="' . esc_url( $avatar_url ) . '"' : 'style="display:none"'; ?>>
 					<span class="ocwahello-no-avatar dashicons dashicons-admin-users" aria-hidden="true"<?php echo $avatar_url ? ' style="display:none"' : ''; ?>></span>
@@ -1333,7 +1334,7 @@ class OCWAHELLO_Admin {
 			'include'    => __( 'Show it only on those chosen below', 'oneclick-whatsapp-hello' ),
 			'exclude'    => __( 'Show it on all except those chosen below', 'oneclick-whatsapp-hello' ),
 		) );
-		$this->post_types_row( 'display_post_types', __( 'Types of content', 'oneclick-whatsapp-hello' ), __( 'To choose single pages only, untick all types and fill in the IDs.', 'oneclick-whatsapp-hello' ) );
+		$this->post_types_row( 'display_post_types', __( 'Types of content', 'oneclick-whatsapp-hello' ), __( 'To choose single pages only, untick all types and fill in the IDs. With no type and no ID, all posts and pages count as chosen.', 'oneclick-whatsapp-hello' ) );
 		$this->text_row( 'display_specific_ids', __( 'IDs of posts or pages', 'oneclick-whatsapp-hello' ), __( 'e.g. 12, 45, 78', 'oneclick-whatsapp-hello' ), __( 'Separated by commas, in addition to the types above. The ID is in the address of the edit screen: post=12.', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'display_on_homepage', __( 'Homepage', 'oneclick-whatsapp-hello' ), __( 'Show it on the homepage and the blog page', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'display_on_archives', __( 'Lists of posts', 'oneclick-whatsapp-hello' ), __( 'Show it on category, tag, date and search result pages', 'oneclick-whatsapp-hello' ), __( 'These two switches count with every choice above.', 'oneclick-whatsapp-hello' ) );
@@ -1439,7 +1440,7 @@ class OCWAHELLO_Admin {
 
 		$this->form_open( 'analytics' );
 
-		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. A scrambled form of the IP address is kept for an hour, so that one visitor cannot inflate the totals.', 'oneclick-whatsapp-hello' ) );
+		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. A scrambled form of the IP address is kept for up to a day, so that one visitor cannot inflate the totals.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'analytics_enable', __( 'Count clicks', 'oneclick-whatsapp-hello' ), __( 'Count clicks on the buttons', 'oneclick-whatsapp-hello' ), __( 'Also needed for Google Analytics and Facebook Pixel below.', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'analytics_dashboard_widget', __( 'Dashboard', 'oneclick-whatsapp-hello' ), __( 'Show the totals on the WordPress dashboard', 'oneclick-whatsapp-hello' ) );

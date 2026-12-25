@@ -16,6 +16,7 @@
  * ocwahello-availability.js).
  *
  * Agent data structure (per agent):
+ *   id           int     Number for the shortcode's agent=""; stays with the agent
  *   name         string  Display name
  *   role         string  Role/title label
  *   phone        string  Digits-only phone with country code
@@ -72,7 +73,30 @@ class OCWAHELLO_Agents {
 	 */
 	public static function get_all() {
 		$agents = get_option( self::OPTION_KEY, array() );
-		return is_array( $agents ) ? $agents : array();
+		return self::with_ids( is_array( $agents ) ? $agents : array() );
+	}
+
+	/**
+	 * Give each agent without a number the next one. Agents from 1.0.0 get 1, 2, 3 in their order, as in their shortcodes.
+	 *
+	 * shortcut: the number of a removed last agent is given out again; keep a counter if that turns out to matter.
+	 *
+	 * @param  array<int,array<string,mixed>> $agents Agents.
+	 * @param  int                            $last   Highest number in use so far.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function with_ids( array $agents, $last = 0 ) {
+		$last = max( $last, 0, ...array_map( 'absint', array_column( $agents, 'id' ) ) );
+		$used = array();
+		foreach ( $agents as $i => $agent ) {
+			$id = absint( $agent['id'] ?? 0 );
+			if ( ! $id || in_array( $id, $used, true ) ) {
+				$id = ++$last;
+			}
+			$used[]             = $id;
+			$agents[ $i ]['id'] = $id;
+		}
+		return $agents;
 	}
 
 	/**
@@ -99,7 +123,7 @@ class OCWAHELLO_Agents {
 	 */
 	private static function with_number( $agent ) {
 		if ( empty( $agent['phone'] ) ) {
-			$agent['phone'] = OCWAHELLO_Settings::get_instance()->get( 'whatsapp_number' );
+			$agent['phone'] = preg_replace( '/[^0-9]/', '', OCWAHELLO_Settings::get_instance()->get( 'whatsapp_number' ) ); // Version 0.x kept it as typed.
 		}
 		return $agent;
 	}
@@ -111,39 +135,38 @@ class OCWAHELLO_Agents {
 	 */
 	public static function get_choices() {
 		$choices = array();
-		foreach ( self::get_all() as $i => $agent ) {
+		foreach ( self::get_all() as $agent ) {
 			if ( 'yes' === ( $agent['active'] ?? '' ) ) {
 				$name      = implode( ', ', array_filter( array( $agent['name'] ?? '', $agent['role'] ?? '' ) ) );
-				$choices[] = array( 'value' => (string) ( $i + 1 ), 'label' => $name ?: (string) ( $i + 1 ) );
+				$choices[] = array( 'value' => (string) $agent['id'], 'label' => $name ?: (string) $agent['id'] );
 			}
 		}
 		return $choices;
 	}
 
 	/**
-	 * Return a single agent by 1-based index (as used in the shortcode).
-	 * Returns null if the index is out of range or the agent is inactive.
+	 * Return the active agent with this number (as used in the shortcode), or null.
 	 *
-	 * @param  int $index 1-based agent index.
+	 * @param  int $id Number of the agent.
 	 * @return array<string,mixed>|null
 	 */
-	public static function get_by_index( $index ) {
-		$all = self::get_all();
-		$idx = (int) $index - 1;
-		if ( $idx < 0 || ! isset( $all[ $idx ] ) ) {
-			return null;
+	public static function get_by_id( $id ) {
+		foreach ( self::get_all() as $agent ) {
+			if ( $agent['id'] === $id && 'yes' === ( $agent['active'] ?? '' ) ) {
+				return self::with_number( $agent );
+			}
 		}
-		$agent = self::with_number( $all[ $idx ] );
-		return ( isset( $agent['active'] ) && 'yes' === $agent['active'] ) ? $agent : null;
+		return null;
 	}
 
 	/**
 	 * Save the full agents array.
 	 *
-	 * @param array<int,array<string,mixed>> $agents
+	 * @param array<int,array<string,mixed>> $agents Agents.
+	 * @param int                            $last   Highest number in use before this save, so that a new agent doesn't get the number of one just removed.
 	 */
-	public static function save_all( array $agents ) {
-		update_option( self::OPTION_KEY, $agents );
+	public static function save_all( array $agents, $last = 0 ) {
+		update_option( self::OPTION_KEY, self::with_ids( $agents, $last ) );
 	}
 
 	/**
@@ -154,6 +177,7 @@ class OCWAHELLO_Agents {
 	 */
 	public static function sanitize_agent( array $raw ) {
 		return array(
+			'id'           => absint( $raw['id'] ?? 0 ),
 			'name'         => sanitize_text_field( $raw['name'] ?? '' ),
 			'role'         => sanitize_text_field( $raw['role'] ?? '' ),
 			'phone'        => preg_replace( '/[^0-9]/', '', (string) ( $raw['phone'] ?? '' ) ),
@@ -313,6 +337,7 @@ class OCWAHELLO_Agents {
 						$message = ! empty( $agent['message'] )
 							? $agent['message']
 							: $settings->get( 'floating_message' );
+						$name    = $agent['name'] ?: '+' . $agent['phone'];
 						?>
 						<li class="ocwahello-agent-item"
 						    role="listitem"
@@ -325,7 +350,7 @@ class OCWAHELLO_Agents {
 							   data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
 							   data-ocwahello-phone="<?php echo esc_attr( $agent['phone'] ); ?>"
 							   <?php endif; ?>
-							   aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), $agent['name'] ) ); ?>">
+							   aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), implode( ', ', array_filter( array( $name, $agent['role'] ?? '' ) ) ) ) ); ?>">
 								<div class="ocwahello-agent-avatar" aria-hidden="true">
 									<?php
 									$avatar_id  = absint( $agent['avatar'] ?? 0 );
@@ -338,7 +363,7 @@ class OCWAHELLO_Agents {
 									?>
 								</div>
 								<div class="ocwahello-agent-info">
-									<span class="ocwahello-agent-name"><?php echo esc_html( $agent['name'] ); ?></span>
+									<span class="ocwahello-agent-name"><?php echo esc_html( $name ); ?></span>
 									<?php if ( ! empty( $agent['role'] ) ) : ?>
 										<span class="ocwahello-agent-role"><?php echo esc_html( $agent['role'] ); ?></span>
 									<?php endif; ?>

@@ -12,6 +12,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! shortcode_exists( 'wa-hello-share' ) ) {
+	return; // Switched off by the site.
+}
+
 // Straight to the shortcode's function: text with quotes or brackets can't travel inside a shortcode.
 // Empty fields are left out, so that the settings apply.
-echo call_user_func( $GLOBALS['shortcode_tags']['wa-hello-share'], array_filter( array_filter( $attributes, 'is_string' ), 'strlen' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+$ocwahello_button = call_user_func( $GLOBALS['shortcode_tags']['wa-hello-share'], array_filter( array_filter( $attributes, 'is_string' ), 'strlen' ) );
+if ( $ocwahello_button ) {
+	echo '<div ' . get_block_wrapper_attributes() . '>' . $ocwahello_button . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+}

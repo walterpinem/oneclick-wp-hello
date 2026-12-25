@@ -51,7 +51,7 @@ Then open **WP Hello** in the menu, type your number with the country code on th
 | `align` | `left`, `center` or `right` |
 | `class` | Extra CSS classes |
 
-Anything left out comes from the settings. The two blocks, WhatsApp Contact Button and WhatsApp Share Button, have the same options.
+Anything left out comes from the settings. The two blocks, WhatsApp Contact Button and WhatsApp Share Button, have most of these options.
 
 Messages can hold `{page_title}`, `{page_url}`, `{site_name}`, `{site_url}`, `{site_tagline}`, `{current_date}`, `{current_time}`, `{post_author}`, `{post_date}`, `{post_excerpt}` and `{post_category}`.
 

@@ -145,7 +145,7 @@ class OCWAHELLO_Appearance {
 {$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
 	padding: {$sc_sv['icon_pad']} !important;
 }
-{$sc} a:hover:where(:not([aria-disabled])) {
+{$sc} > a:hover:where(:not([aria-disabled])) {
 	background: {$sc_hover} !important;
 }
 

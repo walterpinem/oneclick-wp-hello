@@ -53,7 +53,7 @@
 						choices.length > 1 && field( ui.SelectControl, 'agent', __( 'Agent', 'oneclick-whatsapp-hello' ), '', { options: choices } ),
 						! a.agent && field( ui.TextControl, 'phone', __( 'WhatsApp number', 'oneclick-whatsapp-hello' ), __( 'With the country code. Leave empty to use the number from the settings.', 'oneclick-whatsapp-hello' ) ),
 						field( ui.TextControl, 'text', __( 'Button text', 'oneclick-whatsapp-hello' ), a.agent ? __( 'Leave empty to show only the icon.', 'oneclick-whatsapp-hello' ) : __( 'Leave empty to use the text from the settings.', 'oneclick-whatsapp-hello' ) ),
-						field( ui.TextareaControl, 'message', __( 'Message', 'oneclick-whatsapp-hello' ), __( 'Leave empty to use the message from the settings. Variables such as {page_title} work here too.', 'oneclick-whatsapp-hello' ), { __next40pxDefaultSize: undefined } )
+						field( ui.TextareaControl, 'message', __( 'Message', 'oneclick-whatsapp-hello' ), __( 'Leave empty to use the message from the settings.', 'oneclick-whatsapp-hello' ) + ( ( window.ocwahelloBlocks || {} ).variables ? ' ' + __( 'Variables such as {page_title} work here too.', 'oneclick-whatsapp-hello' ) : '' ), { __next40pxDefaultSize: undefined } )
 					)
 				),
 				el( Render, { block: props.name, attributes: a } )

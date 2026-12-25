@@ -8,8 +8,13 @@
  * @package OneClick_WP_Hello
  * @since   1.0.0
  */
-( function () {
+( function init() {
 	'use strict';
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', init );
+		return;
+	}
 
 	var trigger = document.getElementById( 'ocwahello-agents-wrap' )
 		? document.querySelector( '.ocwahello-agents-trigger' )

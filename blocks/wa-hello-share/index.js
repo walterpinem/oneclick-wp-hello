@@ -38,7 +38,7 @@
 						} ),
 						el( ui.TextareaControl, {
 							label: __( 'Message', 'oneclick-whatsapp-hello' ),
-							help: __( 'Leave empty to use the message from the settings. Variables such as {page_title} work here too.', 'oneclick-whatsapp-hello' ),
+							help: __( 'Leave empty to use the message from the settings.', 'oneclick-whatsapp-hello' ) + ' ' + __( 'Variables such as {page_title} work here too.', 'oneclick-whatsapp-hello' ),
 							value: a.template,
 							onChange: function ( value ) { props.setAttributes( { template: value } ); },
 							__nextHasNoMarginBottom: true,

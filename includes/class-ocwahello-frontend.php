@@ -124,7 +124,7 @@ class OCWAHELLO_Frontend {
 			'wa-hello'
 		);
 
-		$agent = '' !== $atts['agent'] ? OCWAHELLO_Agents::get_by_index( absint( $atts['agent'] ) ) : null;
+		$agent = '' !== $atts['agent'] ? OCWAHELLO_Agents::get_by_id( absint( $atts['agent'] ) ) : null;
 		$phone = $this->settings->get( 'whatsapp_number' );
 		if ( $agent ) {
 			$phone = $agent['phone'];
@@ -346,7 +346,8 @@ class OCWAHELLO_Frontend {
 			return '';
 		}
 
-		$page = get_page_by_path( $page_slug );
+		// The setting has no parent page in it. shortcut: of two pages with the same slug the top one wins; save the ID when someone has that.
+		$page = get_page_by_path( $page_slug ) ?: current( get_posts( array( 'post_type' => 'page', 'name' => $page_slug, 'numberposts' => 1 ) ) );
 		if ( ! $page ) {
 			return '';
 		}
