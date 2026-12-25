@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Indonesian Banks for WooCommerce">
+  <title>Indonesian Banks for WooCommerce</title>
+  <rect width="256" height="256" rx="56" fill="#ffd957"></rect>
+  <path d="M44,40 H212 V170 l-14,18 l-14,-18 l-14,18 l-14,-18 l-14,18 l-14,-18 l-14,18 l-14,-18 l-14,18 l-14,-18 l-14,18 l-14,-18 Z" fill="#262e33"></path>
+  <g transform="translate(68 112) scale(0.95)">
+    <rect x="0" y="-52" width="14" height="52" fill="#fff8e2"></rect>
+    <path d="M8,-52 H28 A16,16 0 0 1 28,-20 H8 Z" fill="#fff8e2"></path>
+    <polygon points="18,-24 36,-24 52,0 34,0" fill="#fff8e2"></polygon>
+    <circle cx="29" cy="-36" r="8" fill="#262e33"></circle>
+    <rect x="58" y="-38" width="14" height="58" fill="#fff8e2"></rect>
+    <path d="M66,-38 H86 A16,16 0 0 1 86,-6 H66 Z" fill="#fff8e2"></path>
+    <circle cx="87" cy="-22" r="8" fill="#262e33"></circle>
+  </g>
+  <rect x="68" y="142" width="20" height="22" rx="6" fill="#2f9e79"></rect>
+  <rect x="97" y="142" width="20" height="22" rx="6" fill="#2f9e79"></rect>
+  <rect x="126" y="142" width="20" height="22" rx="6" fill="#2f9e79"></rect>
+</svg>

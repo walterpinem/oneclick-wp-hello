@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img">
+  <title>OneClick Chat to Order</title>
+  <rect x="0" y="0" width="256" height="256" rx="58" fill="#ffd957"/>
+  <rect x="24" y="24" width="208" height="208" rx="44" fill="#262e33"/>
+  <rect x="42" y="78" width="172" height="74" rx="37" fill="#faf8f4"/>
+  <path d="M68.0 124.2A26 26 0 1 1 83.0 136.7L67.1 141.0A2.4 2.4 0 0 1 64.1 138.0Z" fill="#2f9e79"/>
+  <path d="M80 113L88 121L102 104" fill="none" stroke="#faf8f4" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="128" y="90" width="70" height="10" rx="5" fill="#cfc9bb"/>
+  <rect x="128" y="109" width="64" height="10" rx="5" fill="#cfc9bb"/>
+  <path d="M115.4 69.5L104.4 56.1L111.4 52.4L116.4 69.0ZM144.4 62.0L141.0 45.0L149.0 45.0L145.6 62.0ZM173.6 69.0L178.6 52.4L185.6 56.1L174.6 69.5Z" fill="#ffd957" stroke="#ffd957" stroke-width="4" stroke-linejoin="round"/>
+  <g transform="translate(144 112) rotate(-12) scale(0.76)" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-16 16A16 16 0 0 1 16 16V60A14 14 0 0 1 44 60V66A13 13 0 0 1 70 66V100C70 124 56 138 34 138H16C0 138 -11 131 -19.6 119L-45.4 82.5A14 14 0 0 1 -22.6 66.4Q-16.6 74.5 -16 60Z" fill="#262e33" stroke="#262e33" stroke-width="23.68"/>
+    <path d="M-16 16A16 16 0 0 1 16 16V60A14 14 0 0 1 44 60V66A13 13 0 0 1 70 66V100C70 124 56 138 34 138H16C0 138 -11 131 -19.6 119L-45.4 82.5A14 14 0 0 1 -22.6 66.4Q-16.6 74.5 -16 60Z" fill="#ffd957"/>
+    <path d="M16 54V80M44 60V84" fill="none" stroke="#262e33" stroke-width="9.211"/>
+  </g>
+</svg>

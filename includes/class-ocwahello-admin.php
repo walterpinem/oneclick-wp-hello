@@ -83,6 +83,9 @@ class OCWAHELLO_Admin {
 
 		$enqueue( 'ocwahello-admin-tabs', 'owh-tabs.js' );
 		$enqueue( 'ocwahello-admin-unsaved', 'admin-unsaved.js' );
+		if ( isset( self::sections()[ $tab ] ) ) {
+			$enqueue( 'ocwahello-admin-sections', 'admin-sections.js' );
+		}
 
 		if ( 'button_config' === $tab ) {
 			$enqueue( 'ocwahello-admin-sc-builder', 'admin-shortcode-builder.js' );
@@ -252,7 +255,7 @@ class OCWAHELLO_Admin {
 	private function redirect( $tab, $message = 'true' ) {
 		wp_safe_redirect(
 			add_query_arg(
-				array( 'page' => 'whatsapp-hello', 'tab' => $tab, 'settings-updated' => $message ),
+				array( 'page' => 'whatsapp-hello', 'tab' => $tab, 'section' => self::current_section( $tab ) ?: false, 'settings-updated' => $message ),
 				admin_url( 'admin.php' )
 			)
 		);
@@ -364,7 +367,53 @@ class OCWAHELLO_Admin {
 			'analytics'        => array( 'chart-bar', __( 'Analytics', 'oneclick-whatsapp-hello' ) ),
 			'advanced'         => array( 'admin-tools', __( 'Advanced', 'oneclick-whatsapp-hello' ) ),
 			'tutorial_support' => array( 'sos', __( 'Support', 'oneclick-whatsapp-hello' ) ),
+			'more_plugins'     => array( 'megaphone', __( 'More Plugins', 'oneclick-whatsapp-hello' ) ),
 		);
+	}
+
+	/**
+	 * Sections of the long tabs: tab => section key => label. The first section opens by default.
+	 *
+	 * All sections of a tab are printed, and one is shown. They stay in one form, so the
+	 * Save button saves the whole tab, whichever section is open.
+	 *
+	 * @return array<string,array<string,string>>
+	 */
+	private static function sections() {
+		return array(
+			'button_config'   => array(
+				'button'  => __( 'Button', 'oneclick-whatsapp-hello' ),
+				'privacy' => __( 'Privacy notice', 'oneclick-whatsapp-hello' ),
+				'builder' => __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ),
+			),
+			'floating_button' => array(
+				'button' => __( 'Button', 'oneclick-whatsapp-hello' ),
+				'teaser' => __( 'Chat Teaser', 'oneclick-whatsapp-hello' ),
+				'style'  => __( 'Style', 'oneclick-whatsapp-hello' ),
+			),
+			'appearance'      => array(
+				'shortcode' => __( 'Shortcode Button', 'oneclick-whatsapp-hello' ),
+				'floating'  => __( 'Floating Button', 'oneclick-whatsapp-hello' ),
+				'share'     => __( 'Share Button', 'oneclick-whatsapp-hello' ),
+			),
+			'analytics'       => array(
+				'clicks' => __( 'Clicks', 'oneclick-whatsapp-hello' ),
+				'ga4'    => __( 'Google Analytics 4', 'oneclick-whatsapp-hello' ),
+				'pixel'  => __( 'Facebook Pixel', 'oneclick-whatsapp-hello' ),
+			),
+		);
+	}
+
+	/**
+	 * Key of the open section of a tab.
+	 *
+	 * @param  string $tab Tab key.
+	 * @return string Empty for a tab without sections.
+	 */
+	private static function current_section( $tab ) {
+		$sections = self::sections()[ $tab ] ?? array();
+		$section  = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		return isset( $sections[ $section ] ) ? $section : (string) key( $sections );
 	}
 
 	/**
@@ -380,11 +429,12 @@ class OCWAHELLO_Admin {
 	/**
 	 * Address of a tab.
 	 *
-	 * @param  string $tab Tab key.
+	 * @param  string $tab     Tab key.
+	 * @param  string $section Optional section of the tab.
 	 * @return string Escaped URL.
 	 */
-	private function tab_url( $tab ) {
-		return esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=' . $tab ) );
+	private function tab_url( $tab, $section = '' ) {
+		return esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=' . $tab . ( $section ? '&section=' . $section : '' ) ) );
 	}
 
 	/** Render the full admin page. */
@@ -419,6 +469,7 @@ class OCWAHELLO_Admin {
 			</div>
 			<div class="owh-settings-content">
 			<?php
+			$this->render_subtabs( $active_tab );
 			switch ( $active_tab ) {
 				case 'button_config':    $this->render_tab_button_config();    break;
 				case 'floating_button':  $this->render_tab_floating_button();  break;
@@ -430,12 +481,29 @@ class OCWAHELLO_Admin {
 				case 'analytics':        $this->render_tab_analytics();        break;
 				case 'advanced':         $this->render_tab_advanced();         break;
 				case 'tutorial_support': $this->render_tab_support();          break;
+				case 'more_plugins':     $this->render_tab_more_plugins();     break;
 				default:                 $this->render_tab_welcome();          break;
 			}
 			?>
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Print the links to the sections of a tab. Each is a real address; admin-sections.js opens it without loading the page.
+	 *
+	 * @param string $tab Tab key.
+	 */
+	private function render_subtabs( $tab ) {
+		if ( ! isset( self::sections()[ $tab ] ) ) {
+			return;
+		}
+		echo '<nav class="owh-subtabs" aria-label="' . esc_attr( self::tabs()[ $tab ][1] ) . '">';
+		foreach ( self::sections()[ $tab ] as $key => $label ) {
+			echo '<a class="owh-subtabs__item" data-owh-open="' . esc_attr( $key ) . '" href="' . $this->tab_url( $tab, $key ) . '"' . ( self::current_section( $tab ) === $key ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		}
+		echo '</nav>';
 	}
 
 	/** Say what the last action did, once, on every tab. */
@@ -480,12 +548,37 @@ class OCWAHELLO_Admin {
 	}
 
 	/**
+	 * Attributes that show an element only in some sections of the open tab.
+	 *
+	 * @param  string $keys Section keys, separated by spaces.
+	 * @return string Escaped attributes.
+	 */
+	private function in_section( $keys ) {
+		return ' data-owh-section="' . esc_attr( $keys ) . '"' . ( in_array( self::current_section( $this->current_tab() ), explode( ' ', $keys ), true ) ? '' : ' hidden' );
+	}
+
+	/**
+	 * Open a section of a tab.
+	 *
+	 * @param string $key Section key.
+	 */
+	private function section_open( $key ) {
+		echo '<div' . $this->in_section( $key ) . '>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	}
+
+	/** Close a section. */
+	private function section_close() {
+		echo '</div>';
+	}
+
+	/**
 	 * Print the Save bar.
 	 *
-	 * @param string $label Optional button text.
+	 * @param string $label    Optional button text.
+	 * @param string $sections Optional section keys, when not every section has something to save.
 	 */
-	private function save_bar( $label = '' ) {
-		echo '<div class="owh-settings-footer"><button type="submit" class="owh-button-primary">' . esc_html( $label ?: __( 'Save Changes', 'oneclick-whatsapp-hello' ) ) . '</button></div>';
+	private function save_bar( $label = '', $sections = '' ) {
+		echo '<div class="owh-settings-footer"' . ( $sections ? $this->in_section( $sections ) : '' ) . '><button type="submit" class="owh-button-primary">' . esc_html( $label ?: __( 'Save Changes', 'oneclick-whatsapp-hello' ) ) . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -776,12 +869,12 @@ class OCWAHELLO_Admin {
 		$steps = array(
 			array( 'button_config', __( 'Set your number', 'oneclick-whatsapp-hello' ), __( 'Fill in your WhatsApp number, or add your whole team under Agents.', 'oneclick-whatsapp-hello' ) ),
 			array( 'floating_button', __( 'Switch on the floating button', 'oneclick-whatsapp-hello' ), __( 'Choose its place, its style, and a greeting that invites visitors to chat.', 'oneclick-whatsapp-hello' ) ),
-			array( 'button_config', __( 'Put buttons in your pages', 'oneclick-whatsapp-hello' ), __( 'Build a shortcode without writing code, or add the WP Hello blocks in the editor.', 'oneclick-whatsapp-hello' ) ),
+			array( 'button_config', __( 'Put buttons in your pages', 'oneclick-whatsapp-hello' ), __( 'Build a shortcode without writing code, or add the WP Hello blocks in the editor.', 'oneclick-whatsapp-hello' ), 'builder' ),
 			array( 'analytics', __( 'See what gets clicked', 'oneclick-whatsapp-hello' ), __( 'Count clicks per button and per agent, or send them to Google Analytics 4 and Facebook Pixel.', 'oneclick-whatsapp-hello' ) ),
 		);
 		echo '<ol class="owh-steps">';
 		foreach ( $steps as $step ) {
-			echo '<li><a href="' . $this->tab_url( $step[0] ) . '">' . esc_html( $step[1] ) . '</a><span>' . esc_html( $step[2] ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<li><a href="' . $this->tab_url( $step[0], $step[3] ?? '' ) . '">' . esc_html( $step[1] ) . '</a><span>' . esc_html( $step[2] ) . '</span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</ol>';
 		$this->card_close();
@@ -823,6 +916,7 @@ class OCWAHELLO_Admin {
 	private function render_tab_button_config() {
 		$this->form_open( 'button_config' );
 
+		$this->section_open( 'button' );
 		$this->card_open( 'whatsapp', __( 'Button', 'oneclick-whatsapp-hello' ), __( 'These are the defaults of the <code>[wa-hello]</code> shortcode and the WhatsApp Contact block. Each button can have its own text, message and number.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->row_open( __( 'WhatsApp number', 'oneclick-whatsapp-hello' ), 'wa_hello_whatsapp_number' );
@@ -839,7 +933,9 @@ class OCWAHELLO_Admin {
 		$this->rows_close();
 		$this->render_variable_reference();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'privacy' );
 		$this->card_open( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Puts a tick box under the button. The button works once the visitor has ticked it. The floating button, and buttons with an agent or a number of their own, do not ask.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'gdpr_status_enable', __( 'Ask for consent', 'oneclick-whatsapp-hello' ), __( 'Show the tick box', 'oneclick-whatsapp-hello' ) );
@@ -849,8 +945,9 @@ class OCWAHELLO_Admin {
 		$this->row_close();
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
-		$this->save_bar();
+		$this->save_bar( '', 'button privacy' );
 		echo '</form>';
 
 		$this->render_shortcode_builder();
@@ -858,7 +955,8 @@ class OCWAHELLO_Admin {
 
 	/** Render the Shortcode Builder. It only runs in the browser and saves nothing. */
 	private function render_shortcode_builder() {
-		$this->card_open( 'shortcode', __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ), __( 'For a button that differs from the defaults above. Copy the shortcode into any post, page or widget. Nothing here is saved.', 'oneclick-whatsapp-hello' ) );
+		$this->section_open( 'builder' );
+		$this->card_open( 'shortcode', __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ), __( 'For a button that differs from the defaults. Copy the shortcode into any post, page or widget. Nothing here is saved.', 'oneclick-whatsapp-hello' ) );
 		// Numbered like the shortcode does: inactive agents count, but can't be chosen.
 		$agents = OCWAHELLO_Agents::get_choices();
 		?>
@@ -878,7 +976,7 @@ class OCWAHELLO_Admin {
 				<div class="ocwahello-sc-field" id="sb-phone-row">
 					<label for="sb-phone"><?php esc_html_e( 'WhatsApp number', 'oneclick-whatsapp-hello' ); ?></label>
 					<input type="text" id="sb-phone" dir="ltr" inputmode="tel" data-owh-number placeholder="6281234567890">
-					<p class="description"><?php esc_html_e( 'Leave empty to use the number above.', 'oneclick-whatsapp-hello' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Leave empty to use your main number.', 'oneclick-whatsapp-hello' ); ?></p>
 				</div>
 				<div class="ocwahello-sc-field">
 					<label for="sb-text"><?php esc_html_e( 'Button text', 'oneclick-whatsapp-hello' ); ?></label>
@@ -891,7 +989,7 @@ class OCWAHELLO_Admin {
 				<div class="ocwahello-sc-field">
 					<label for="sb-align"><?php esc_html_e( 'Alignment', 'oneclick-whatsapp-hello' ); ?></label>
 					<select id="sb-align">
-						<option value=""><?php esc_html_e( 'As set above', 'oneclick-whatsapp-hello' ); ?></option>
+						<option value=""><?php esc_html_e( 'Same as the default', 'oneclick-whatsapp-hello' ); ?></option>
 						<option value="left"><?php esc_html_e( 'Left', 'oneclick-whatsapp-hello' ); ?></option>
 						<option value="center"><?php esc_html_e( 'Center', 'oneclick-whatsapp-hello' ); ?></option>
 						<option value="right"><?php esc_html_e( 'Right', 'oneclick-whatsapp-hello' ); ?></option>
@@ -924,6 +1022,7 @@ class OCWAHELLO_Admin {
 		</div>
 		<?php
 		$this->card_close();
+		$this->section_close();
 	}
 
 	// -----------------------------------------------------------------------
@@ -934,6 +1033,7 @@ class OCWAHELLO_Admin {
 	private function render_tab_floating_button() {
 		$this->form_open( 'floating_button' );
 
+		$this->section_open( 'button' );
 		$this->card_open( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ) );
 		$count = count( OCWAHELLO_Agents::get_active() );
 		if ( $count ) {
@@ -963,7 +1063,9 @@ class OCWAHELLO_Admin {
 		$this->rows_close();
 		$this->render_variable_reference();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'teaser' );
 		$this->card_open( 'testimonial', __( 'Chat Teaser', 'oneclick-whatsapp-hello' ), __( 'A greeting above the floating button that invites visitors to chat. A click on it opens the chat.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'teaser_enable', __( 'Show the teaser', 'oneclick-whatsapp-hello' ), __( 'Show a greeting above the button', 'oneclick-whatsapp-hello' ) );
@@ -980,11 +1082,20 @@ class OCWAHELLO_Admin {
 		$this->rows_close();
 		$this->card_close();
 
+		$this->card_open( 'search', __( 'Preview and Testing', 'oneclick-whatsapp-hello' ), __( 'Teaser not showing? This browser may remember that it was closed.', 'oneclick-whatsapp-hello' ) );
+		?>
+		<button type="button" class="owh-button-secondary" id="ocwahello-clear-teaser-cookie"><?php esc_html_e( 'Show the teaser to me again', 'oneclick-whatsapp-hello' ); ?></button>
+		<span id="ocwahello-cookie-cleared" class="owh-done" role="status" data-text="<?php esc_attr_e( 'Done. Reload your site to see it.', 'oneclick-whatsapp-hello' ); ?>"></span>
+		<?php
+		$this->card_close();
+		$this->section_close();
+
+		$this->section_open( 'style' );
 		$is_pill = 'pill' === $this->settings->get( 'floating_button_style' );
 		$this->card_open( 'art', __( 'Style', 'oneclick-whatsapp-hello' ), sprintf(
 			/* translators: %s: link to the Appearance tab */
 			__( 'The shape of the button and the look of the agent list. Colors and sizes are in %s.', 'oneclick-whatsapp-hello' ),
-			'<a href="' . $this->tab_url( 'appearance' ) . '">' . esc_html__( 'Appearance', 'oneclick-whatsapp-hello' ) . '</a>'
+			'<a href="' . $this->tab_url( 'appearance', 'floating' ) . '">' . esc_html__( 'Appearance', 'oneclick-whatsapp-hello' ) . '</a>'
 		) );
 		$this->render_style_picker( 'floating_button_style', __( 'Floating button', 'oneclick-whatsapp-hello' ), 'btn', array(
 			'circle' => __( 'Circle', 'oneclick-whatsapp-hello' ),
@@ -1002,13 +1113,7 @@ class OCWAHELLO_Admin {
 			'dark'    => __( 'Dark', 'oneclick-whatsapp-hello' ),
 		) );
 		$this->card_close();
-
-		$this->card_open( 'search', __( 'Preview and Testing', 'oneclick-whatsapp-hello' ), __( 'Teaser not showing? This browser may remember that it was closed.', 'oneclick-whatsapp-hello' ) );
-		?>
-		<button type="button" class="owh-button-secondary" id="ocwahello-clear-teaser-cookie"><?php esc_html_e( 'Show the teaser to me again', 'oneclick-whatsapp-hello' ); ?></button>
-		<span id="ocwahello-cookie-cleared" class="owh-done" role="status" data-text="<?php esc_attr_e( 'Done. Reload your site to see it.', 'oneclick-whatsapp-hello' ); ?>"></span>
-		<?php
-		$this->card_close();
+		$this->section_close();
 
 		$this->save_bar();
 		echo '</form>';
@@ -1081,6 +1186,115 @@ class OCWAHELLO_Admin {
 		$this->rows_close();
 		$this->card_close();
 		$this->render_donate_card();
+	}
+
+	// -----------------------------------------------------------------------
+	// Tab: More Plugins
+	// -----------------------------------------------------------------------
+
+	/**
+	 * The other plugins of Online Store Kit, as on PixMapr's More Plugins tab.
+	 *
+	 * @return array<int,array<string,mixed>> Name, text, icon file, folder names (paid edition first), listing on WordPress.org, page, and product page when it is sold.
+	 */
+	private static function more_plugins() {
+		$store = 'https://www.onlinestorekit.com/';
+		$wporg = 'https://wordpress.org/plugins/';
+		return array(
+			array(
+				'name'    => 'OneClick Chat to Order',
+				'text'    => __( 'Transform your WooCommerce store with seamless WhatsApp integration. Enable customers to order products instantly via WhatsApp with enhanced features.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'oneclick-chat-to-order',
+				'folders' => array( 'oneclick-whatsapp-order' ),
+				'get'     => $wporg . 'oneclick-whatsapp-order/',
+				'page'    => $store . 'oneclick-chat-to-order/',
+			),
+			array(
+				'name'    => 'PixMapr',
+				'text'    => __( 'Create interactive images with clickable hotspots. Draw polygon, circle, and rectangle hotspots over any image and link them to content, URLs, or lightboxes.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'pixmapr',
+				'folders' => array( 'pixmapr', 'pixmapr-lite' ),
+				'get'     => $wporg . 'pixmapr-lite/',
+				'page'    => $store . 'pixmapr/',
+			),
+			array(
+				'name'    => 'Indonesian Banks for WooCommerce',
+				'text'    => __( 'Manual bank transfer payment methods for Indonesian banks and e-wallets. Zero transaction fees, money straight into your own account, live in five minutes, no gateway registration required.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'indonesian-banks',
+				'folders' => array( 'indonesian-banks-for-woocommerce-free-version' ),
+				'get'     => $wporg . 'indonesian-banks-for-woocommerce-free-version/',
+				'page'    => $store . 'indonesian-banks-for-woocommerce/',
+			),
+			array(
+				'name'    => 'External Marketplace Buttons',
+				'text'    => __( 'Display customizable external marketplace buttons on WooCommerce product pages. Add URLs to Amazon, eBay, Shopee, Tokopedia, and 15+ other marketplaces.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'external-marketplace-buttons',
+				'folders' => array( 'external-marketplace-buttons' ),
+				'get'     => $store . 'kit/external-marketplace-buttons/',
+				'page'    => $store . 'external-marketplace-buttons/',
+			),
+			array(
+				'name'    => 'WP MyLinks',
+				'text'    => __( 'Easily build your own micro landing page showing all the links you want to share to engage your audience. Use your own brand, link it anywhere.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'wp-mylinks',
+				'folders' => array( 'wp-mylinks' ),
+				'get'     => $wporg . 'wp-mylinks/',
+				'page'    => $store . 'wp-mylinks/',
+			),
+			array(
+				'name'    => 'PixSwipr',
+				'text'    => __( 'Transform the way you showcase visual progress with stunning before-after image comparison sliders.', 'oneclick-whatsapp-hello' ),
+				'icon'    => 'pixswipr',
+				'folders' => array( 'pixswipr', 'pixswipr-lite' ),
+				'get'     => $wporg . 'pixswipr-lite/',
+				'page'    => $store . 'pixswipr/',
+			),
+		);
+	}
+
+	/** Render the More Plugins tab. A plugin that is on this site already can be activated from here, or says that it runs. */
+	private function render_tab_more_plugins() {
+		$this->card_open( 'megaphone', __( 'More from Online Store Kit', 'oneclick-whatsapp-hello' ), __( 'Other plugins built by the same author, for stores and sites that need a little more.', 'oneclick-whatsapp-hello' ) );
+		$this->card_close();
+
+		// By folder, not by main file, so a plugin that renames its main file is still found.
+		$installed = array();
+		foreach ( array_keys( get_plugins() ) as $file ) {
+			$installed += array( dirname( $file ) => $file );
+		}
+
+		echo '<div class="owh-plugins">';
+		foreach ( self::more_plugins() as $plugin ) {
+			$files  = array_values( array_intersect_key( $installed, array_flip( $plugin['folders'] ) ) );
+			$active = (bool) array_filter( $files, 'is_plugin_active' );
+			// The link to the store carries the tracking parameters of ocwahello_url(), the one to WordPress.org does not.
+			$get = 0 === strpos( $plugin['get'], 'https://wordpress.org/' ) ? $plugin['get'] : ocwahello_url( $plugin['get'] );
+			?>
+			<div class="owh-plugin">
+				<div class="owh-plugin__head">
+					<img src="<?php echo esc_url( OCWAHELLO_PLUGIN_URL . 'assets/images/more-plugins/' . $plugin['icon'] . '.svg' ); ?>" width="56" height="56" alt="">
+					<h3><?php echo esc_html( $plugin['name'] ); ?></h3>
+					<?php if ( $active ) : ?>
+					<span class="owh-pill owh-pill--on"><?php esc_html_e( 'Active', 'oneclick-whatsapp-hello' ); ?></span>
+					<?php elseif ( $files ) : ?>
+					<span class="owh-pill"><?php esc_html_e( 'Installed', 'oneclick-whatsapp-hello' ); ?></span>
+					<?php endif; ?>
+				</div>
+				<p><?php echo esc_html( $plugin['text'] ); ?></p>
+				<div class="owh-plugin__actions">
+					<?php if ( $active ) : ?>
+					<span class="owh-plugin__running"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span><?php esc_html_e( 'Running on this site', 'oneclick-whatsapp-hello' ); ?></span>
+					<?php elseif ( $files && current_user_can( 'activate_plugin', $files[0] ) ) : ?>
+					<a class="owh-button-primary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $files[0] ) ), 'activate-plugin_' . $files[0] ) ); ?>" aria-label="<?php echo esc_attr( __( 'Activate', 'oneclick-whatsapp-hello' ) . ': ' . $plugin['name'] ); ?>"><?php esc_html_e( 'Activate', 'oneclick-whatsapp-hello' ); ?></a>
+					<?php elseif ( ! $files ) : ?>
+					<a class="owh-button-primary" href="<?php echo esc_url( $get ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( __( 'Get plugin', 'oneclick-whatsapp-hello' ) . ': ' . $plugin['name'] ); ?>"><?php esc_html_e( 'Get plugin', 'oneclick-whatsapp-hello' ); ?><span class="dashicons dashicons-external" aria-hidden="true"></span></a>
+					<?php endif; ?>
+					<a class="owh-button-secondary" href="<?php echo esc_url( ocwahello_url( $plugin['page'] ) ); ?>" target="_blank" rel="noopener noreferrer" aria-label="<?php echo esc_attr( __( 'Learn more', 'oneclick-whatsapp-hello' ) . ': ' . $plugin['name'] ); ?>"><?php esc_html_e( 'Learn more', 'oneclick-whatsapp-hello' ); ?></a>
+				</div>
+			</div>
+			<?php
+		}
+		echo '</div>';
 	}
 
 	// -----------------------------------------------------------------------
@@ -1377,6 +1591,7 @@ class OCWAHELLO_Admin {
 
 		$this->form_open( 'appearance' );
 
+		$this->section_open( 'shortcode' );
 		$this->card_open( 'shortcode', __( 'Shortcode Button', 'oneclick-whatsapp-hello' ), __( 'Buttons made with <code>[wa-hello]</code> or the WhatsApp Contact block.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$colors( 'sc' );
@@ -1385,11 +1600,13 @@ class OCWAHELLO_Admin {
 		$this->switch_row( 'sc_shadow', $shadow, $show );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'floating' );
 		$this->card_open( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ), sprintf(
 			/* translators: %s: link to the Floating Button tab */
 			__( 'Its shape is chosen in %s.', 'oneclick-whatsapp-hello' ),
-			'<a href="' . $this->tab_url( 'floating_button' ) . '">' . esc_html__( 'Floating Button', 'oneclick-whatsapp-hello' ) . '</a>'
+			'<a href="' . $this->tab_url( 'floating_button', 'style' ) . '">' . esc_html__( 'Floating Button', 'oneclick-whatsapp-hello' ) . '</a>'
 		) );
 		$this->rows_open();
 		$colors( 'btn', __( 'Also for the head of the agent list in the Classic style.', 'oneclick-whatsapp-hello' ) );
@@ -1405,7 +1622,9 @@ class OCWAHELLO_Admin {
 		$this->number_row( 'btn_pulse_seconds', __( 'Seconds to pulse', 'oneclick-whatsapp-hello' ), __( 'For the choice "For some seconds".', 'oneclick-whatsapp-hello' ), 60 );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'share' );
 		$this->card_open( 'share', __( 'Share Button', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$colors( 'share' );
@@ -1414,6 +1633,7 @@ class OCWAHELLO_Admin {
 		$this->switch_row( 'share_shadow', $shadow, $show );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
 		$this->save_bar();
 		echo '</form>';
@@ -1441,26 +1661,32 @@ class OCWAHELLO_Admin {
 
 		$this->form_open( 'analytics' );
 
+		$this->section_open( 'clicks' );
 		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. A scrambled form of the IP address is kept for up to a day, so that one visitor cannot inflate the totals.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
-		$this->switch_row( 'analytics_enable', __( 'Count clicks', 'oneclick-whatsapp-hello' ), __( 'Count clicks on the buttons', 'oneclick-whatsapp-hello' ), __( 'Also needed for Google Analytics and Facebook Pixel below.', 'oneclick-whatsapp-hello' ) );
+		$this->switch_row( 'analytics_enable', __( 'Count clicks', 'oneclick-whatsapp-hello' ), __( 'Count clicks on the buttons', 'oneclick-whatsapp-hello' ), __( 'Also needed for Google Analytics and Facebook Pixel.', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'analytics_dashboard_widget', __( 'Dashboard', 'oneclick-whatsapp-hello' ), __( 'Show the totals on the WordPress dashboard', 'oneclick-whatsapp-hello' ) );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'ga4' );
 		$this->card_open( 'chart-line', __( 'Google Analytics 4', 'oneclick-whatsapp-hello' ), __( 'Works when Google Analytics is already on your site. This plugin does not load it.', 'oneclick-whatsapp-hello' ) . ' ' . $help );
 		$this->rows_open();
 		$this->switch_row( 'analytics_ga4_enable', __( 'Send events', 'oneclick-whatsapp-hello' ), __( 'Send an event for every click', 'oneclick-whatsapp-hello' ) );
 		$events( 'ga4' );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'pixel' );
 		$this->card_open( 'facebook-alt', __( 'Facebook Pixel', 'oneclick-whatsapp-hello' ), __( 'Works when the Facebook Pixel is already on your site. This plugin does not load it.', 'oneclick-whatsapp-hello' ) . ' ' . $help );
 		$this->rows_open();
 		$this->switch_row( 'analytics_pixel_enable', __( 'Send events', 'oneclick-whatsapp-hello' ), __( 'Send an event for every click', 'oneclick-whatsapp-hello' ) );
 		$events( 'pixel' );
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
 		$this->save_bar();
 		echo '</form>';
@@ -1469,6 +1695,7 @@ class OCWAHELLO_Admin {
 		$row   = static function ( $label, $count ) {
 			echo '<tr><td>' . esc_html( $label ) . '</td><td>' . esc_html( number_format_i18n( $count ) ) . '</td></tr>';
 		};
+		$this->section_open( 'clicks' );
 		$this->card_open( 'list-view', __( 'Click counts', 'oneclick-whatsapp-hello' ) );
 		echo '<table class="widefat striped owh-counts"><thead><tr><th scope="col">' . esc_html__( 'Button', 'oneclick-whatsapp-hello' ) . '</th><th scope="col">' . esc_html__( 'Clicks', 'oneclick-whatsapp-hello' ) . '</th></tr></thead><tbody>';
 		foreach ( $types as $type => $label ) {
@@ -1486,6 +1713,7 @@ class OCWAHELLO_Admin {
 		echo '</tbody></table>';
 		$this->action_form( 'ocwahello_reset_stats', 'ocwahello_reset_stats_nonce', __( 'Reset click counts', 'oneclick-whatsapp-hello' ), __( 'Set all click counts back to zero? This cannot be undone.', 'oneclick-whatsapp-hello' ) );
 		$this->card_close();
+		$this->section_close();
 	}
 
 	/**

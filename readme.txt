@@ -126,7 +126,7 @@ Yes. Type `{page_title}`, or click the variable above the message field. On the 
 
 = The chat teaser does not show. Why? =
 
-Your browser probably remembers that you closed it. The **Floating Button** tab has a button to make it forget.
+Your browser probably remembers that you closed it. The **Floating Button** tab has a button to make it forget, under **Chat Teaser**.
 
 = Does it work with WooCommerce? =
 
@@ -175,7 +175,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 **New**
 
-* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages.
+* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections.
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.
 * The blocks show the real button in the editor and have all options: agent, number, text, message and alignment.
@@ -183,6 +183,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * A question before you leave a tab with unsaved changes.
 * Agents can be moved with the arrow keys and with a finger.
 * Texts and numbers per language with WPML and Polylang.
+* A **More Plugins** tab with my other plugins.
 * A complete Indonesian translation.
 
 **Fixed**

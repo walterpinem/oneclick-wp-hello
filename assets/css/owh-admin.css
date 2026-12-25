@@ -270,6 +270,52 @@
 	padding: 30px;
 }
 
+/* Sections of a tab ------------------------------------------------------- */
+
+.owh-subtabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block-end: 24px;
+}
+
+.owh-subtabs__item {
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	color: var(--owh-text);
+	font-size: 14px;
+	font-weight: 500;
+	padding: 8px 16px;
+	text-decoration: none;
+	transition: all 0.3s ease;
+}
+
+.owh-subtabs__item:hover {
+	border-color: var(--owh-line-strong);
+	color: var(--owh-text);
+}
+
+.owh-subtabs__item:focus {
+	box-shadow: none;
+	color: var(--owh-text);
+	outline: none;
+}
+
+.owh-subtabs__item:focus-visible {
+	box-shadow: 0 0 0 2px var(--owh-surface), 0 0 0 4px var(--owh-brand-deep);
+}
+
+.owh-subtabs__item[aria-current="page"] {
+	background: var(--owh-ink);
+	border-color: var(--owh-ink);
+	color: var(--owh-surface);
+}
+
+[data-owh-section][hidden] {
+	display: none;
+}
+
 /* Cards ------------------------------------------------------------------- */
 
 .owh-settings-card {
@@ -434,7 +480,7 @@ a.owh-button-secondary:visited {
 	z-index: 20;
 }
 
-form + .owh-settings-card {
+form + [data-owh-section="clicks"] {
 	margin-block-start: 24px;
 }
 
@@ -1093,6 +1139,91 @@ form + .owh-settings-card {
 	.owh-features {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
+}
+
+/* More Plugins -------------------------------------------------------------- */
+
+.owh-plugins {
+	display: grid;
+	gap: 24px;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+}
+
+.owh-plugin {
+	background: var(--owh-surface);
+	border: 1px solid var(--owh-line);
+	border-radius: var(--owh-radius);
+	box-shadow: var(--owh-shadow-sm);
+	display: flex;
+	flex-direction: column;
+	padding: 24px;
+}
+
+.owh-plugin__head {
+	align-items: center;
+	display: flex;
+	gap: 8px 16px;
+	margin-block-end: 16px;
+}
+
+.owh-plugin__head img {
+	flex: none;
+}
+
+.owh-plugin__head h3 {
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1.3;
+	margin: 0;
+}
+
+.owh-plugin > p {
+	color: var(--owh-muted);
+	flex: 1 1 auto;
+	font-size: 14px;
+	line-height: 1.6;
+	margin: 0 0 24px;
+}
+
+.owh-plugin__actions {
+	align-items: stretch;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.owh-plugin__actions .dashicons {
+	font-size: 16px;
+	height: 16px;
+	width: 16px;
+}
+
+.owh-plugin__running {
+	align-items: center;
+	color: var(--owh-text);
+	display: inline-flex;
+	font-weight: 500;
+	gap: 8px;
+	margin-inline-end: 8px;
+}
+
+.owh-plugin__running .dashicons {
+	color: var(--owh-success);
+}
+
+.owh-pill {
+	background: var(--owh-canvas-soft);
+	border-radius: 999px;
+	color: var(--owh-text);
+	flex: none;
+	font-size: 12px;
+	font-weight: 600;
+	margin-inline-start: auto;
+	padding: 3px 10px;
+}
+
+.owh-pill--on {
+	background: var(--owh-success-soft);
 }
 
 .ocwahello-donate-container p {
