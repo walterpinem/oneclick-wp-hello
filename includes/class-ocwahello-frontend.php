@@ -271,7 +271,7 @@ class OCWAHELLO_Frontend {
 	 * What stands in place of a button that can't show: a note for administrators, nothing for visitors.
 	 *
 	 * @param  string $text    What is wrong.
-	 * @param  string $section Section of Button & Shortcode to link to.
+	 * @param  string $section Section of the Buttons tab to link to.
 	 * @param  string $link    Text of the link.
 	 * @return string
 	 */

@@ -23,7 +23,7 @@ git clone https://github.com/walterpinem/oneclick-wp-hello.git wp-content/plugin
 
 The folder must be called `oneclick-whatsapp-hello`. There is no build step.
 
-Then open **WP Hello** in the menu, type your number with the country code on the **Button & Shortcode** tab, and put `[wa-hello]` in a page or switch on the floating button.
+Then open **WP Hello** in the menu, type your number with the country code on the **Buttons** tab, and put `[wa-hello]` in a page or switch on the floating button.
 
 ## Shortcodes
 

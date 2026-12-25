@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OneClick WP Hello 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oneclick-whatsapp-hello\n"
-"POT-Creation-Date: 2026-12-25T17:13:22+00:00\n"
+"POT-Creation-Date: 2026-12-25T17:36:35+00:00\n"
 "PO-Revision-Date: 2026-12-25 12:00+0700\n"
 "Last-Translator: Walter Pinem\n"
 "Language-Team: Indonesian\n"
@@ -169,8 +169,8 @@ msgid "Welcome"
 msgstr "Selamat Datang"
 
 #: includes/class-ocwahello-admin.php:431
-msgid "Button & Shortcode"
-msgstr "Tombol & Shortcode"
+msgid "Buttons"
+msgstr "Tombol"
 
 #: includes/class-ocwahello-admin.php:432
 #: includes/class-ocwahello-admin.php:471
@@ -181,8 +181,13 @@ msgid "Floating Button"
 msgstr "Tombol Mengambang"
 
 #: includes/class-ocwahello-admin.php:433
-msgid "Agents & Availability"
-msgstr "Agen & Ketersediaan"
+#: includes/class-ocwahello-admin.php:466
+#: includes/class-ocwahello-admin.php:1236
+#: includes/class-ocwahello-admin.php:1246
+#: includes/class-ocwahello-admin.php:1723
+#: includes/class-ocwahello-admin.php:1834
+msgid "Agents"
+msgstr "Agen"
 
 #: includes/class-ocwahello-admin.php:434
 #: includes/class-ocwahello-admin.php:1885
@@ -251,14 +256,6 @@ msgstr "Sapaan Chat"
 #: includes/class-ocwahello-admin.php:1438
 msgid "Style"
 msgstr "Gaya"
-
-#: includes/class-ocwahello-admin.php:466
-#: includes/class-ocwahello-admin.php:1236
-#: includes/class-ocwahello-admin.php:1246
-#: includes/class-ocwahello-admin.php:1723
-#: includes/class-ocwahello-admin.php:1834
-msgid "Agents"
-msgstr "Agen"
 
 #. translators: %s: link to the Availability section
 #: includes/class-ocwahello-admin.php:467
@@ -909,8 +906,8 @@ msgid "Manage agents"
 msgstr "Kelola agen"
 
 #: includes/class-ocwahello-admin.php:1390
-msgid "The button uses the number from the Button & Shortcode tab. Do you answer as a team? Give each person a number and a message."
-msgstr "Tombol memakai nomor dari tab Tombol & Shortcode. Anda melayani sebagai tim? Beri setiap orang nomor dan pesan masing-masing."
+msgid "The button uses the number from the Buttons tab. Do you answer as a team? Give each person a number and a message."
+msgstr "Tombol memakai nomor dari tab Tombol. Anda melayani sebagai tim? Beri setiap orang nomor dan pesan masing-masing."
 
 #: includes/class-ocwahello-admin.php:1396
 msgid "Show the floating button"
@@ -1317,8 +1314,8 @@ msgid "Remove"
 msgstr "Hapus"
 
 #: includes/class-ocwahello-admin.php:1797
-msgid "With the country code, without + or 0 in front. Leave empty to use the number from Button & Shortcode."
-msgstr "Dengan kode negara, tanpa + atau 0 di depan. Kosongkan untuk memakai nomor dari Tombol & Shortcode."
+msgid "With the country code, without + or 0 in front. Leave empty to use the number from the Buttons tab."
+msgstr "Dengan kode negara, tanpa + atau 0 di depan. Kosongkan untuk memakai nomor dari tab Tombol."
 
 #: includes/class-ocwahello-admin.php:1805
 msgid "Leave empty to use the floating button's message."
@@ -1659,7 +1656,7 @@ msgstr "Hapus semua data saat plugin dihapus"
 msgid "Save this choice"
 msgstr "Simpan pilihan ini"
 
-#. translators: 1: link to Button & Shortcode, 2: link to Agents
+#. translators: 1: link to Buttons, 2: link to Agents
 #: includes/class-ocwahello-admin.php:2112
 #, php-format
 msgid "No WhatsApp number yet, so no button is shown. %1$s or %2$s."
@@ -2060,8 +2057,8 @@ msgid "Saved button"
 msgstr "Tombol tersimpan"
 
 #: blocks/wa-hello-contact/index.js:58
-msgid "Change it in WP Hello, under Button & Shortcode, Shortcode Builder."
-msgstr "Ubah di WP Hello, di Tombol & Shortcode, Pembuat Shortcode."
+msgid "Change it in WP Hello, under Buttons, Shortcode Builder."
+msgstr "Ubah di WP Hello, di Tombol, Pembuat Shortcode."
 
 #: blocks/wa-hello-contact/index.js:63
 msgid "Agent"

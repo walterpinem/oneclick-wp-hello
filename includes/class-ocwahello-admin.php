@@ -25,7 +25,7 @@ class OCWAHELLO_Admin {
 	 * The settings each form saves.
 	 *
 	 * Since 1.1.0 'chat_teaser' and 'style_templates' are part of the Floating Button form,
-	 * 'share_button' of the Button & Shortcode form, and 'availability' of the form with the agents.
+	 * 'share_button' of the Buttons form, and 'availability' of the form with the agents.
 	 */
 	const FORM_FIELDS = array(
 		'button_config'   => array( 'whatsapp_number', 'hide_button', 'shortcode_message', 'shortcode_text_button', 'shortcode_target', 'shortcode_align', 'gdpr_status_enable', 'gdpr_message', 'gdpr_privacy_page' ),
@@ -428,9 +428,9 @@ class OCWAHELLO_Admin {
 	private static function tabs() {
 		return array(
 			'welcome'          => array( 'admin-home', __( 'Welcome', 'oneclick-whatsapp-hello' ) ),
-			'button_config'    => array( 'shortcode', __( 'Button & Shortcode', 'oneclick-whatsapp-hello' ) ),
+			'button_config'    => array( 'shortcode', __( 'Buttons', 'oneclick-whatsapp-hello' ) ),
 			'floating_button'  => array( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ) ),
-			'agents'           => array( 'groups', __( 'Agents & Availability', 'oneclick-whatsapp-hello' ) ),
+			'agents'           => array( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ) ),
 			'display_rules'    => array( 'visibility', __( 'Display Rules', 'oneclick-whatsapp-hello' ) ),
 			'appearance'       => array( 'admin-appearance', __( 'Appearance', 'oneclick-whatsapp-hello' ) ),
 			'analytics'        => array( 'chart-bar', __( 'Analytics', 'oneclick-whatsapp-hello' ) ),
@@ -1021,10 +1021,10 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Button & Shortcode
+	// Tab: Buttons
 	// -----------------------------------------------------------------------
 
-	/** Render the Button & Shortcode settings tab. */
+	/** Render the Buttons settings tab. */
 	private function render_tab_button_config() {
 		$button = $this->open_button();
 		if ( $button ) {
@@ -1387,7 +1387,7 @@ class OCWAHELLO_Admin {
 			);
 			$link = __( 'Manage agents', 'oneclick-whatsapp-hello' );
 		} else {
-			$text = __( 'The button uses the number from the Button & Shortcode tab. Do you answer as a team? Give each person a number and a message.', 'oneclick-whatsapp-hello' );
+			$text = __( 'The button uses the number from the Buttons tab. Do you answer as a team? Give each person a number and a message.', 'oneclick-whatsapp-hello' );
 			$link = __( 'Add agents', 'oneclick-whatsapp-hello' );
 		}
 		$this->info( esc_html( $text ) . ' <a href="' . $this->tab_url( 'agents' ) . '">' . esc_html( $link ) . '</a>' );
@@ -1666,10 +1666,10 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Button & Shortcode: Share Button and Variables
+	// Buttons: Share Button and Variables
 	// -----------------------------------------------------------------------
 
-	/** Render the Share Button and Variables sections of the Button & Shortcode tab. */
+	/** Render the Share Button and Variables sections of the Buttons tab. */
 	private function render_share_sections() {
 		$this->section_open( 'share' );
 		$this->card_open( 'share', __( 'Share Button', 'oneclick-whatsapp-hello' ), __( 'Readers send the page to someone they pick in WhatsApp. It is added to your posts automatically, or put it anywhere with the shortcode or the WhatsApp Share block.', 'oneclick-whatsapp-hello' ) );
@@ -1709,10 +1709,10 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Agents & Availability
+	// Tab: Agents
 	// -----------------------------------------------------------------------
 
-	/** Render the Agents & Availability settings tab. */
+	/** Render the Agents settings tab. */
 	private function render_tab_agents() {
 		$agents = OCWAHELLO_Agents::get_all();
 		$blank  = array( 'active' => 'yes', 'shift_days' => array( 'mon', 'tue', 'wed', 'thu', 'fri' ) );
@@ -1794,7 +1794,7 @@ class OCWAHELLO_Admin {
 					<label class="ocwahello-field-label" for="<?php echo esc_attr( $id . 'phone' ); ?>"><?php esc_html_e( 'WhatsApp number', 'oneclick-whatsapp-hello' ); ?></label>
 					<div>
 						<input type="text" id="<?php echo esc_attr( $id . 'phone' ); ?>" name="<?php echo esc_attr( $name ); ?>[phone]" value="<?php echo esc_attr( $agent['phone'] ); ?>" dir="ltr" inputmode="tel" data-owh-number placeholder="6281234567890">
-						<p class="description"><?php esc_html_e( 'With the country code, without + or 0 in front. Leave empty to use the number from Button & Shortcode.', 'oneclick-whatsapp-hello' ); ?></p>
+						<p class="description"><?php esc_html_e( 'With the country code, without + or 0 in front. Leave empty to use the number from the Buttons tab.', 'oneclick-whatsapp-hello' ); ?></p>
 					</div>
 				</div>
 				<div class="ocwahello-field-group">
@@ -2108,7 +2108,7 @@ class OCWAHELLO_Admin {
 			return;
 		}
 		$text = sprintf(
-			/* translators: 1: link to Button & Shortcode, 2: link to Agents */
+			/* translators: 1: link to Buttons, 2: link to Agents */
 			__( 'No WhatsApp number yet, so no button is shown. %1$s or %2$s.', 'oneclick-whatsapp-hello' ),
 			'<a href="' . $this->tab_url( 'button_config' ) . '">' . esc_html__( 'Set your number', 'oneclick-whatsapp-hello' ) . '</a>',
 			'<a href="' . $this->tab_url( 'agents' ) . '">' . esc_html__( 'add an agent', 'oneclick-whatsapp-hello' ) . '</a>'

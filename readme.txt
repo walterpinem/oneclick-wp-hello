@@ -92,7 +92,7 @@ Click counts are stored on your own site: how many clicks per hour, for each but
 
 1. Go to **Plugins > Add New** in your dashboard and search for **OneClick WP Hello**.
 2. Click **Install Now**, then **Activate**.
-3. Open **WP Hello** in the menu and go to the **Button & Shortcode** tab.
+3. Open **WP Hello** in the menu and go to the **Buttons** tab.
 4. Type your WhatsApp number with the country code, for example 6281234567890, and save.
 5. Put `[wa-hello]` or the WhatsApp Contact Button block in a page, or switch on the floating button on the **Floating Button** tab.
 
@@ -108,7 +108,7 @@ With the country code and without a 0 or + in front. An Indonesian number such a
 
 = How do I show the contact button? =
 
-Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. For a button with its own look, or one that you use on several pages, make it in the Shortcode Builder on the **Button & Shortcode** tab and put its shortcode in your pages.
+Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. For a button with its own look, or one that you use on several pages, make it in the Shortcode Builder on the **Buttons** tab and put its shortcode in your pages.
 
 = How do I make a button for one agent? =
 
@@ -116,15 +116,15 @@ Choose the agent in the block or for a button in the Shortcode Builder. As a sho
 
 = Can I show the button on phones only? =
 
-Yes. Switch on **Phones only** on the **Button & Shortcode** tab. Screens up to 768 pixels wide count as phones.
+Yes. Switch on **Phones only** on the **Buttons** tab. Screens up to 768 pixels wide count as phones.
 
 = Can I show the floating button only during opening hours? =
 
-Yes. Go to **Agents & Availability**, open **Availability**, switch on **Use hours** and **Opening hours**, set the days and times, and choose **Hide it** for when nobody can answer. Agents can have their own hours: open **Agents** next to it.
+Yes. On the **Agents** tab, open **Availability**, switch on **Use hours** and **Opening hours**, set the days and times, and choose **Hide it** for when nobody can answer. Agents can have their own hours, set with each agent.
 
 = Can the message contain the title of the page? =
 
-Yes. Type `{page_title}`, or click the variable above the message field. Under **Button & Shortcode**, Variables, you can switch them off. The share button always fills them in.
+Yes. Type `{page_title}`, or click the variable above the message field. Under **Buttons**, Variables, you can switch them off. The share button always fills them in.
 
 = The chat teaser does not show. Why? =
 
@@ -140,7 +140,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 == Screenshots ==
 
-1. Button & Shortcode settings panel
+1. Buttons settings panel
 2. Floating Button & Chat Teaser settings panel
 3. Share Button settings panel
 4. Agents settings panel
@@ -177,7 +177,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 **New**
 
-* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections. The share button and the switch for variables are now under **Button & Shortcode**, and Agents and Availability share one tab.
+* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections. The tab Button & Shortcode is now called **Buttons** and also holds the share button and the switch for variables. Availability is now under **Agents**.
 * A click report: clicks per day against the time before, and the buttons, agents, pages and hours that bring the most. Clicks from before this version have no date, so they are only in the total.
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.

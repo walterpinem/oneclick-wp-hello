@@ -55,7 +55,7 @@
 				),
 				el( editor.InspectorControls, null,
 					el( ui.PanelBody, { title: __( 'Button', 'oneclick-whatsapp-hello' ) },
-						buttons.length > 1 && field( ui.SelectControl, 'button', __( 'Saved button', 'oneclick-whatsapp-hello' ), a.button ? __( 'Change it in WP Hello, under Button & Shortcode, Shortcode Builder.', 'oneclick-whatsapp-hello' ) : '', {
+						buttons.length > 1 && field( ui.SelectControl, 'button', __( 'Saved button', 'oneclick-whatsapp-hello' ), a.button ? __( 'Change it in WP Hello, under Buttons, Shortcode Builder.', 'oneclick-whatsapp-hello' ) : '', {
 							options: buttons,
 							// The rest would change parts of the saved button.
 							onChange: function ( value ) { props.setAttributes( { button: value, agent: '', phone: '', text: '', message: '' } ); },
