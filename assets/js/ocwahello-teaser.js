@@ -1,5 +1,8 @@
 /**
- * OneClick WP Hello — Chat Teaser Bubble
+ * OneClick WP Hello: chat teaser bubble.
+ *
+ * Reads window.ocwahelloTeaser, printed by PHP in wp_head.
+ *
  * @package OneClick_WP_Hello
  */
 ( function () {
@@ -8,91 +11,52 @@
 	var teaser = document.getElementById( 'ocwahello-teaser' );
 	if ( ! teaser ) { return; }
 
-	var cfg        = window.ocwahelloTeaser || {};
-	var trigger    = cfg.trigger    || 'immediate';
-	var delay      = parseInt( cfg.delay, 10 ) || 0;
-	var cookieDays = parseInt( cfg.cookieDays, 10 ) || 1;
-	var showMobile = ( cfg.showMobile !== false && cfg.showMobile !== 'false' );
-	var hasTyping  = ( cfg.hasTyping === true || cfg.hasTyping === 'true' );
-	var isLoggedIn = ( cfg.isLoggedIn === true || cfg.isLoggedIn === 'true' );
-	var COOKIE     = 'ocwahello_teaser_dismissed';
-
-	function hasCookie() {
-		return document.cookie.indexOf( COOKIE + '=' ) !== -1;
-	}
-
-	function setCookie() {
-		var exp = new Date();
-		exp.setTime( exp.getTime() + cookieDays * 864e5 );
-		document.cookie = COOKIE + '=1; expires=' + exp.toUTCString() + '; path=/; SameSite=Lax';
-	}
+	var cfg     = window.ocwahelloTeaser || {};
+	var COOKIE  = 'ocwahello_teaser_dismissed';
+	var typing  = document.getElementById( 'ocwahello-teaser-typing' );
+	var message = document.getElementById( 'ocwahello-teaser-message' );
 
 	function reveal() {
-		// Skip cookie check for logged-in users so admins can always preview.
-		if ( ! isLoggedIn && hasCookie() ) { return; }
-		if ( ! showMobile && window.innerWidth <= 480 ) { return; }
+		// Logged-in users always see it, so that an admin can look at it again.
+		if ( ! cfg.isLoggedIn && document.cookie.indexOf( COOKIE + '=' ) !== -1 ) { return; }
+		if ( ! cfg.showMobile && window.matchMedia( '(max-width: 768px)' ).matches ) { return; }
 
-		teaser.removeAttribute( 'hidden' );
-
-		var typingEl  = document.getElementById( 'ocwahello-teaser-typing' );
-		var messageEl = document.getElementById( 'ocwahello-teaser-message' );
-
-		if ( hasTyping && typingEl && messageEl ) {
-			typingEl.style.display  = 'flex';
-			messageEl.style.display = 'none';
+		teaser.hidden = false;
+		if ( typing ) {
+			typing.style.display = 'flex';
 			setTimeout( function () {
-				typingEl.style.display  = 'none';
-				messageEl.style.display = 'block';
+				typing.style.display  = 'none';
+				message.style.display = 'block';
 			}, 1800 );
-		} else if ( messageEl ) {
-			messageEl.style.display = 'block';
+		} else {
+			message.style.display = 'block';
 		}
 	}
 
 	function dismiss() {
-		teaser.setAttribute( 'hidden', '' );
-		setCookie();
+		teaser.hidden = true;
+		document.cookie = COOKIE + '=1; max-age=' + ( cfg.cookieDays || 1 ) * 86400 + '; path=/; SameSite=Lax';
 	}
 
-	// Wire dismiss button.
-	var closeBtn = teaser.querySelector( '.ocwahello-teaser-close' );
-	if ( closeBtn ) { closeBtn.addEventListener( 'click', dismiss ); }
+	teaser.querySelector( '.ocwahello-teaser-close' ).addEventListener( 'click', dismiss );
 
-	// Fire trigger.
-	function run() {
-		if ( trigger === 'immediate' ) {
-			reveal();
-		} else if ( trigger === 'time' ) {
-			setTimeout( reveal, delay * 1000 );
-		} else if ( trigger === 'scroll' ) {
-			var pct = Math.min( Math.max( delay, 1 ), 100 );
-			var done = false;
-			window.addEventListener( 'scroll', function () {
-				if ( done ) { return; }
-				var dh = document.body.scrollHeight - window.innerHeight;
-				if ( dh > 0 && ( window.scrollY / dh ) * 100 >= pct ) {
-					done = true;
-					reveal();
-				}
-			}, { passive: true } );
-		}
+	// The bubble invites to chat, so clicking it does what the button does.
+	message.addEventListener( 'click', function ( e ) {
+		var button = document.querySelector( '.ocwahello-floating-wrap .floating_button' );
+		e.stopPropagation(); // Else the agent list takes this for a click outside and closes again.
+		dismiss();
+		if ( button ) { button.click(); }
+	} );
 
-		// Pulse animation.
-		var ap  = window.ocwahelloAppearance || {};
-		var btn = document.querySelector( '.floating_button' );
-		if ( btn && ap.pulse === 'always' ) {
-			btn.classList.add( 'ocwahello-pulse-active' );
-		} else if ( btn && ap.pulse === 'timed' ) {
-			btn.classList.add( 'ocwahello-pulse-active' );
-			setTimeout( function () { btn.classList.remove( 'ocwahello-pulse-active' ); },
-				( parseInt( ap.pulseSeconds, 10 ) || 5 ) * 1000 );
-		}
-	}
-
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', run );
+	if ( 'scroll' === cfg.trigger ) {
+		window.addEventListener( 'scroll', function onScroll() {
+			var height = document.documentElement.scrollHeight - window.innerHeight;
+			if ( height > 0 && window.scrollY / height * 100 >= Math.min( Math.max( cfg.delay, 1 ), 99 ) ) {
+				window.removeEventListener( 'scroll', onScroll );
+				reveal();
+			}
+		}, { passive: true } );
 	} else {
-		run();
+		setTimeout( reveal, 'time' === cfg.trigger ? cfg.delay * 1000 : 0 );
 	}
-
 } )();

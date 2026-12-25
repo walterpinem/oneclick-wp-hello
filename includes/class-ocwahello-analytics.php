@@ -107,7 +107,7 @@ class OCWAHELLO_Analytics {
 		if ( in_array( $type, array( 'shortcode', 'floating', 'agent' ), true ) ) {
 			$stats[ $type ] = ( $stats[ $type ] ?? 0 ) + 1;
 			// Track per-agent breakdown for floating (single-agent) and agent popup clicks.
-			if ( '' !== $agent ) {
+			if ( in_array( $agent, array_column( OCWAHELLO_Agents::get_all(), 'name' ), true ) ) {
 				$stats['agents'][ $agent ] = ( $stats['agents'][ $agent ] ?? 0 ) + 1;
 			}
 		} elseif ( 'share' === $type ) {
@@ -174,7 +174,7 @@ class OCWAHELLO_Analytics {
 		}
 		wp_add_dashboard_widget(
 			'ocwahello_stats_widget',
-			esc_html__( 'OneClick WP Hello — Click Stats', 'oneclick-whatsapp-hello' ),
+			esc_html__( 'OneClick WP Hello: clicks', 'oneclick-whatsapp-hello' ),
 			array( $this, 'render_dashboard_widget' )
 		);
 	}
@@ -193,14 +193,14 @@ class OCWAHELLO_Analytics {
 			<?php foreach ( $rows as $label => $count ) : ?>
 			<tr>
 				<td style="padding:5px 0;font-weight:600"><?php echo $label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — already escaped above ?></td>
-				<td style="padding:5px 0;text-align:right;font-size:18px;font-weight:700;color:#25d366"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
+				<td style="padding:5px 0;text-align:end;font-size:18px;font-weight:700"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
 			</tr>
 			<?php endforeach; ?>
 
 			<?php if ( $stats['contact'] > 0 ) : ?>
 			<tr>
-				<td style="padding:5px 0;font-weight:600;color:#888"><?php esc_html_e( 'Legacy clicks (pre-upgrade)', 'oneclick-whatsapp-hello' ); ?></td>
-				<td style="padding:5px 0;text-align:right;color:#888"><?php echo esc_html( number_format_i18n( $stats['contact'] ) ); ?></td>
+				<td style="padding:5px 0;font-weight:600;color:#646970"><?php esc_html_e( 'Legacy clicks (pre-upgrade)', 'oneclick-whatsapp-hello' ); ?></td>
+				<td style="padding:5px 0;text-align:end;color:#646970"><?php echo esc_html( number_format_i18n( $stats['contact'] ) ); ?></td>
 			</tr>
 			<?php endif; ?>
 
@@ -209,8 +209,8 @@ class OCWAHELLO_Analytics {
 			<tr><td colspan="2" style="font-weight:600;padding-bottom:4px"><?php esc_html_e( 'Per-agent clicks', 'oneclick-whatsapp-hello' ); ?></td></tr>
 			<?php foreach ( $stats['agents'] as $name => $count ) : ?>
 			<tr>
-				<td style="padding:3px 0 3px 12px"><?php echo esc_html( $name ); ?></td>
-				<td style="padding:3px 0;text-align:right;font-weight:600"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
+				<td style="padding:3px 0;padding-inline-start:12px"><?php echo esc_html( $name ); ?></td>
+				<td style="padding:3px 0;text-align:end;font-weight:600"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
 			</tr>
 			<?php endforeach; ?>
 			<?php endif; ?>

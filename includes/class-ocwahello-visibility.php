@@ -56,22 +56,21 @@ class OCWAHELLO_Visibility {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Should the floating button be shown on the current page?
+	 * Should the floating button be shown on the current page? The teaser follows the same answer.
 	 *
 	 * @return bool
 	 */
 	public function should_show_floating() {
-		// 1. Per-post meta override takes highest priority.
-		$override = $this->get_post_override();
-		if ( 'show' === $override ) {
-			return true;
+		if ( 'yes' !== $this->settings->get( 'floating_button' ) ) {
+			return false;
 		}
-		if ( 'hide' === $override ) {
+		if ( '' === $this->settings->get( 'whatsapp_number' ) && ! OCWAHELLO_Agents::get_active() ) {
 			return false;
 		}
 
-		// 2. Evaluate global display rules.
-		return $this->evaluate_display_rules();
+		// Per-post choice takes priority over the display rules.
+		$override = $this->get_post_override();
+		return '' !== $override ? 'show' === $override : $this->evaluate_display_rules();
 	}
 
 	// -----------------------------------------------------------------------
@@ -84,62 +83,37 @@ class OCWAHELLO_Visibility {
 	 * @return bool
 	 */
 	private function evaluate_display_rules() {
-		$mode = $this->settings->get( 'display_mode' ); // 'everywhere', 'include', 'exclude'
-
-		// 'everywhere' — show on all pages (default, preserves legacy behaviour).
-		if ( '' === $mode || 'everywhere' === $mode ) {
-			return true;
-		}
-
-		$show = $this->matches_rules();
-
-		if ( 'include' === $mode ) {
-			return $show;
-		}
-
-		if ( 'exclude' === $mode ) {
-			return ! $show;
-		}
-
-		return true;
-	}
-
-	/**
-	 * Check whether the current page matches any of the configured rules.
-	 *
-	 * @return bool
-	 */
-	private function matches_rules() {
-		// Homepage.
+		// These two switches mean the same in every mode: on shows, off hides.
 		if ( is_front_page() || is_home() ) {
 			return 'yes' === $this->settings->get( 'display_on_homepage' );
 		}
-
-		// Archive pages.
 		if ( is_archive() || is_search() ) {
 			return 'yes' === $this->settings->get( 'display_on_archives' );
 		}
 
-		// Singular content.
-		if ( is_singular() ) {
-			$post_id = get_the_ID();
+		$mode = $this->settings->get( 'display_mode' );
+		if ( 'include' === $mode ) {
+			return $this->is_chosen();
+		}
+		return 'exclude' !== $mode || ! $this->is_chosen();
+	}
 
-			// Specific ID list check.
-			$id_list = $this->get_id_list( 'display_specific_ids' );
-			if ( ! empty( $id_list ) && in_array( $post_id, $id_list, true ) ) {
-				return true;
-			}
-
-			// Post type check.
-			$allowed_types = $this->settings->get( 'display_post_types' );
-			if ( is_array( $allowed_types ) && ! empty( $allowed_types ) ) {
-				return in_array( get_post_type(), $allowed_types, true );
-			}
-
+	/**
+	 * Is the current post or page among the chosen IDs or types? Choosing nothing chooses all of them.
+	 *
+	 * @return bool
+	 */
+	private function is_chosen() {
+		if ( ! is_singular() ) {
+			return false;
+		}
+		$id    = get_queried_object_id();
+		$ids   = $this->get_id_list( 'display_specific_ids' );
+		$types = (array) $this->settings->get( 'display_post_types' );
+		if ( ! $ids && ! $types ) {
 			return true;
 		}
-
-		return false;
+		return in_array( $id, $ids, true ) || in_array( get_post_type( $id ), $types, true );
 	}
 
 	/**
@@ -170,11 +144,7 @@ class OCWAHELLO_Visibility {
 		if ( ! is_singular() ) {
 			return '';
 		}
-		$post_id = get_the_ID();
-		if ( ! $post_id ) {
-			return '';
-		}
-		$value = get_post_meta( $post_id, self::META_KEY, true );
+		$value = get_post_meta( get_queried_object_id(), self::META_KEY, true );
 		if ( in_array( $value, array( 'show', 'hide' ), true ) ) {
 			return $value;
 		}

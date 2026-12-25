@@ -6,7 +6,7 @@
  *  - ocwahello_url()                    Dynamic tracked URL builder
  *  - ocwahello_admin_footer_text()      Custom admin footer on plugin pages
  *  - ocwahello_donate_button()          Donate button HTML helper
- *  - ocwahello_donate_button_shortcode() [donate] shortcode
+ *  - ocwahello_donate_button_shortcode() [ocwahello-donate] shortcode
  *
  * @package    OneClick_WP_Hello
  * @author     Walter Pinem
@@ -142,7 +142,7 @@ add_filter( 'admin_footer_text', 'ocwahello_admin_footer_text' );
 
 /**
  * Return the donate button HTML.
- * Used both by the [donate] shortcode and directly in admin tab footers.
+ * Used both by the [ocwahello-donate] shortcode and directly in admin tab footers.
  *
  * @return string HTML output.
  */
@@ -153,10 +153,8 @@ function ocwahello_donate_button() {
 		<p>
 			<?php esc_html_e( 'To keep this plugin free, I spent cups of coffee building it. If you love it and find it super helpful, you can always', 'oneclick-whatsapp-hello' ); ?>
 		</p>
-		<a href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
-			<button type="button" class="ocwahello-donate-button">
-				&#9749; <?php esc_html_e( 'Buy Me a Coffee', 'oneclick-whatsapp-hello' ); ?>
-			</button>
+		<a class="ocwahello-donate-button" href="<?php echo esc_url( 'https://www.paypal.me/WalterPinem' ); ?>" target="_blank" rel="noopener noreferrer">
+			&#9749; <?php esc_html_e( 'Buy Me a Coffee', 'oneclick-whatsapp-hello' ); ?>
 		</a>
 	</div>
 	<?php
@@ -164,7 +162,7 @@ function ocwahello_donate_button() {
 }
 
 /**
- * [donate] shortcode — renders the donate button anywhere on the site.
+ * [ocwahello-donate] shortcode — renders the donate button anywhere on the site.
  *
  * @return string HTML output.
  */
@@ -172,8 +170,6 @@ function ocwahello_donate_button_shortcode() {
 	return ocwahello_donate_button();
 }
 add_shortcode( 'ocwahello-donate', 'ocwahello_donate_button_shortcode' );
-// Backward-compatibility alias — the generic [donate] name is deprecated.
-add_shortcode( 'donate', 'ocwahello_donate_button_shortcode' );
 
 /**
  * Render the "Created with ❤️ and ☕…" credit line shared by Welcome and

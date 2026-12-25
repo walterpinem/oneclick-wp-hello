@@ -39,10 +39,16 @@
 			body.agent = agentName;
 		}
 
+		// Both go on when the click leads to another page in the same tab.
+		body = JSON.stringify( body );
+		if ( navigator.sendBeacon && navigator.sendBeacon( cfg.restUrl, new Blob( [ body ], { type: 'application/json' } ) ) ) {
+			return;
+		}
 		fetch( cfg.restUrl, {
-			method:  'POST',
-			headers: { 'Content-Type': 'application/json' },
-			body:    JSON.stringify( body ),
+			method:    'POST',
+			headers:   { 'Content-Type': 'application/json' },
+			body:      body,
+			keepalive: true,
 		} ).catch( function () {
 			// Silently ignore network errors — analytics should never break UX.
 		} );
@@ -77,63 +83,30 @@
 	}
 
 	// -----------------------------------------------------------------------
-	// Click handler — determines button type from element class
+	// Clicks, on links that are on the page now or are added later
 	// -----------------------------------------------------------------------
 
+	var types = {
+		share:     '.ocwahello-share-btn',
+		agent:     '.ocwahello-agent-link',
+		floating:  '.ocwahello-floating-wrap .floating_button',
+		shortcode: '.ocwahello-shortcode-wrap a',
+	};
+
 	function handleClick( e ) {
-		var el    = e.currentTarget;
-		var type, agent;
+		// A button that waits for consent has no address yet.
+		var link = e.target.closest && e.target.closest( 'a[href*="wa.me/"]' );
+		if ( ! link || ( 'auxclick' === e.type && 1 !== e.button ) ) { return; }
 
-		if ( el.classList.contains( 'ocwahello-share-btn' ) ) {
-			// Share button.
-			type  = 'share';
-			agent = '';
-		} else if ( el.classList.contains( 'ocwahello-agent-link' ) ) {
-			// Agent selection inside the multi-agent popup.
-			type  = 'agent';
-			agent = el.getAttribute( 'data-ocwahello-agent' ) || '';
-		} else if ( el.classList.contains( 'floating_button' ) ) {
-			// Floating button (single-agent or no-agent direct link).
-			type  = 'floating';
-			agent = el.getAttribute( 'data-ocwahello-agent' ) || '';
-		} else {
-			// [wa-hello] shortcode button (all variants: label, icon-only, GDPR).
-			type  = 'shortcode';
-			agent = el.getAttribute( 'data-ocwahello-agent' ) || '';
-		}
+		var type = Object.keys( types ).filter( function ( key ) { return link.matches( types[ key ] ); } )[ 0 ];
+		if ( ! type ) { return; } // Not one of this plugin's buttons.
 
-		var url = window.location.href;
+		var agent = link.getAttribute( 'data-ocwahello-agent' ) || '';
 		track( type, agent );
-		fireGA4( type, url, agent );
+		fireGA4( type, window.location.href, agent );
 		firePixel( type, agent );
 	}
 
-	// -----------------------------------------------------------------------
-	// Init — attach to all button types
-	// -----------------------------------------------------------------------
-
-	function init() {
-		var selectors = [
-			// Shortcode button — all variants wrapped in .ocwahello-shortcode-wrap.
-			'.ocwahello-shortcode-wrap a[href*="wa.me"]',
-			// Floating button in single-agent / no-agent mode.
-			'.floating_button[href*="wa.me"]',
-			// Agent links inside the multi-agent popup.
-			'.ocwahello-agent-link[href*="wa.me"]',
-			// Share button.
-			'.ocwahello-share-btn[href*="wa.me"]',
-		];
-
-		selectors.forEach( function ( sel ) {
-			document.querySelectorAll( sel ).forEach( function ( el ) {
-				el.addEventListener( 'click', handleClick );
-			} );
-		} );
-	}
-
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
-	} else {
-		init();
-	}
+	document.addEventListener( 'click', handleClick, true );
+	document.addEventListener( 'auxclick', handleClick, true ); // Middle button.
 } )();

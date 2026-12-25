@@ -108,31 +108,30 @@ class OCWAHELLO_Appearance {
 		$sh_rv  = self::RADIUS_MAP[ $sh_radius ] ?? self::RADIUS_MAP['pill'];
 		$sh_shv = ( 'yes' === $sh_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
 
+		$sc = ':where(.ocwahello-shortcode-wrap)';
+		$fl = ':where(.ocwahello-floating-wrap)';
+
 		$css = "
-/* ── Shortcode button (text variants) ──────────────────────────────────── */
-.wa-hello-button,.gdpr_wa_button_input,.shortcode_wa_button,
-.gdpr_wa_button_input_nt,.shortcode_gdpr_nt {
+:root { --ocwahello-size: {$fl_sv['btn']}; }
+
+/* Shortcode button */
+{$sc} .gdpr_wa_button_input,{$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
 	background: {$sc_bg} !important;
 	color: {$sc_text} !important;
 	border-radius: {$sc_rv} !important;
 	box-shadow: {$sc_shv} !important;
 	padding: {$sc_sv['pad']} !important;
 }
-/* Icon-only shortcode link — equal padding keeps it square so border-radius circles it */
-.shortcode_wa_button_nt {
-	background: {$sc_bg} !important;
-	color: {$sc_text} !important;
-	border-radius: {$sc_rv} !important;
-	box-shadow: {$sc_shv} !important;
+/* Icon only: equal padding makes it a circle */
+{$sc} .shortcode_wa_button_nt {
 	padding: {$sc_sv['icon_pad']} !important;
 }
-.wa-hello-class:hover,.wa-hello-button:hover,.shortcode_wa_button:hover,
-.shortcode_wa_button_nt:hover,.gdpr_wa_button_input:hover,.gdpr_wa_button_input_nt:hover {
+{$sc} a:hover:where(:not([aria-disabled])) {
 	background: {$sc_hover} !important;
 }
 
-/* ── Floating button ────────────────────────────────────────────────────── */
-.floating_button {
+/* Floating button */
+{$fl} .floating_button {
 	background-color: {$fl_bg} !important;
 	color: {$fl_text} !important;
 	width: {$fl_sv['btn']} !important;
@@ -140,29 +139,26 @@ class OCWAHELLO_Appearance {
 	border-radius: 50px !important;
 	box-shadow: {$fl_shv} !important;
 }
-.floating_button:hover {
+{$fl} .floating_button:hover {
 	background-color: {$fl_hover} !important;
 }
-.floating_button .ocwahello-float-icon,
-.floating_button .ocwahello-float-icon svg {
+{$fl} .ocwahello-float-icon {
 	width: {$fl_sv['icon']} !important;
 	height: {$fl_sv['icon']} !important;
 }
-/* Pill: width must expand to fit label — two-class specificity overrides the size rule above */
-.floating_button.floating_button--pill {
+/* Pill: as wide as its text. Two classes, to win over the size above. */
+{$fl} .floating_button.floating_button--pill {
 	width: auto !important;
 	min-width: {$fl_sv['btn']} !important;
-	height: {$fl_sv['btn']} !important;
-	border-radius: 40px !important;
+	max-width: calc(100vw - 40px) !important;
 	padding: 0 20px 0 14px !important;
 	gap: 10px !important;
 }
-/* Square: restore square corners — two-class specificity overrides border-radius above */
-.floating_button.floating_button--square {
+{$fl} .floating_button.floating_button--square {
 	border-radius: 16px !important;
 }
 
-/* ── Share button ───────────────────────────────────────────────────────── */
+/* Share button */
 .ocwahello-share-button {
 	background: {$sh_bg} !important;
 	color: {$sh_text} !important;
@@ -170,33 +166,45 @@ class OCWAHELLO_Appearance {
 	box-shadow: {$sh_shv} !important;
 	padding: {$sh_sv['pad']} !important;
 }
-.ocwahello-share-btn:hover .ocwahello-share-button {
+.ocwahello-share-button:hover {
 	background: {$sh_hover} !important;
 }
 
-/* ── Floating button tooltip ────────────────────────────────────────────── */
-.label-text        { background: {$tt_bg}   !important; color: {$tt_text} !important; }
-.label-arrow-left  { border-right-color: {$tt_bg} !important; }
-.label-arrow-right { border-left-color:  {$tt_bg} !important; }
+/* Text beside the floating button */
+{$fl} .label-text  { background: {$tt_bg} !important; color: {$tt_text} !important; }
+{$fl} .label-arrow-left,{$fl} .label-arrow-right { color: {$tt_bg}; }
 
-/* ── Agent popup accent colours (follow floating button colour) ─────────── */
-.ocwahello-agent-avatar { background: {$fl_bg} !important; }
-.ocwahello-popup-header { background: {$fl_bg} !important; }
-.ocwahello-agent-arrow  { color: {$fl_bg} !important; }
+/* Agent list. The Minimal and Dark styles have colours of their own. */
+.ocwahello-popup-header,.ocwahello-agent-avatar { background: {$fl_bg}; color: {$fl_text}; }
+.ocwahello-agent-arrow { color: {$fl_bg}; }
 ";
 
-		// Pulse animation.
+		// On a layer of its own, because the shadow of the button itself is fixed.
 		if ( 'always' === $pulse || 'timed' === $pulse ) {
-			$css .= "
+			$times = 'always' === $pulse ? 'infinite' : max( 1, round( $this->settings->get( 'btn_pulse_seconds' ) / 1.8 ) );
+			$css  .= "
 @keyframes ocwahello-pulse {
-	0%   { box-shadow: 0 0 0 0 rgba(37,211,102,.5); }
-	70%  { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
-	100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+	from    { box-shadow: 0 0 0 0 {$fl_bg}; opacity: .5; }
+	70%, to { box-shadow: 0 0 0 14px {$fl_bg}; opacity: 0; }
 }
-.floating_button.ocwahello-pulse-active {
-	animation: ocwahello-pulse 1.8s ease-out infinite;
+{$fl} .floating_button::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	pointer-events: none;
+	animation: ocwahello-pulse 1.8s ease-out {$times};
 }
 ";
+		}
+
+		// OneClick Chat to Order puts an icon and some sizes on the class names both plugins use.
+		if ( wp_style_is( 'wa_order_style' ) ) {
+			$css .= '
+.ocwahello-floating-wrap .floating_button::before,.ocwahello-shortcode-wrap a::before { content: none !important; }
+.ocwahello-shortcode-wrap a { min-height: 0 !important; letter-spacing: normal !important; }
+.ocwahello-shortcode-wrap .shortcode_wa_button_nt { margin: 0 !important; }
+';
 		}
 
 		echo '<style id="ocwahello-appearance">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

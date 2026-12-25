@@ -79,7 +79,7 @@ class OCWAHELLO_Share {
 		// Sanitize inline overrides.
 		$override_text     = sanitize_text_field( $atts['text'] );
 		$override_template = sanitize_textarea_field( $atts['template'] );
-		$extra_class       = sanitize_html_class( $atts['class'] );
+		$extra_class       = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $atts['class'] ) ) ) );
 
 		// Resolve alignment: per-instance attribute overrides the global default.
 		$align_raw = '' !== $atts['align'] ? $atts['align'] : $this->settings->get( 'share_align', '' );
@@ -140,8 +140,8 @@ class OCWAHELLO_Share {
 			return false;
 		}
 
-		// Only on singular posts/pages (not archives, feeds, admin).
-		if ( ! is_singular() ) {
+		// Only in the page's own content: not in an excerpt, nor in other posts shown on the page.
+		if ( ! is_singular() || get_the_ID() !== get_queried_object_id() || doing_filter( 'get_the_excerpt' ) ) {
 			return false;
 		}
 
@@ -151,21 +151,7 @@ class OCWAHELLO_Share {
 			return false;
 		}
 
-		$current_type = get_post_type();
-		if ( ! in_array( $current_type, $allowed_types, true ) ) {
-			return false;
-		}
-
-		// Device visibility.
-		$device = $this->settings->get( 'share_device_visibility' );
-		if ( 'mobile_only' === $device && ! wp_is_mobile() ) {
-			return false;
-		}
-		if ( 'desktop_only' === $device && wp_is_mobile() ) {
-			return false;
-		}
-
-		return true;
+		return in_array( get_post_type(), $allowed_types, true );
 	}
 
 	// -----------------------------------------------------------------------
@@ -175,10 +161,8 @@ class OCWAHELLO_Share {
 	/**
 	 * Build and return the share button HTML.
 	 *
-	 * The wa.me URL is built with a placeholder message that contains the
-	 * raw template string.  The JS in ocwahello-variables.js replaces
-	 * {page_title}, {page_url}, {site_name}, {current_date} at click time,
-	 * then updates the href before following the link.
+	 * The link has no number, so WhatsApp lets the visitor pick a contact.
+	 * ocwahello-variables.js fills in the {variables} of the message.
 	 *
 	 * @param  string $override_text     Optional button label override.
 	 * @param  string $override_template Optional message template override.
@@ -186,9 +170,6 @@ class OCWAHELLO_Share {
 	 * @return string                    HTML output.
 	 */
 	private function render_button( $override_text, $override_template, $extra_class, $align = '' ) {
-		$phone    = $this->settings->get( 'whatsapp_number' );
-		$phone    = preg_replace( '/[^0-9]/', '', $phone );
-
 		// Use inline override if provided, otherwise fall back to global setting.
 		$button_text = '' !== $override_text
 			? $override_text
@@ -208,16 +189,14 @@ class OCWAHELLO_Share {
 			$button_text = esc_html__( 'Share on WhatsApp', 'oneclick-whatsapp-hello' );
 		}
 
-		// Build the base wa.me URL.  The template is URL-encoded as-is here;
-		// the JS will decode it, substitute variables, then re-encode before
-		// navigating.  We store the raw template in a data attribute so JS
-		// can access it without having to decode the href.
-		$wa_url = 'https://wa.me/' . $phone . '?text=' . rawurlencode( $template );
-
-		$target      = $this->settings->get( 'share_target' );
-		$target_attr = ocwahello_target_attr( $target );
+		// Also when no other button on the site needs it.
+		wp_enqueue_script( 'ocwahello-variables' );
 
 		$wrapper_class = 'ocwahello-share-wrap';
+		$device        = $this->settings->get( 'share_device_visibility' );
+		if ( 'all' !== $device ) {
+			$wrapper_class .= 'mobile_only' === $device ? ' ocwahello-only-mobile' : ' ocwahello-only-desktop';
+		}
 		if ( '' !== $extra_class ) {
 			$wrapper_class .= ' ' . $extra_class;
 		}
@@ -226,18 +205,14 @@ class OCWAHELLO_Share {
 		ob_start();
 		?>
 		<div class="<?php echo esc_attr( $wrapper_class ); ?>"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
-			<a class="ocwahello-share-btn"
-			   href="<?php echo esc_url( $wa_url ); ?>"
+			<a class="ocwahello-share-btn ocwahello-share-button"
+			   href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( '', $template ) ); ?>"
 			   data-ocwahello-template="<?php echo esc_attr( $template ); ?>"
-			   data-ocwahello-phone="<?php echo esc_attr( $phone ); ?>"
-			   role="button"
-			   aria-label="<?php esc_attr_e( 'Share on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
-			   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			   data-ocwahello-phone=""
+			   <?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 			>
-				<button type="button" class="ocwahello-share-button">
-					<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php echo esc_html( $button_text ); ?>
-				</button>
+				<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
+				<?php echo esc_html( $button_text ); ?>
 			</a>
 		</div>
 		<?php

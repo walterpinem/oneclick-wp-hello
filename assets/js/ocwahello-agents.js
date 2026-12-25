@@ -2,8 +2,8 @@
  * OneClick WP Hello — Agent Selection Popup
  *
  * Handles open/close of the multi-agent floating button popup.
- * Accessible: manages aria-expanded, aria-hidden, focus trap, and
- * closes on Escape key or outside click.
+ * Accessible: manages aria-expanded and aria-hidden, and closes on
+ * Escape key or outside click.
  *
  * @package OneClick_WP_Hello
  * @since   1.0.0
@@ -25,6 +25,8 @@
 	 * Open the popup.
 	 */
 	function openPopup() {
+		var teaser = document.getElementById( 'ocwahello-teaser' );
+		if ( teaser ) { teaser.hidden = true; } // It has the same place.
 		popup.setAttribute( 'aria-hidden', 'false' );
 		popup.classList.add( 'is-open' );
 		trigger.setAttribute( 'aria-expanded', 'true' );
@@ -41,13 +43,17 @@
 		popup.setAttribute( 'aria-hidden', 'true' );
 		popup.classList.remove( 'is-open' );
 		trigger.setAttribute( 'aria-expanded', 'false' );
-		trigger.focus();
 	}
 
 	/**
-	 * Toggle the popup.
+	 * Toggle the popup. With one agent there now, open that agent's link instead.
 	 */
 	function togglePopup() {
+		var links = popup.querySelectorAll( '.ocwahello-agent-item:not([hidden]) a' );
+		if ( 1 === links.length ) {
+			links[ 0 ].click();
+			return;
+		}
 		if ( popup.classList.contains( 'is-open' ) ) {
 			closePopup();
 		} else {
@@ -66,10 +72,11 @@
 		closeBtn.addEventListener( 'click', function ( e ) {
 			e.stopPropagation();
 			closePopup();
+			trigger.focus();
 		} );
 	}
 
-	// Close on outside click.
+	// Close on outside click. The focus stays where the visitor clicked.
 	document.addEventListener( 'click', function ( e ) {
 		if ( popup.classList.contains( 'is-open' ) &&
 		     ! popup.contains( e.target ) &&
@@ -82,6 +89,7 @@
 	document.addEventListener( 'keydown', function ( e ) {
 		if ( ( e.key === 'Escape' || e.key === 'Esc' ) && popup.classList.contains( 'is-open' ) ) {
 			closePopup();
+			trigger.focus();
 		}
 	} );
 } )();

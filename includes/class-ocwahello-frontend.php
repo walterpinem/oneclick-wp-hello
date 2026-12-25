@@ -40,16 +40,18 @@ class OCWAHELLO_Frontend {
 	/**
 	 * Constructor — wire up all hooks.
 	 *
-	 * @param OCWAHELLO_Settings $settings Settings instance.
+	 * @param OCWAHELLO_Settings   $settings   Settings instance.
+	 * @param OCWAHELLO_Visibility $visibility Display rules.
 	 */
-	public function __construct( OCWAHELLO_Settings $settings ) {
+	public function __construct( OCWAHELLO_Settings $settings, OCWAHELLO_Visibility $visibility ) {
 		$this->settings   = $settings;
-		$this->visibility = new OCWAHELLO_Visibility( $settings );
+		$this->visibility = $visibility;
 
 		add_shortcode( 'wa-hello', array( $this, 'render_shortcode' ) );
 		add_action( 'wp_footer', array( $this, 'render_floating_button' ) );
 		add_action( 'wp_head',   array( $this, 'output_visibility_css' ) );
-		add_action( 'init',      array( $this, 'register_gdpr_shortcode' ) );
+		// Late, so that a [gdpr] of another plugin is there first.
+		add_action( 'init',      array( $this, 'register_gdpr_shortcode' ), 99 );
 	}
 
 	// -----------------------------------------------------------------------
@@ -59,27 +61,20 @@ class OCWAHELLO_Frontend {
 	/**
 	 * Build a wa.me URL with a properly encoded phone number and message.
 	 *
-	 * @param  string $phone   Digits-only phone number with country code.
+	 * Print it with esc_attr(): esc_url() drops the line breaks of a message.
+	 *
+	 * @param  string $phone   Phone number with country code. Empty lets the visitor pick a contact.
 	 * @param  string $message Plain-text pre-filled message.
 	 * @return string          Full wa.me URL.
 	 */
 	public static function build_wa_url( $phone, $message ) {
-		$phone = preg_replace( '/[^0-9]/', '', (string) $phone );
-		$url   = 'https://wa.me/' . $phone;
+		$url = 'https://wa.me/' . ocwahello_sanitize_phone_number( $phone );
+		// Shortcodes and saved texts can hold entities such as &quot; and &lt;.
+		$message = html_entity_decode( (string) $message, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		if ( '' !== trim( $message ) ) {
 			$url .= '?text=' . rawurlencode( $message );
 		}
 		return $url;
-	}
-
-	/**
-	 * Return the HTML target attribute string for a given target value.
-	 *
-	 * @param  string $target '_blank' or anything else.
-	 * @return string         ' target="_blank" rel="noopener noreferrer"' or ''.
-	 */
-	private function target_attr( $target ) {
-		return ocwahello_target_attr( $target );
 	}
 
 	/**
@@ -95,7 +90,7 @@ class OCWAHELLO_Frontend {
 		if ( 'yes' !== $this->settings->get( 'variables_enable' ) ) {
 			return '';
 		}
-		$phone = preg_replace( '/[^0-9]/', '', (string) $phone );
+		$phone = ocwahello_sanitize_phone_number( $phone );
 		if ( '' === $phone || '' === trim( $message ) ) {
 			return '';
 		}
@@ -108,9 +103,7 @@ class OCWAHELLO_Frontend {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Render the [wa-hello] shortcode.
-	 *
-	 * Supports optional agent="N" attribute (1-based) to target a specific agent.
+	 * Render the [wa-hello] shortcode. The contact block uses it too.
 	 *
 	 * @param  array       $atts    Shortcode attributes.
 	 * @param  string|null $content Inner content (unused).
@@ -119,7 +112,7 @@ class OCWAHELLO_Frontend {
 	public function render_shortcode( $atts, $content = null ) {
 		$atts = shortcode_atts(
 			array(
-				'agent'   => '',
+				'agent'   => '',     // Agent number, counting from 1.
 				'phone'   => '',
 				'text'    => null,   // null = not specified; '' = explicitly empty (icon-only)
 				'message' => '',
@@ -131,204 +124,94 @@ class OCWAHELLO_Frontend {
 			'wa-hello'
 		);
 
-		$show_icon = ( 'no' !== $atts['icon'] );
-
-		// Resolve alignment: per-instance attribute overrides the global default.
-		$align_raw = '' !== $atts['align'] ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
-		$align     = in_array( $align_raw, array( 'left', 'center', 'right' ), true ) ? $align_raw : '';
-
-		// Agent-specific override (bypasses GDPR).
-		// When text is not explicitly set (null), default to icon-only so the builder
-		// preview always matches the frontend output.
-		if ( '' !== $atts['agent'] ) {
-			$agent = OCWAHELLO_Agents::get_by_index( absint( $atts['agent'] ) );
-			if ( $agent ) {
-				$phone       = $agent['phone'];
-				$message     = '' !== $atts['message'] ? $atts['message'] : ( ! empty( $agent['message'] ) ? $agent['message'] : $this->settings->get( 'shortcode_message' ) );
-				$button_text = ( null !== $atts['text'] ) ? $atts['text'] : '';
-				$target      = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
-				$target_attr = $this->target_attr( $target );
-				$wa_url      = self::build_wa_url( $phone, $message );
-				$var_attrs   = $this->build_var_attrs( $phone, $message );
-				ob_start();
-				if ( '' !== $button_text ) {
-					$this->render_shortcode_label_only( $wa_url, $target_attr, $button_text, $show_icon, $var_attrs, $align );
-				} else {
-					$this->render_shortcode_icon_only( $wa_url, $target_attr, $var_attrs, $align );
-				}
-				return ob_get_clean();
-			}
+		$agent = '' !== $atts['agent'] ? OCWAHELLO_Agents::get_by_index( absint( $atts['agent'] ) ) : null;
+		$phone = $this->settings->get( 'whatsapp_number' );
+		if ( $agent ) {
+			$phone = $agent['phone'];
+		} elseif ( '' !== $atts['phone'] ) {
+			$phone = $atts['phone'];
+		}
+		if ( '' === ocwahello_sanitize_phone_number( $phone ) ) {
+			return $this->missing_number_note();
 		}
 
-		// Direct phone attribute (bypasses GDPR).
-		if ( '' !== $atts['phone'] ) {
-			$phone       = preg_replace( '/[^0-9]/', '', $atts['phone'] );
-			$message     = '' !== $atts['message'] ? $atts['message'] : $this->settings->get( 'shortcode_message' );
-			$button_text = ( null !== $atts['text'] ) ? $atts['text'] : $this->settings->get( 'shortcode_text_button' );
-			$target      = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
-			$target_attr = $this->target_attr( $target );
-			$wa_url      = self::build_wa_url( $phone, $message );
-			$var_attrs   = $this->build_var_attrs( $phone, $message );
-			ob_start();
-			if ( '' !== $button_text ) {
-				$this->render_shortcode_label_only( $wa_url, $target_attr, $button_text, $show_icon, $var_attrs, $align );
-			} else {
-				$this->render_shortcode_icon_only( $wa_url, $target_attr, $var_attrs, $align );
-			}
-			return ob_get_clean();
+		$message = $atts['message'];
+		if ( '' === $message && $agent ) {
+			$message = (string) ( $agent['message'] ?? '' );
+		}
+		if ( '' === $message ) {
+			$message = $this->settings->get( 'shortcode_message' );
 		}
 
-		// Global settings path.
-		$phone        = $this->settings->get( 'whatsapp_number' );
-		$target       = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
-		$message      = '' !== $atts['message'] ? $atts['message'] : $this->settings->get( 'shortcode_message' );
-		$button_text  = ( null !== $atts['text'] ) ? $atts['text'] : $this->settings->get( 'shortcode_text_button' );
-		$gdpr_enabled = $this->settings->get( 'gdpr_status_enable' );
-		$gdpr_message = $this->settings->get( 'gdpr_message' );
+		// An agent's button without a text of its own shows the icon only, as in the Shortcode Builder.
+		$label = $atts['text'];
+		if ( null === $label ) {
+			$label = $agent ? '' : $this->settings->get( 'shortcode_text_button' );
+		}
 
-		$target_attr            = $this->target_attr( $target );
-		$wa_url                 = self::build_wa_url( $phone, $message );
-		$var_attrs              = $this->build_var_attrs( $phone, $message );
-		$gdpr_message_processed = do_shortcode( stripslashes( $gdpr_message ) );
-
-		$has_gdpr  = ( 'yes' === $gdpr_enabled );
-		$has_label = ( '' !== $button_text );
+		// A button with a number of its own shows no consent notice.
+		$consent = 'yes' === $this->settings->get( 'gdpr_status_enable' ) && ! $agent && '' === $atts['phone'];
+		$align   = in_array( $atts['align'], array( 'left', 'center', 'right' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
+		$url     = self::build_wa_url( $phone, $message );
+		$class   = $consent ? 'shortcode_gdpr_nt' : 'shortcode_wa_button_nt';
+		if ( '' !== $label ) {
+			$class = 'gdpr_wa_button_input';
+		}
+		if ( $consent ) {
+			wp_enqueue_script( 'ocwahello-consent', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-consent.js', array(), OCWAHELLO_VERSION, true );
+		}
 
 		ob_start();
-
-		if ( $has_gdpr && $has_label ) {
-			$this->render_shortcode_gdpr_with_label( $wa_url, $target_attr, $button_text, $gdpr_message_processed, $show_icon, $var_attrs, $align );
-		} elseif ( $has_gdpr ) {
-			$this->render_shortcode_gdpr_icon_only( $wa_url, $target_attr, $gdpr_message_processed, $var_attrs, $align );
-		} elseif ( $has_label ) {
-			$this->render_shortcode_label_only( $wa_url, $target_attr, $button_text, $show_icon, $var_attrs, $align );
-		} else {
-			$this->render_shortcode_icon_only( $wa_url, $target_attr, $var_attrs, $align );
-		}
-
+		?>
+		<div class="ocwahello-shortcode-wrap"<?php echo $align ? ' style="text-align:' . esc_attr( $align ) . '"' : ''; ?>>
+			<a class="<?php echo esc_attr( $class ); ?>"
+				<?php if ( $consent ) : ?>
+				role="link" aria-disabled="true" data-ocwahello-href="<?php echo esc_attr( $url ); ?>"
+				<?php else : ?>
+				href="<?php echo esc_attr( $url ); ?>"
+				<?php endif; ?>
+				<?php echo ocwahello_target_attr( '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
+				<?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+				<?php if ( $agent ) : ?>
+				data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
+				<?php endif; ?>
+				<?php if ( '' === $label ) : ?>
+				aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
+				<?php endif; ?>
+			><?php
+			if ( '' === $label || 'no' !== $atts['icon'] ) {
+				echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
+			}
+			echo esc_html( $label );
+			?></a>
+			<?php if ( $consent ) : ?>
+			<div class="wa-hello-gdprchk">
+				<label>
+					<input type="checkbox" name="ocwahello_gdpr_agree" class="ocwahello-gdpr-checkbox" autocomplete="off">
+					<p><?php echo wp_kses_post( do_shortcode( str_replace( '[gdpr]', '[ocwahello-gdpr]', stripslashes( $this->settings->get( 'gdpr_message' ) ) ) ) ); ?></p>
+				</label>
+			</div>
+			<?php endif; ?>
+		</div>
+		<?php
 		return ob_get_clean();
 	}
 
 	/**
-	 * Shortcode variant: GDPR checkbox + custom label.
+	 * What stands in place of a button that has no number: a note for administrators, nothing for visitors.
 	 *
-	 * @param string $wa_url       WhatsApp URL.
-	 * @param string $target_attr  HTML target attribute string.
-	 * @param string $button_text  Button label text.
-	 * @param string $gdpr_message Processed GDPR message HTML.
+	 * @return string
 	 */
-	private function render_shortcode_gdpr_with_label( $wa_url, $target_attr, $button_text, $gdpr_message, $show_icon = true, $var_attrs = '', $align = '' ) {
-		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
-		?>
-		<div class="ocwahello-shortcode-wrap"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
-			<a href="<?php echo esc_url( $wa_url ); ?>"<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="button"<?php echo $var_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() in build_var_attrs() ?>>
-				<button type="button" id="ocwahello-sendbtn" class="gdpr_wa_button_input" disabled="disabled">
-					<?php if ( $show_icon ) : ?>
-						<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php endif; ?>
-					<?php echo esc_html( $button_text ); ?>
-				</button>
-			</a>
-			<div class="wa-hello-gdprchk">
-				<label>
-					<input type="checkbox" name="ocwahello_gdpr_agree" class="ocwahello-gdpr-checkbox" id="ocwahello-gdpr-chk">
-					<p><?php echo wp_kses_post( $gdpr_message ); ?></p>
-				</label>
-			</div>
-			<?php $this->render_gdpr_script(); ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Shortcode variant: GDPR checkbox, icon-only button (no label).
-	 *
-	 * @param string $wa_url       WhatsApp URL.
-	 * @param string $target_attr  HTML target attribute string.
-	 * @param string $gdpr_message Processed GDPR message HTML.
-	 */
-	private function render_shortcode_gdpr_icon_only( $wa_url, $target_attr, $gdpr_message, $var_attrs = '', $align = '' ) {
-		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
-		?>
-		<div class="ocwahello-shortcode-wrap"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
-			<a href="<?php echo esc_url( $wa_url ); ?>"<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="button"<?php echo $var_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() in build_var_attrs() ?>>
-				<button type="button" id="ocwahello-sendbtn" class="shortcode_gdpr_nt" disabled="disabled">
-					<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-				</button>
-			</a>
-			<div class="wa-hello-gdprchk">
-				<label>
-					<input type="checkbox" name="ocwahello_gdpr_agree" class="ocwahello-gdpr-checkbox" id="ocwahello-gdpr-chk">
-					<p><?php echo wp_kses_post( $gdpr_message ); ?></p>
-				</label>
-			</div>
-			<?php $this->render_gdpr_script(); ?>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Shortcode variant: custom label, no GDPR.
-	 *
-	 * @param string $wa_url      WhatsApp URL.
-	 * @param string $target_attr HTML target attribute string.
-	 * @param string $button_text Button label text.
-	 */
-	private function render_shortcode_label_only( $wa_url, $target_attr, $button_text, $show_icon = true, $var_attrs = '', $align = '' ) {
-		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
-		?>
-		<div class="ocwahello-shortcode-wrap"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
-			<a href="<?php echo esc_url( $wa_url ); ?>"<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?> role="button"<?php echo $var_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() in build_var_attrs() ?>>
-				<button type="button" class="gdpr_wa_button_input">
-					<?php if ( $show_icon ) : ?>
-						<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php endif; ?>
-					<?php echo esc_html( $button_text ); ?>
-				</button>
-			</a>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Shortcode variant: icon-only link, no GDPR, no label.
-	 *
-	 * @param string $wa_url      WhatsApp URL.
-	 * @param string $target_attr HTML target attribute string.
-	 */
-	private function render_shortcode_icon_only( $wa_url, $target_attr, $var_attrs = '', $align = '' ) {
-		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
-		?>
-		<div class="ocwahello-shortcode-wrap"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
-			<a class="shortcode_wa_button_nt"
-			   href="<?php echo esc_url( $wa_url ); ?>"
-			   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			   <?php echo $var_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() in build_var_attrs() ?>
-			   aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>">
-				<?php echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			</a>
-		</div>
-		<?php
-	}
-
-	/**
-	 * Output the inline JS that toggles the GDPR button disabled state.
-	 * Extracted to avoid duplication across the two GDPR variants.
-	 */
-	private function render_gdpr_script() {
-		?>
-		<script>
-		( function() {
-			var chk = document.getElementById( 'ocwahello-gdpr-chk' );
-			var btn = document.getElementById( 'ocwahello-sendbtn' );
-			if ( chk && btn ) {
-				chk.addEventListener( 'change', function() {
-					btn.disabled = ! this.checked;
-				} );
-			}
-		} )();
-		</script>
-		<?php
+	private function missing_number_note() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return '';
+		}
+		return sprintf(
+			'<p class="ocwahello-admin-note">%s <a href="%s">%s</a></p>',
+			esc_html__( 'The WhatsApp button needs a number before it can show here. Only administrators see this note.', 'oneclick-whatsapp-hello' ),
+			esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=button_config' ) ),
+			esc_html__( 'Add the number', 'oneclick-whatsapp-hello' )
+		);
 	}
 
 	// -----------------------------------------------------------------------
@@ -340,14 +223,6 @@ class OCWAHELLO_Frontend {
 	 * Respects display rules and delegates to multi-agent popup when needed.
 	 */
 	public function render_floating_button() {
-		$floating = $this->settings->get( 'floating_button' );
-		$phone    = $this->settings->get( 'whatsapp_number' );
-
-		if ( 'yes' !== $floating || '' === $phone ) {
-			return;
-		}
-
-		// Visibility rules check.
 		if ( ! $this->visibility->should_show_floating() ) {
 			return;
 		}
@@ -363,26 +238,9 @@ class OCWAHELLO_Frontend {
 		}
 
 		// Single-agent mode: if one agent is configured, use its phone/message.
-		if ( 1 === count( $active_agents ) ) {
-			$agent   = $active_agents[0];
-			$phone   = ! empty( $agent['phone'] ) ? $agent['phone'] : $phone;
-			$message = ! empty( $agent['message'] ) ? $agent['message'] : $this->settings->get( 'floating_message' );
-		} else {
-			$message = $this->settings->get( 'floating_message' );
-		}
-
-		$wa_url          = self::build_wa_url( $phone, $message );
-		$var_attrs       = $this->build_var_attrs( $phone, $message );
-		$target_attr     = $this->target_attr( $target );
-		$position_css    = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
-		$tooltip_side    = ( 'left' === $position ) ? 'left:85px;' : 'right:85px;';
-
-		// Tag with agent index so ocwahello-availability.js can check the shift.
-		$agent_index_attr = ( 1 === count( $active_agents ) ) ? ' data-agent-index="0"' : '';
-		// Tag with agent name so ocwahello-analytics.js can record per-agent clicks.
-		$agent_name_attr  = ( 1 === count( $active_agents ) && ! empty( $active_agents[0]['name'] ) )
-			? ' data-ocwahello-agent="' . esc_attr( $active_agents[0]['name'] ) . '"'
-			: '';
+		$agent   = $active_agents ? $active_agents[0] : null;
+		$phone   = $agent ? $agent['phone'] : $this->settings->get( 'whatsapp_number' );
+		$message = ! empty( $agent['message'] ) ? $agent['message'] : $this->settings->get( 'floating_message' );
 
 		// Style template.
 		$btn_style       = ocwahello_sanitize_floating_btn_style( $this->settings->get( 'floating_button_style', 'circle' ) );
@@ -396,30 +254,45 @@ class OCWAHELLO_Frontend {
 		?>
 		<div class="ocwahello-floating-wrap">
 			<a class="floating_button<?php echo esc_attr( $btn_extra_class ); ?>"
-			   href="<?php echo esc_url( $wa_url ); ?>"
-			   role="button"
-			   aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
-			   style="<?php echo esc_attr( $position_css ); ?>"
-			   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			   <?php echo $agent_index_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-			   <?php echo $agent_name_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — escaped via esc_attr() above ?>
-			   <?php echo $var_attrs; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() in build_var_attrs() ?>
+			   href="<?php echo esc_attr( self::build_wa_url( $phone, $message ) ); ?>"
+			   aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
+			   style="<?php echo esc_attr( 'left' === $position ? 'left:20px;' : 'right:20px;' ); ?>"
+			   <?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
+			   <?php if ( $agent ) : ?>
+			   data-agent-index="0"
+			   data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
+			   <?php endif; ?>
+			   <?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 			>
-				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
 				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
 					<span class="ocwahello-float-label"><?php echo esc_html( $btn_label ); ?></span>
 				<?php endif; ?>
 			</a>
 			<?php if ( $show_tooltip ) : ?>
-			<div class="label-container" style="<?php echo esc_attr( $tooltip_side ); ?>">
-				<?php if ( 'left' === $position ) : ?>
-					<span class="label-arrow-left"></span>
-					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
-				<?php else : ?>
-					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
-					<span class="label-arrow-right"></span>
-				<?php endif; ?>
-			</div>
+				<?php self::render_tooltip( $tooltip_text, $position ); ?>
+			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render the text beside the floating button.
+	 *
+	 * @param string $text     Text.
+	 * @param string $position Side of the screen the button is on: 'left' or 'right'.
+	 */
+	public static function render_tooltip( $text, $position ) {
+		$size = OCWAHELLO_Settings::get_instance()->get( 'btn_size' );
+		$gap  = 25 + (int) ( OCWAHELLO_Appearance::SIZE_MAP[ $size ] ?? OCWAHELLO_Appearance::SIZE_MAP['medium'] )['btn'];
+		?>
+		<div class="label-container" style="<?php echo esc_attr( ( 'left' === $position ? 'left:' : 'right:' ) . $gap . 'px;' ); ?>">
+			<?php if ( 'left' === $position ) : ?>
+				<span class="label-arrow-left"></span>
+				<div class="label-text"><?php echo esc_html( $text ); ?></div>
+			<?php else : ?>
+				<div class="label-text"><?php echo esc_html( $text ); ?></div>
+				<span class="label-arrow-right"></span>
 			<?php endif; ?>
 		</div>
 		<?php
@@ -433,30 +306,15 @@ class OCWAHELLO_Frontend {
 	 * Output inline CSS for mobile/desktop visibility toggles.
 	 */
 	public function output_visibility_css() {
-		$hide_shortcode = $this->settings->get( 'hide_button' );
-		$hide_floating  = $this->settings->get( 'floating_hide_mobile' );
-
 		$css = '';
-
-		if ( 'yes' === $hide_shortcode ) {
-			$css .= '
-.gdpr_wa_button_input,.gdpr_wa_button_input_nt,
-.shortcode_wa_button_nt,a.shortcode_wa_button_nt,
-.wa-hello-gdprchk p,.wa-hello-gdprchk input[type=checkbox]{display:none!important}
-@media only screen and (max-width:768px){
-.gdpr_wa_button_input,.gdpr_wa_button_input_nt,
-.shortcode_wa_button_nt,a.shortcode_wa_button_nt{display:inline-flex!important}
-.wa-hello-gdprchk p,.wa-hello-gdprchk input[type=checkbox]{display:inline-block!important}}';
+		if ( 'yes' === $this->settings->get( 'hide_button' ) ) {
+			$css .= '@media (min-width:769px){.ocwahello-shortcode-wrap{display:none!important}}';
 		}
-
-		if ( 'yes' === $hide_floating ) {
-			$css .= '
-@media only screen and (max-width:768px){
-.ocwahello-floating-wrap{display:none!important}}';
+		if ( 'yes' === $this->settings->get( 'floating_hide_mobile' ) ) {
+			$css .= '@media (max-width:768px){.ocwahello-floating-wrap,.ocwahello-teaser-wrap{display:none!important}}';
 		}
-
 		if ( '' !== $css ) {
-			echo '<style id="ocwahello-visibility-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			echo '<style id="ocwahello-visibility-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text.
 		}
 	}
 
@@ -465,13 +323,16 @@ class OCWAHELLO_Frontend {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Register the [gdpr] shortcode when GDPR notice is enabled.
+	 * Register [ocwahello-gdpr] when the GDPR notice is enabled, and [gdpr] if no other plugin has it.
 	 */
 	public function register_gdpr_shortcode() {
 		if ( 'yes' !== $this->settings->get( 'gdpr_status_enable' ) ) {
 			return;
 		}
-		add_shortcode( 'gdpr', array( $this, 'render_gdpr_link' ) );
+		add_shortcode( 'ocwahello-gdpr', array( $this, 'render_gdpr_link' ) );
+		if ( ! shortcode_exists( 'gdpr' ) ) {
+			add_shortcode( 'gdpr', array( $this, 'render_gdpr_link' ) );
+		}
 	}
 
 	/**

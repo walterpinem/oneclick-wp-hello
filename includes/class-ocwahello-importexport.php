@@ -59,11 +59,12 @@ class OCWAHELLO_ImportExport {
 			return;
 		}
 
+		$keys   = array_keys( OCWAHELLO_Settings::DEFAULTS );
 		$export = array(
 			'plugin'   => 'oneclick-wp-hello',
 			'version'  => OCWAHELLO_VERSION,
 			'exported' => gmdate( 'Y-m-d H:i:s' ),
-			'settings' => get_option( OCWAHELLO_Settings::OPTION_KEY, array() ),
+			'settings' => array_combine( $keys, array_map( array( $this->settings, 'get' ), $keys ) ),
 			'agents'   => OCWAHELLO_Agents::get_all(),
 		);
 
@@ -106,9 +107,9 @@ class OCWAHELLO_ImportExport {
 			exit;
 		}
 
-		// Validate file extension.
-		$file_type = wp_check_filetype( $_FILES['ocwahello_import_file']['name'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		if ( 'json' !== $file_type['ext'] ) {
+		// WordPress's own list of file types has no json, so look at the name.
+		$name = sanitize_file_name( wp_unslash( $_FILES['ocwahello_import_file']['name'] ?? '' ) );
+		if ( 'json' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) ) {
 			add_settings_error( 'ocwahello_import', 'bad_type', esc_html__( 'Invalid file type. Please upload a .json file.', 'oneclick-whatsapp-hello' ), 'error' );
 			set_transient( 'settings_errors', get_settings_errors(), 30 );
 			wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=import_error' ) );
@@ -133,11 +134,14 @@ class OCWAHELLO_ImportExport {
 			exit;
 		}
 
-		// Import settings — strip any keys not in DEFAULTS (allowlist) then fill gaps with defaults.
+		// Import settings: only known keys, cleaned as when a tab is saved. Missing ones get their default.
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
-			$allowed = array_intersect_key( $data['settings'], OCWAHELLO_Settings::DEFAULTS );
-			$clean   = wp_parse_args( $allowed, OCWAHELLO_Settings::DEFAULTS );
-			update_option( OCWAHELLO_Settings::OPTION_KEY, $clean );
+			$clean = OCWAHELLO_Settings::DEFAULTS;
+			foreach ( array_intersect_key( $data['settings'], $clean ) as $key => $value ) {
+				$clean[ $key ] = ocwahello_sanitize_setting( $key, $value );
+			}
+			$this->settings->save( $clean );
+			OCWAHELLO_Settings::delete_legacy();
 		}
 
 		// Import agents.
@@ -173,7 +177,8 @@ class OCWAHELLO_ImportExport {
 			wp_die( esc_html__( 'Insufficient permissions.', 'oneclick-whatsapp-hello' ) );
 		}
 
-		update_option( OCWAHELLO_Settings::OPTION_KEY, OCWAHELLO_Settings::DEFAULTS );
+		$this->settings->save( OCWAHELLO_Settings::DEFAULTS );
+		OCWAHELLO_Settings::delete_legacy();
 		OCWAHELLO_Agents::save_all( array() );
 
 		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=reset' ) );

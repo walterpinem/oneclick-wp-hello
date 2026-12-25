@@ -1,5 +1,5 @@
 /**
- * OneClick WP Hello — Availability / Business Hours Styles
+ * OneClick WP Hello: opening hours
  * @package OneClick_WP_Hello
  */
 
@@ -22,7 +22,7 @@
 }
 
 .ocwahello-status-dot--offline {
-	background: #bdbdbd;
+	background: #757575;
 }
 
 /* ---- Offline badge ---- */
@@ -31,9 +31,9 @@
 	bottom: -8px;
 	left: 50%;
 	transform: translateX(-50%);
-	background: #e53e3e;
+	background: #c62828;
 	color: #fff;
-	font-size: 9px;
+	font-size: 10px;
 	font-weight: 700;
 	letter-spacing: .06em;
 	text-transform: uppercase;
@@ -46,10 +46,10 @@
 }
 
 /* ---- Offline message bubble ---- */
-/* position/bottom/left/right are set via inline styles by ocwahello-availability.js
-   using getBoundingClientRect() so the bubble tracks the fixed-position button correctly. */
+/* ocwahello-availability.js puts it right above the button. */
 .ocwahello-offline-message {
-	position: fixed; /* fallback — JS overrides this */
+	position: fixed;
+	box-sizing: border-box;
 	background: #fff;
 	color: #333;
 	font-size: 13px;
@@ -57,13 +57,14 @@
 	padding: 8px 14px;
 	border-radius: 10px;
 	box-shadow: 0 2px 12px rgba(0, 0, 0, .18);
-	max-width: 220px;
+	max-width: min(240px, calc(100vw - 40px));
+	overflow-wrap: anywhere;
 	white-space: normal;
 	pointer-events: none;
-	z-index: 9999998;
+	z-index: 9999997; /* Under the agent list. */
 }
 
-/* Arrow for offline message bubble — points downward toward the button (right-aligned default) */
+/* Arrow towards the button (right by default) */
 .ocwahello-offline-message::after {
 	content: '';
 	position: absolute;

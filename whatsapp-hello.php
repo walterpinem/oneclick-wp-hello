@@ -69,12 +69,13 @@ require_once OCWAHELLO_PLUGIN_PATH . 'includes/functions-utility.php';
  * Using plugins_loaded ensures translations are available.
  */
 function ocwahello_init() {
-	$settings = OCWAHELLO_Settings::get_instance();
+	$settings   = OCWAHELLO_Settings::get_instance();
+	$visibility = new OCWAHELLO_Visibility( $settings );
 
-	new OCWAHELLO_Frontend( $settings );
+	new OCWAHELLO_Frontend( $settings, $visibility );
 	new OCWAHELLO_Share( $settings );
 	new OCWAHELLO_Appearance( $settings );
-	new OCWAHELLO_Teaser( $settings );
+	new OCWAHELLO_Teaser( $settings, $visibility );
 	new OCWAHELLO_Analytics( $settings );
 	new OCWAHELLO_ImportExport( $settings );
 	new OCWAHELLO_Availability( $settings );
@@ -136,21 +137,21 @@ function ocwahello_enqueue_frontend_styles() {
 	wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
 
 	// Agents popup CSS — only when multiple active agents are configured.
-	if ( count( OCWAHELLO_Agents::get_active() ) > 1 ) {
+	if ( 'yes' === OCWAHELLO_Settings::get_instance()->get( 'floating_button' ) && count( OCWAHELLO_Agents::get_active() ) > 1 ) {
 		wp_enqueue_style( 'ocwahello-agents', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-agents.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
 	}
 }
-add_action( 'wp_enqueue_scripts', 'ocwahello_enqueue_frontend_styles' );
+// After OneClick Chat to Order (priority 10), which has rules for the same class names.
+add_action( 'wp_enqueue_scripts', 'ocwahello_enqueue_frontend_styles', 20 );
 
 /**
- * Enqueue the dynamic-variables JS and pass server-side data to it.
- * Only loaded when variables are enabled in settings.
+ * Enqueue the visitor scripts, each only when its feature is on.
  */
 function ocwahello_enqueue_frontend_scripts() {
 	$settings = OCWAHELLO_Settings::get_instance();
 
 	// Agents popup JS — only when multiple active agents are configured.
-	if ( count( OCWAHELLO_Agents::get_active() ) > 1 ) {
+	if ( 'yes' === $settings->get( 'floating_button' ) && count( OCWAHELLO_Agents::get_active() ) > 1 ) {
 		wp_enqueue_script(
 			'ocwahello-agents',
 			OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-agents.js',
@@ -163,17 +164,13 @@ function ocwahello_enqueue_frontend_scripts() {
 	// Availability JS + CSS — only when floating button and availability are both enabled.
 	if ( 'yes' === $settings->get( 'floating_button' ) && 'yes' === $settings->get( 'availability_enable' ) ) {
 		wp_enqueue_style( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-availability.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
-		wp_enqueue_script( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-availability.js', array(), OCWAHELLO_VERSION, true );
+		wp_enqueue_script( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-availability.js', array( 'ocwahello-variables' ), OCWAHELLO_VERSION, true );
 	}
 
-	// Chat teaser CSS + JS — enqueue whenever floating button is enabled.
-	if ( 'yes' === $settings->get( 'floating_button' ) ) {
+	// Chat teaser CSS + JS.
+	if ( 'yes' === $settings->get( 'floating_button' ) && 'yes' === $settings->get( 'teaser_enable' ) ) {
 		wp_enqueue_style( 'ocwahello-teaser', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-teaser.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
 		wp_enqueue_script( 'ocwahello-teaser', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-teaser.js', array(), OCWAHELLO_VERSION, true );
-		wp_localize_script( 'ocwahello-teaser', 'ocwahelloAppearance', array(
-			'pulse'        => $settings->get( 'btn_pulse', '' ),
-			'pulseSeconds' => (int) $settings->get( 'btn_pulse_seconds', 5 ),
-		) );
 	}
 
 	// Analytics JS.
@@ -198,25 +195,18 @@ function ocwahello_enqueue_frontend_scripts() {
 		) );
 	}
 
-	// Load variables JS when:
-	//   - variables are enabled for the shortcode button, OR
-	//   - the share button is active (always uses variable substitution), OR
-	//   - the floating button is active (message and agent messages may use variables).
-	$needs_variables = ( 'yes' === $settings->get( 'variables_enable' ) )
-		|| ( 'yes' === $settings->get( 'share_button_enable' ) )
-		|| ( 'yes' === $settings->get( 'floating_button' ) );
-
-	if ( ! $needs_variables ) {
-		return;
-	}
-
-	wp_enqueue_script(
+	wp_register_script(
 		'ocwahello-variables',
 		OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-variables.js',
 		array(),
 		OCWAHELLO_VERSION,
 		true // Load in footer.
 	);
+
+	// The share button always uses variables, and adds this script itself wherever it shows.
+	if ( 'yes' === $settings->get( 'variables_enable' ) || 'yes' === $settings->get( 'floating_button' ) ) {
+		wp_enqueue_script( 'ocwahello-variables' );
+	}
 
 	// Resolve post-context values server-side and pass them to JS.
 	// Post-specific fields are empty strings on non-singular pages.
@@ -237,13 +227,16 @@ function ocwahello_enqueue_frontend_scripts() {
 		'ocwahello-variables',
 		'ocwahelloVars',
 		array(
-			'pageTitle'    => $is_singular ? get_the_title( $post_id ) : get_bloginfo( 'name' ),
+			'pageTitle'    => $is_singular ? wp_strip_all_tags( get_the_title( $post_id ) ) : get_bloginfo( 'name' ),
 			'pageUrl'      => $is_singular ? get_permalink( $post_id ) : home_url( add_query_arg( array() ) ),
 			'siteName'     => get_bloginfo( 'name' ),
 			'siteUrl'      => home_url(),
 			'siteTagline'  => get_bloginfo( 'description' ),
-			'currentDate'  => date_i18n( get_option( 'date_format' ) ),
-			'currentTime'  => date_i18n( get_option( 'time_format' ) ),
+			// The browser makes the date and time itself, so a cached page has the right ones.
+			'dateFormat'   => get_option( 'date_format' ),
+			'timeFormat'   => get_option( 'time_format' ),
+			'timezone'     => wp_timezone_string(),
+			'locale'       => get_bloginfo( 'language' ),
 			'postAuthor'   => $post_author,
 			'postDate'     => $is_singular ? get_the_date( '', $post_id ) : '',
 			'postExcerpt'  => $post_excerpt,
@@ -329,3 +322,5 @@ function ocwahello_on_activation() {
 	update_option( 'ocwahello_version', OCWAHELLO_VERSION );
 }
 register_activation_hook( __FILE__, 'ocwahello_on_activation' );
+// An update doesn't run the activation hook. Writing the same value again costs nothing.
+add_action( 'admin_init', 'ocwahello_on_activation' );

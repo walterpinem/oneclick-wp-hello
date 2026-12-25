@@ -1,0 +1,22 @@
+/**
+ * OneClick WP Hello: consent box of the shortcode button.
+ *
+ * The button has no link until the visitor ticks the box beside it.
+ *
+ * @package OneClick_WP_Hello
+ */
+document.addEventListener( 'change', function ( e ) {
+	'use strict';
+
+	if ( ! e.target.classList.contains( 'ocwahello-gdpr-checkbox' ) ) {
+		return;
+	}
+	var link = e.target.closest( '.ocwahello-shortcode-wrap' ).querySelector( 'a' );
+	if ( e.target.checked ) {
+		link.href = link.getAttribute( 'data-ocwahello-href' );
+		link.removeAttribute( 'aria-disabled' );
+	} else {
+		link.removeAttribute( 'href' );
+		link.setAttribute( 'aria-disabled', 'true' );
+	}
+} );

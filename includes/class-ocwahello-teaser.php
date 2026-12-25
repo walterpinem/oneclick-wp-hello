@@ -21,8 +21,12 @@ class OCWAHELLO_Teaser {
 	/** @var OCWAHELLO_Settings */
 	private $settings;
 
-	public function __construct( OCWAHELLO_Settings $settings ) {
-		$this->settings = $settings;
+	/** @var OCWAHELLO_Visibility */
+	private $visibility;
+
+	public function __construct( OCWAHELLO_Settings $settings, OCWAHELLO_Visibility $visibility ) {
+		$this->settings   = $settings;
+		$this->visibility = $visibility;
 		add_action( 'wp_footer', array( $this, 'render' ), 5 );
 	}
 
@@ -32,21 +36,13 @@ class OCWAHELLO_Teaser {
 	 * Logged-in users bypass the cookie check but still respect the trigger.
 	 */
 	public function render() {
-		if ( 'yes' !== $this->settings->get( 'floating_button' ) ) {
-			return;
-		}
-		if ( 'yes' !== $this->settings->get( 'teaser_enable' ) ) {
+		$message = $this->settings->get( 'teaser_message' );
+		if ( 'yes' !== $this->settings->get( 'teaser_enable' ) || '' === $message || ! $this->visibility->should_show_floating() ) {
 			return;
 		}
 
-		$message     = $this->settings->get( 'teaser_message' );
 		$position    = $this->settings->get( 'floating_button_position', 'right' );
 		$typing      = 'yes' === $this->settings->get( 'teaser_typing', '' );
-		$trigger     = $this->settings->get( 'teaser_trigger', 'time' );
-		$delay       = absint( $this->settings->get( 'teaser_delay', 5 ) );
-		$cookie_days = absint( $this->settings->get( 'teaser_cookie_days', 1 ) );
-		$mobile      = 'yes' === $this->settings->get( 'teaser_mobile', 'yes' );
-		$is_logged_in = is_user_logged_in();
 
 		$side_class = ( 'left' === $position ) ? 'ocwahello-teaser--left' : 'ocwahello-teaser--right';
 		$side_css   = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
@@ -70,13 +66,9 @@ class OCWAHELLO_Teaser {
 			</div>
 			<?php endif; ?>
 
-			<p class="ocwahello-teaser-message" id="ocwahello-teaser-message" style="display:none">
-				<?php echo esc_html( $message ); ?>
-			</p>
+			<button type="button" class="ocwahello-teaser-message" id="ocwahello-teaser-message" style="display:none"><?php echo esc_html( $message ); ?></button>
 		</div>
 		<?php
-		// Config is output via wp_add_inline_script('ocwahello-teaser', ..., 'before')
-		// in whatsapp-hello.php, so it is guaranteed to be defined before the
-		// JS IIFE runs. No inline script needed here.
+		// The settings for the script are printed in wp_head by whatsapp-hello.php.
 	}
 }

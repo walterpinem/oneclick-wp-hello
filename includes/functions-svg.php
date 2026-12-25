@@ -48,7 +48,7 @@ define( 'OCWAHELLO_SVG_PATHS',
 function ocwahello_svg_whatsapp( $class = 'ocwahello-btn-icon', $size = '22px' ) {
 	$style = $size ? ' style="width:' . esc_attr( $size ) . ';height:' . esc_attr( $size ) . ';display:inline-flex;align-items:center;flex-shrink:0"' : '';
 	return '<span class="' . esc_attr( $class ) . '"' . $style . ' aria-hidden="true">'
-		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff" role="img" focusable="false">'
+		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">'
 		. OCWAHELLO_SVG_PATHS
 		. '</svg>'
 		. '</span>';
@@ -61,7 +61,7 @@ function ocwahello_svg_whatsapp( $class = 'ocwahello-btn-icon', $size = '22px' )
  */
 function ocwahello_svg_whatsapp_float() {
 	return '<span class="ocwahello-float-icon" aria-hidden="true">'
-		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ffffff" role="img" focusable="false">'
+		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">'
 		. OCWAHELLO_SVG_PATHS
 		. '</svg>'
 		. '</span>';

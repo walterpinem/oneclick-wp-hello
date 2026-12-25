@@ -19,17 +19,29 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
-// Check the opt-in setting before touching any data.
-$settings = get_option( 'ocwahello_settings', array() );
-if ( ! is_array( $settings ) || empty( $settings['delete_on_uninstall'] ) || 'yes' !== $settings['delete_on_uninstall'] ) {
-	return; // User has not opted in — leave all data intact.
-}
-
-// Load the settings and agents classes so we can call their delete helpers.
+// Load the classes that know what the plugin stores.
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-agents.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-analytics.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-availability.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-visibility.php';
 
-OCWAHELLO_Settings::delete_all();
-delete_option( 'ocwahello_version' );
+// On a network every site decides for itself.
+$ocwahello_sites = is_multisite() ? get_sites( array( 'fields' => 'ids', 'number' => 0 ) ) : array( 0 );
+
+foreach ( $ocwahello_sites as $ocwahello_site ) {
+	if ( $ocwahello_site ) {
+		switch_to_blog( $ocwahello_site );
+	}
+
+	$ocwahello_saved = get_option( OCWAHELLO_Settings::OPTION_KEY, array() );
+	if ( is_array( $ocwahello_saved ) && 'yes' === ( $ocwahello_saved['delete_on_uninstall'] ?? '' ) ) {
+		OCWAHELLO_Settings::delete_all();
+		delete_option( 'ocwahello_version' );
+		delete_post_meta_by_key( OCWAHELLO_Visibility::META_KEY );
+	}
+
+	if ( $ocwahello_site ) {
+		restore_current_blog();
+	}
+}

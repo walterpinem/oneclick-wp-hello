@@ -1,80 +1,86 @@
 /* ---------------------------------------------------------------------------
-   OneClick WP Hello — Chat Teaser Bubble Styles
-   Version: 1.0.0
+   OneClick WP Hello: chat teaser bubble
    --------------------------------------------------------------------------- */
 
 .ocwahello-teaser-wrap {
 	position: fixed;
-	bottom: 90px;
+	bottom: calc(30px + var(--ocwahello-size, 60px));
 	z-index: 9999997;
+	box-sizing: border-box;
 	max-width: 240px;
+	padding: 12px 14px;
+	padding-inline-end: 36px;
 	background: #ffffff;
-	border-radius: 12px 12px 0 12px;
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-	padding: 12px 36px 12px 14px;
-	/* Animation only plays when the element is shown, not on initial hidden state */
+	animation: ocwahello-teaser-in 0.3s ease;
+}
+.ocwahello-teaser-wrap[hidden] {
+	display: none !important;
 }
 
-/* Visible state — animation plays on reveal */
-.ocwahello-teaser-wrap:not([hidden]) {
-	animation: ocwahello-teaser-in 0.3s ease forwards;
-}
+.ocwahello-teaser--left  { border-radius: 12px 12px 12px 0; }
+.ocwahello-teaser--right { border-radius: 12px 12px 0 12px; }
 
-.ocwahello-teaser-wrap.ocwahello-teaser--left  { left: 20px;  border-radius: 12px 12px 12px 0; }
-.ocwahello-teaser-wrap.ocwahello-teaser--right { right: 20px; border-radius: 12px 12px 0 12px; }
-
-/* Tail triangle */
-.ocwahello-teaser-wrap.ocwahello-teaser--right::after {
+/* Tail */
+.ocwahello-teaser-wrap::after {
 	content: '';
 	position: absolute;
-	bottom: -10px;
-	right: 18px;
+	bottom: -6px;
 	border: 6px solid transparent;
 	border-top-color: #ffffff;
 	border-bottom: none;
 }
-.ocwahello-teaser-wrap.ocwahello-teaser--left::after {
-	content: '';
-	position: absolute;
-	bottom: -10px;
-	left: 18px;
-	border: 6px solid transparent;
-	border-top-color: #ffffff;
-	border-bottom: none;
-}
+.ocwahello-teaser--left::after  { left: 18px; }
+.ocwahello-teaser--right::after { right: 18px; }
 
-/* Entrance animation */
 @keyframes ocwahello-teaser-in {
 	from { opacity: 0; transform: translateY(8px); }
 	to   { opacity: 1; transform: translateY(0); }
 }
 
-/* Message text */
-.ocwahello-teaser-message {
+/* The message is a button that opens the chat. Themes style buttons, so undo that. */
+.ocwahello-teaser-wrap .ocwahello-teaser-message {
+	width: auto;
+	min-height: 0;
 	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none !important;
+	box-shadow: none;
+	color: #1a1a1a !important;
+	font: inherit;
 	font-size: 13px;
 	line-height: 1.5;
-	color: #1a1a1a;
+	letter-spacing: normal;
+	text-align: start;
+	text-transform: none;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	cursor: pointer;
 }
 
-/* Close button */
-.ocwahello-teaser-close {
+.ocwahello-teaser-wrap .ocwahello-teaser-close {
 	position: absolute;
-	top: 6px;
-	right: 8px;
-	background: none;
-	border: none;
+	top: 4px;
+	inset-inline-end: 6px;
+	width: 24px;
+	height: 24px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none !important;
+	box-shadow: none;
+	color: #6b6b6b !important;
 	font-size: 18px;
 	line-height: 1;
-	color: #999999;
 	cursor: pointer;
-	padding: 0;
-	transition: color 0.15s;
 }
-.ocwahello-teaser-close:hover,
-.ocwahello-teaser-close:focus {
-	color: #333333;
-	outline: 2px solid #25d366;
+.ocwahello-teaser-wrap .ocwahello-teaser-close:hover {
+	color: #1a1a1a !important;
+}
+.ocwahello-teaser-wrap button:focus-visible {
+	outline: 2px solid #128c7e;
 	outline-offset: 2px;
 }
 
@@ -101,12 +107,9 @@
 	40%            { transform: scale(1);   opacity: 1; }
 }
 
-/* Mobile */
 @media only screen and (max-width: 768px) {
 	.ocwahello-teaser-wrap {
+		bottom: calc(20px + var(--ocwahello-size, 60px));
 		max-width: calc(100vw - 80px);
-		bottom: 80px;
 	}
-	.ocwahello-teaser-wrap.ocwahello-teaser--left  { left: 10px; }
-	.ocwahello-teaser-wrap.ocwahello-teaser--right { right: 10px; }
 }

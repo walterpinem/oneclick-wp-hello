@@ -2,7 +2,7 @@
 /**
  * Server-side render for the WhatsApp Share Button block.
  *
- * Delegates to the [wa-hello-share] shortcode.
+ * Uses the function of the [wa-hello-share] shortcode.
  *
  * @package OneClick_WP_Hello
  * @since   1.0.0
@@ -12,7 +12,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$text_attr     = ! empty( $attributes['text'] )     ? ' text="' . esc_attr( $attributes['text'] ) . '"' : '';
-$template_attr = ! empty( $attributes['template'] ) ? ' template="' . esc_attr( $attributes['template'] ) . '"' : '';
-
-echo do_shortcode( '[wa-hello-share' . $text_attr . $template_attr . ']' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+// Straight to the shortcode's function: text with quotes or brackets can't travel inside a shortcode.
+// Empty fields are left out, so that the settings apply.
+echo call_user_func( $GLOBALS['shortcode_tags']['wa-hello-share'], array_filter( array_filter( $attributes, 'is_string' ), 'strlen' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.

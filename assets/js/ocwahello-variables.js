@@ -1,202 +1,142 @@
 /**
- * OneClick WP Hello — Dynamic Variable Substitution
+ * OneClick WP Hello: variables in WhatsApp messages.
  *
- * Resolves variable tokens in WhatsApp message templates at click time,
- * then updates the href before the browser follows the link.
+ * Fills in {page_title}, {current_time} and the others, and puts the finished
+ * address in the link. The browser does the rest, so middle click, Ctrl+click
+ * and "copy link" work as on any link.
  *
- * Supported variables:
- *   {page_title}    — current post/page title
- *   {page_url}      — current page canonical URL
- *   {site_name}     — WordPress site name
- *   {site_url}      — site home URL
- *   {site_tagline}  — site tagline/description
- *   {current_date}  — current date in WP date format
- *   {current_time}  — current time in WP time format
- *   {post_author}   — post author display name (singular pages only)
- *   {post_date}     — post published date (singular pages only)
- *   {post_excerpt}  — post excerpt, up to 20 words (singular pages only)
- *   {post_category} — primary category name (singular pages only)
- *
- * Works on any anchor that has both:
- *   data-ocwahello-template  — raw message template with {tokens}
- *   data-ocwahello-phone     — digits-only WhatsApp phone number
- *
- * Variables are resolved client-side at click time so paginated content,
- * filtered archives, and JS-rendered pages always get the correct URL.
- * Post-context values (author, date, excerpt, category) are supplied by
- * PHP via wp_localize_script (ocwahelloVars) and are empty on non-singular
- * pages — they are not suitable for cached sites with logged-in-user data.
+ * Works on links with both of these:
+ *   data-ocwahello-template  the message, with {variables}
+ *   data-ocwahello-phone     digits only; empty lets the visitor pick a contact
  *
  * @package OneClick_WP_Hello
  * @since   1.0.0
  */
-/* global ocwahelloVars */
 ( function () {
 	'use strict';
 
-	// -----------------------------------------------------------------------
-	// Value resolvers — each returns a plain string
-	// -----------------------------------------------------------------------
+	var vars = window.ocwahelloVars || {};
+	var LINKS = 'a[href][data-ocwahello-template]';
 
-	function getPageTitle() {
-		if ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.pageTitle ) {
-			return ocwahelloVars.pageTitle;
-		}
-		return document.title.replace( /\s[-|]\s[^-|]+$/, '' ).trim();
+	function pad( n ) {
+		return ( n < 10 ? '0' : '' ) + n;
 	}
-
-	function getPageUrl() {
-		var canonical = document.querySelector( 'link[rel="canonical"]' );
-		if ( canonical && canonical.href ) { return canonical.href; }
-		var ogUrl = document.querySelector( 'meta[property="og:url"]' );
-		if ( ogUrl && ogUrl.content ) { return ogUrl.content; }
-		return window.location.href;
-	}
-
-	function getSiteName() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.siteName )
-			? ocwahelloVars.siteName : '';
-	}
-
-	function getSiteUrl() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.siteUrl )
-			? ocwahelloVars.siteUrl : '';
-	}
-
-	function getSiteTagline() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.siteTagline )
-			? ocwahelloVars.siteTagline : '';
-	}
-
-	function getCurrentDate() {
-		if ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.currentDate ) {
-			return ocwahelloVars.currentDate;
-		}
-		return new Date().toISOString().slice( 0, 10 );
-	}
-
-	function getCurrentTime() {
-		if ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.currentTime ) {
-			return ocwahelloVars.currentTime;
-		}
-		var d = new Date();
-		return String( d.getHours() ).padStart( 2, '0' ) + ':' +
-		       String( d.getMinutes() ).padStart( 2, '0' );
-	}
-
-	function getPostAuthor() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.postAuthor )
-			? ocwahelloVars.postAuthor : '';
-	}
-
-	function getPostDate() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.postDate )
-			? ocwahelloVars.postDate : '';
-	}
-
-	function getPostExcerpt() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.postExcerpt )
-			? ocwahelloVars.postExcerpt : '';
-	}
-
-	function getPostCategory() {
-		return ( typeof ocwahelloVars !== 'undefined' && ocwahelloVars.postCategory )
-			? ocwahelloVars.postCategory : '';
-	}
-
-	// -----------------------------------------------------------------------
-	// Token replacement
-	// -----------------------------------------------------------------------
 
 	/**
-	 * Replace all supported {tokens} in a template string.
+	 * The time now in a time zone, as a Date whose getUTC...() methods give the clock there.
+	 *
+	 * Offsets are calculated, because older browsers only know names.
+	 *
+	 * @param {string} zone 'Asia/Jakarta' or '+07:00'.
+	 * @return {Date}
+	 */
+	function now( zone ) {
+		var date   = new Date();
+		var offset = /^([+-])(\d\d):(\d\d)$/.exec( zone );
+		var minutes = -date.getTimezoneOffset();
+		var part   = {};
+
+		if ( offset ) {
+			minutes = ( '-' === offset[ 1 ] ? -1 : 1 ) * ( 60 * offset[ 2 ] + Number( offset[ 3 ] ) );
+		} else {
+			try {
+				new Intl.DateTimeFormat( 'en-US', {
+					timeZone: zone, hour12: false,
+					year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'
+				} ).formatToParts( date ).forEach( function ( p ) {
+					part[ p.type ] = Number( p.value );
+				} );
+				return new Date( Date.UTC( part.year, part.month - 1, part.day, part.hour % 24, part.minute, part.second ) );
+			} catch ( e ) {} // Unknown zone: the visitor's own clock.
+		}
+		return new Date( date.getTime() + minutes * 60000 );
+	}
+
+	/**
+	 * Write a date the way PHP's date() does.
+	 *
+	 * shortcut: a zone (T, e, P) or week number (W) in the site's date format is left out; add it here when someone asks.
+	 *
+	 * @param {string} pattern Site's date or time format, e.g. 'F j, Y'.
+	 * @param {Date}   d       From now().
+	 * @return {string}
+	 */
+	function format( pattern, d ) {
+		function name( options ) {
+			options.timeZone = 'UTC';
+			return new Intl.DateTimeFormat( vars.locale || 'en-US', options ).format( d );
+		}
+		var hour = d.getUTCHours(), day = d.getUTCDate(), month = d.getUTCMonth() + 1, year = d.getUTCFullYear();
+		var out = {
+			d: pad( day ), j: day, m: pad( month ), n: month, Y: year, y: pad( year % 100 ),
+			D: name( { weekday: 'short' } ), l: name( { weekday: 'long' } ), M: name( { month: 'short' } ), F: name( { month: 'long' } ),
+			S: ( day > 10 && day < 14 ) ? 'th' : ( [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] || 'th' ),
+			G: hour, H: pad( hour ), g: hour % 12 || 12, h: pad( hour % 12 || 12 ), a: hour < 12 ? 'am' : 'pm', A: hour < 12 ? 'AM' : 'PM',
+			i: pad( d.getUTCMinutes() ), s: pad( d.getUTCSeconds() )
+		};
+		return pattern.replace( /\\(.)|[a-zA-Z]/g, function ( token, escaped ) {
+			return escaped || ( token in out ? out[ token ] : '' );
+		} ).trim();
+	}
+
+	function pageUrl() {
+		var canonical = document.querySelector( 'link[rel="canonical"]' );
+		var og        = document.querySelector( 'meta[property="og:url"]' );
+		return ( canonical && canonical.href ) || ( og && og.content ) || window.location.href;
+	}
+
+	/**
+	 * Replace the {variables} in a message. Unknown ones stay as typed.
 	 *
 	 * @param {string} template
-	 * @returns {string}
+	 * @return {string}
 	 */
-	function resolveVariables( template ) {
-		return template
-			.replace( /\{page_title\}/g,    getPageTitle() )
-			.replace( /\{page_url\}/g,      getPageUrl() )
-			.replace( /\{site_name\}/g,     getSiteName() )
-			.replace( /\{site_url\}/g,      getSiteUrl() )
-			.replace( /\{site_tagline\}/g,  getSiteTagline() )
-			.replace( /\{current_date\}/g,  getCurrentDate() )
-			.replace( /\{current_time\}/g,  getCurrentTime() )
-			.replace( /\{post_author\}/g,   getPostAuthor() )
-			.replace( /\{post_date\}/g,     getPostDate() )
-			.replace( /\{post_excerpt\}/g,  getPostExcerpt() )
-			.replace( /\{post_category\}/g, getPostCategory() );
-	}
-
-	// -----------------------------------------------------------------------
-	// URL builder
-	// -----------------------------------------------------------------------
-
-	function buildWaUrl( phone, message ) {
-		var base = 'https://wa.me/' + phone;
-		if ( message && message.trim() !== '' ) {
-			base += '?text=' + encodeURIComponent( message );
-		}
-		return base;
-	}
-
-	// -----------------------------------------------------------------------
-	// Click handler
-	// -----------------------------------------------------------------------
-
-	/**
-	 * Attach a variable-resolution click handler to an anchor element.
-	 *
-	 * @param {HTMLAnchorElement} anchor
-	 */
-	function attachHandler( anchor ) {
-		anchor.addEventListener( 'click', function ( e ) {
-			var template = anchor.getAttribute( 'data-ocwahello-template' );
-			var phone    = anchor.getAttribute( 'data-ocwahello-phone' );
-
-			if ( ! template || ! phone ) {
-				return; // No template — let the static href through.
-			}
-
-			// GDPR guard: if a disabled button is nested inside this anchor
-			// (GDPR consent not yet given), don't intercept the click.
-			var disabledBtn = anchor.querySelector( 'button[disabled]' );
-			if ( disabledBtn ) {
-				e.preventDefault(); // Block navigation until consent is given.
-				return;
-			}
-
-			e.preventDefault();
-
-			var resolved = resolveVariables( template );
-			var newUrl   = buildWaUrl( phone, resolved );
-
-			// Update the href so right-click → "Copy link" also gets the resolved URL.
-			anchor.href = newUrl;
-
-			if ( anchor.target === '_blank' ) {
-				window.open( newUrl, '_blank', 'noopener,noreferrer' );
-			} else {
-				window.location.href = newUrl;
-			}
+	function fill( template ) {
+		var date   = now( vars.timezone );
+		var values = {
+			page_title: vars.pageTitle || document.title,
+			page_url: pageUrl(),
+			site_name: vars.siteName,
+			site_url: vars.siteUrl,
+			site_tagline: vars.siteTagline,
+			current_date: format( vars.dateFormat || 'Y-m-d', date ),
+			current_time: format( vars.timeFormat || 'H:i', date ),
+			post_author: vars.postAuthor,
+			post_date: vars.postDate,
+			post_excerpt: vars.postExcerpt,
+			post_category: vars.postCategory
+		};
+		return template.replace( /\{(\w+)\}/g, function ( token, name ) {
+			return values.hasOwnProperty( name ) ? values[ name ] || '' : token;
 		} );
 	}
 
-	// -----------------------------------------------------------------------
-	// Init
-	// -----------------------------------------------------------------------
-
-	function init() {
-		// Target every anchor that carries both template and phone data attrs.
-		// This covers: share button, shortcode button, floating button, agent links.
-		document.querySelectorAll( 'a[data-ocwahello-template][data-ocwahello-phone]' )
-			.forEach( attachHandler );
+	function update( link ) {
+		var message = fill( link.getAttribute( 'data-ocwahello-template' ) );
+		link.href = 'https://wa.me/' + ( link.getAttribute( 'data-ocwahello-phone' ) || '' ) +
+			( message.trim() ? '?text=' + encodeURIComponent( message ) : '' );
 	}
 
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', init );
+	function updateAll() {
+		document.querySelectorAll( LINKS ).forEach( update );
+	}
+
+	// Again right before use: the clock moves on, and links can be added later.
+	[ 'pointerdown', 'click' ].forEach( function ( type ) {
+		document.addEventListener( type, function ( e ) {
+			var link = e.target.closest && e.target.closest( LINKS );
+			if ( link ) {
+				update( link );
+			}
+		}, true );
+	} );
+
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', updateAll );
 	} else {
-		init();
+		updateAll();
 	}
+
+	// For ocwahello-availability.js.
+	window.ocwahelloNow = now;
 } )();

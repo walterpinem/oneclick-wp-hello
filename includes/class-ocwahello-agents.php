@@ -76,19 +76,32 @@ class OCWAHELLO_Agents {
 	}
 
 	/**
-	 * Return only active agents (active === 'yes').
+	 * Return the agents a visitor can reach: active, with a number of their own or else the main number.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function get_active() {
 		return array_values(
 			array_filter(
-				self::get_all(),
+				array_map( array( __CLASS__, 'with_number' ), self::get_all() ),
 				static function ( $agent ) {
-					return isset( $agent['active'] ) && 'yes' === $agent['active'];
+					return 'yes' === ( $agent['active'] ?? '' ) && '' !== $agent['phone'];
 				}
 			)
 		);
+	}
+
+	/**
+	 * Give an agent without a number the main one.
+	 *
+	 * @param  array<string,mixed> $agent Agent.
+	 * @return array<string,mixed>
+	 */
+	private static function with_number( $agent ) {
+		if ( empty( $agent['phone'] ) ) {
+			$agent['phone'] = OCWAHELLO_Settings::get_instance()->get( 'whatsapp_number' );
+		}
+		return $agent;
 	}
 
 	/**
@@ -104,7 +117,7 @@ class OCWAHELLO_Agents {
 		if ( $idx < 0 || ! isset( $all[ $idx ] ) ) {
 			return null;
 		}
-		$agent = $all[ $idx ];
+		$agent = self::with_number( $all[ $idx ] );
 		return ( isset( $agent['active'] ) && 'yes' === $agent['active'] ) ? $agent : null;
 	}
 
@@ -214,9 +227,8 @@ class OCWAHELLO_Agents {
 	 * (ocwahello-availability.js) then hides any agents whose shift
 	 * is not currently active at runtime.
 	 *
-	 * Each <li> carries data-agent-index (0-based) and data-agent-url
-	 * so the JS can filter and, when only one agent remains, redirect
-	 * directly without showing the popup.
+	 * Each <li> carries data-agent-index (0-based) so the JS can filter.
+	 * When only one agent remains, the button opens that agent's link.
 	 *
 	 * @param OCWAHELLO_Settings $settings Settings instance.
 	 * @param string             $position 'left' or 'right'.
@@ -231,7 +243,6 @@ class OCWAHELLO_Agents {
 
 		$position_css     = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
 		$target_attr      = ocwahello_target_attr( $target );
-		$tooltip_side_css = ( 'left' === $position ) ? 'left:85px;' : 'right:85px;';
 		$popup_side_class = ( 'left' === $position ) ? 'ocwahello-popup--left' : 'ocwahello-popup--right';
 
 		// Style templates.
@@ -251,7 +262,7 @@ class OCWAHELLO_Agents {
 			<?php /* Floating trigger button */ ?>
 			<button type="button"
 			        class="floating_button<?php echo esc_attr( $btn_extra_class ); ?> ocwahello-agents-trigger"
-			        aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
+			        aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
 			        aria-expanded="false"
 			        aria-controls="ocwahello-agents-popup"
 			        style="<?php echo esc_attr( $position_css ); ?>">
@@ -263,15 +274,7 @@ class OCWAHELLO_Agents {
 
 			<?php /* Optional tooltip */ ?>
 			<?php if ( $show_tooltip ) : ?>
-			<div class="label-container" style="<?php echo esc_attr( $tooltip_side_css ); ?>">
-				<?php if ( 'left' === $position ) : ?>
-					<span class="label-arrow-left"></span>
-					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
-				<?php else : ?>
-					<div class="label-text"><?php echo esc_html( $tooltip_text ); ?></div>
-					<span class="label-arrow-right"></span>
-				<?php endif; ?>
-			</div>
+				<?php OCWAHELLO_Frontend::render_tooltip( $tooltip_text, $position ); ?>
 			<?php endif; ?>
 
 			<?php /* Agent selection popup */ ?>
@@ -291,26 +294,20 @@ class OCWAHELLO_Agents {
 
 				<ul class="ocwahello-agents-list" role="list">
 					<?php foreach ( $active_agents as $i => $agent ) :
-						$phone   = preg_replace( '/[^0-9]/', '', $agent['phone'] );
 						$message = ! empty( $agent['message'] )
 							? $agent['message']
 							: $settings->get( 'floating_message' );
-						$wa_url  = 'https://wa.me/' . $phone;
-						if ( '' !== trim( $message ) ) {
-							$wa_url .= '?text=' . rawurlencode( $message );
-						}
 						?>
 						<li class="ocwahello-agent-item"
 						    role="listitem"
-						    data-agent-index="<?php echo esc_attr( $i ); ?>"
-						    data-agent-url="<?php echo esc_url( $wa_url ); ?>">
+						    data-agent-index="<?php echo esc_attr( $i ); ?>">
 							<a class="ocwahello-agent-link"
-							   href="<?php echo esc_url( $wa_url ); ?>"
+							   href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( $agent['phone'], $message ) ); ?>"
 							   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							   data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
 							   <?php if ( 'yes' === $settings->get( 'variables_enable' ) ) : ?>
 							   data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
-							   data-ocwahello-phone="<?php echo esc_attr( $phone ); ?>"
+							   data-ocwahello-phone="<?php echo esc_attr( $agent['phone'] ); ?>"
 							   <?php endif; ?>
 							   aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), $agent['name'] ) ); ?>">
 								<div class="ocwahello-agent-avatar" aria-hidden="true">
