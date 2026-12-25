@@ -25,7 +25,7 @@ class OCWAHELLO_Admin {
 	 * The settings each form saves.
 	 *
 	 * Since 1.1.0 'chat_teaser' and 'style_templates' are part of the Floating Button form,
-	 * and 'share_button' of the Button & Shortcode form.
+	 * 'share_button' of the Button & Shortcode form, and 'availability' of the form with the agents.
 	 */
 	const FORM_FIELDS = array(
 		'button_config'   => array( 'whatsapp_number', 'hide_button', 'shortcode_message', 'shortcode_text_button', 'shortcode_target', 'shortcode_align', 'gdpr_status_enable', 'gdpr_message', 'gdpr_privacy_page' ),
@@ -63,8 +63,8 @@ class OCWAHELLO_Admin {
 		$this->settings = $settings;
 
 		add_action( 'admin_menu',            array( $this, 'register_menu' ) );
+		add_action( 'admin_init',            array( $this, 'handle_agents_save' ) ); // First: the form with the agents also holds the hours.
 		add_action( 'admin_init',            array( $this, 'handle_tab_save' ) );
-		add_action( 'admin_init',            array( $this, 'handle_agents_save' ) );
 		add_action( 'admin_init',            array( $this, 'handle_button_save' ) );
 		add_action( 'admin_init',            array( $this, 'handle_button_list' ) );
 		add_action( 'admin_init',            array( $this, 'handle_stats_reset' ) );
@@ -113,16 +113,13 @@ class OCWAHELLO_Admin {
 		}
 
 		if ( 'agents' === $tab ) {
+			$enqueue( 'ocwahello-admin-availability', 'admin-availability.js' );
 			wp_enqueue_media();
 			$enqueue( 'ocwahello-admin-agents', 'admin-agents.js', array( 'jquery', 'jquery-ui-sortable', 'jquery-touch-punch' ) );
 			wp_localize_script( 'ocwahello-admin-agents', 'ocwahelloAgents', array(
 				'selectAvatarTitle' => __( 'Select Agent Photo', 'oneclick-whatsapp-hello' ),
 				'useImageText'      => __( 'Use this image', 'oneclick-whatsapp-hello' ),
 			) );
-		}
-
-		if ( 'availability' === $tab ) {
-			$enqueue( 'ocwahello-admin-availability', 'admin-availability.js' );
 		}
 
 		if ( 'appearance' === $tab ) {
@@ -347,11 +344,11 @@ class OCWAHELLO_Admin {
 		// The options from 0.1.0 win over the array, so the saved ones have to go.
 		OCWAHELLO_Settings::delete_legacy( $keys );
 
-		$moved = array( 'chat_teaser' => 'floating_button', 'style_templates' => 'floating_button', 'share_button' => 'button_config' );
+		$moved = array( 'chat_teaser' => 'floating_button', 'style_templates' => 'floating_button', 'share_button' => 'button_config', 'availability' => 'agents' );
 		$this->redirect( $moved[ $tab ] ?? $tab );
 	}
 
-	/** Handle the POST save of the Agents tab. */
+	/** Save the agents. The hours in the same form are left to handle_tab_save(). */
 	public function handle_agents_save() {
 		if ( ! isset( $_POST['ocwahello_agents_nonce'] ) ) {
 			return;
@@ -371,7 +368,10 @@ class OCWAHELLO_Admin {
 			}
 		}
 		OCWAHELLO_Agents::save_all( $clean, max( array_column( OCWAHELLO_Agents::get_all(), 'id' ) ?: array( 0 ) ) );
-		$this->redirect( 'agents' );
+		// A page opened before the update to 1.1.0 posts the agents in a form of their own.
+		if ( ! isset( $_POST['ocwahello_tab_nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing -- checked above.
+			$this->redirect( 'agents' );
+		}
 	}
 
 	/** Handle the POST save of a saved button. */
@@ -430,8 +430,7 @@ class OCWAHELLO_Admin {
 			'welcome'          => array( 'admin-home', __( 'Welcome', 'oneclick-whatsapp-hello' ) ),
 			'button_config'    => array( 'shortcode', __( 'Button & Shortcode', 'oneclick-whatsapp-hello' ) ),
 			'floating_button'  => array( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ) ),
-			'agents'           => array( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ) ),
-			'availability'     => array( 'clock', __( 'Availability', 'oneclick-whatsapp-hello' ) ),
+			'agents'           => array( 'groups', __( 'Agents & Availability', 'oneclick-whatsapp-hello' ) ),
 			'display_rules'    => array( 'visibility', __( 'Display Rules', 'oneclick-whatsapp-hello' ) ),
 			'appearance'       => array( 'admin-appearance', __( 'Appearance', 'oneclick-whatsapp-hello' ) ),
 			'analytics'        => array( 'chart-bar', __( 'Analytics', 'oneclick-whatsapp-hello' ) ),
@@ -463,6 +462,10 @@ class OCWAHELLO_Admin {
 				'teaser' => __( 'Chat Teaser', 'oneclick-whatsapp-hello' ),
 				'style'  => __( 'Style', 'oneclick-whatsapp-hello' ),
 			),
+			'agents'          => array(
+				'agents'       => __( 'Agents', 'oneclick-whatsapp-hello' ),
+				'availability' => __( 'Availability', 'oneclick-whatsapp-hello' ),
+			),
 			'appearance'      => array(
 				'shortcode' => __( 'Shortcode Button', 'oneclick-whatsapp-hello' ),
 				'floating'  => __( 'Floating Button', 'oneclick-whatsapp-hello' ),
@@ -489,6 +492,9 @@ class OCWAHELLO_Admin {
 		if ( 'share_button' === ( $_GET['tab'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$section = 'share'; // A tab of its own until 1.0.0.
 		}
+		if ( 'availability' === ( $_GET['tab'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$section = 'availability'; // The same.
+		}
 		return isset( $sections[ $section ] ) ? $section : (string) key( $sections );
 	}
 
@@ -501,6 +507,9 @@ class OCWAHELLO_Admin {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( 'share_button' === $tab ) {
 			return 'button_config';
+		}
+		if ( 'availability' === $tab ) {
+			return 'agents';
 		}
 		return isset( self::tabs()[ $tab ] ) ? $tab : 'welcome';
 	}
@@ -553,7 +562,6 @@ class OCWAHELLO_Admin {
 				case 'button_config':    $this->render_tab_button_config();    break;
 				case 'floating_button':  $this->render_tab_floating_button();  break;
 				case 'agents':           $this->render_tab_agents();           break;
-				case 'availability':     $this->render_tab_availability();     break;
 				case 'display_rules':    $this->render_tab_display_rules();    break;
 				case 'appearance':       $this->render_tab_appearance();       break;
 				case 'analytics':        $this->render_tab_analytics();        break;
@@ -654,11 +662,10 @@ class OCWAHELLO_Admin {
 	/**
 	 * Print the Save bar.
 	 *
-	 * @param string $label    Optional button text.
 	 * @param string $sections Optional section keys, when not every section has something to save.
 	 */
-	private function save_bar( $label = '', $sections = '' ) {
-		echo '<div class="owh-settings-footer"' . ( $sections ? $this->in_section( $sections ) : '' ) . '><button type="submit" class="owh-button-primary">' . esc_html( $label ?: __( 'Save Changes', 'oneclick-whatsapp-hello' ) ) . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	private function save_bar( $sections = '' ) {
+		echo '<div class="owh-settings-footer"' . ( $sections ? $this->in_section( $sections ) : '' ) . '><button type="submit" class="owh-button-primary">' . esc_html__( 'Save Changes', 'oneclick-whatsapp-hello' ) . '</button></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 
 	/**
@@ -988,7 +995,7 @@ class OCWAHELLO_Admin {
 			array( 'button', __( 'Simple chat button', 'oneclick-whatsapp-hello' ), __( 'A WhatsApp button anywhere, with your own text and a message that is already filled in.', 'oneclick-whatsapp-hello' ), 'button_config' ),
 			array( 'format-chat', __( 'Floating button', 'oneclick-whatsapp-hello' ), __( 'A button in the corner of every page, with a tooltip, a greeting and three styles.', 'oneclick-whatsapp-hello' ), 'floating_button' ),
 			array( 'groups', __( 'Team popup', 'oneclick-whatsapp-hello' ), __( 'Each person has a name, a role, a photo, a number and working hours of their own.', 'oneclick-whatsapp-hello' ), 'agents' ),
-			array( 'clock', __( 'Opening hours', 'oneclick-whatsapp-hello' ), __( 'Show a badge or a message outside your hours, or hide the button.', 'oneclick-whatsapp-hello' ), 'availability' ),
+			array( 'clock', __( 'Opening hours', 'oneclick-whatsapp-hello' ), __( 'Show a badge or a message outside your hours, or hide the button.', 'oneclick-whatsapp-hello' ), 'agents', 'availability' ),
 			array( 'share', __( 'Share button', 'oneclick-whatsapp-hello' ), __( 'Readers send your page to the people they choose.', 'oneclick-whatsapp-hello' ), 'button_config', 'share' ),
 			array( 'visibility', __( 'Display rules', 'oneclick-whatsapp-hello' ), __( 'Show the floating button everywhere, only on some pages, or everywhere except those.', 'oneclick-whatsapp-hello' ), 'display_rules' ),
 			array( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Ask for consent with a tick box and a link to your privacy policy before a chat opens.', 'oneclick-whatsapp-hello' ), 'button_config', 'privacy' ),
@@ -1059,7 +1066,7 @@ class OCWAHELLO_Admin {
 
 		$this->render_share_sections();
 
-		$this->save_bar( '', 'button privacy share variables' );
+		$this->save_bar( 'button privacy share variables' );
 		echo '</form>';
 
 		$this->render_button_list();
@@ -1310,9 +1317,9 @@ class OCWAHELLO_Admin {
 				'message' => __( 'Say when you are back', 'oneclick-whatsapp-hello' ),
 				'hide'    => __( 'Hide it', 'oneclick-whatsapp-hello' ),
 			), false, 'yes' === $this->settings->get( 'availability_enable' ) ? __( 'For when nobody is there. While someone is, only the agents who are away leave the list.', 'oneclick-whatsapp-hello' ) : sprintf(
-				/* translators: %s: link to the Availability tab */
+				/* translators: %s: link to the Availability section */
 				__( 'Hours are switched off for the whole site. Switch them on in %s.', 'oneclick-whatsapp-hello' ),
-				'<a href="' . $this->tab_url( 'availability' ) . '">' . esc_html__( 'Availability', 'oneclick-whatsapp-hello' ) . '</a>'
+				'<a href="' . $this->tab_url( 'agents', 'availability' ) . '">' . esc_html__( 'Availability', 'oneclick-whatsapp-hello' ) . '</a>'
 			) );
 			$this->rows_close();
 			$this->card_close();
@@ -1702,19 +1709,19 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Agents
+	// Tab: Agents & Availability
 	// -----------------------------------------------------------------------
 
-	/** Render the Agents settings tab. */
+	/** Render the Agents & Availability settings tab. */
 	private function render_tab_agents() {
 		$agents = OCWAHELLO_Agents::get_all();
 		$blank  = array( 'active' => 'yes', 'shift_days' => array( 'mon', 'tue', 'wed', 'thu', 'fri' ) );
+		$this->form_open( 'availability' );
+		wp_nonce_field( 'ocwahello_save_agents', 'ocwahello_agents_nonce', false );
+
+		$this->section_open( 'agents' );
+		$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order, or use the arrow keys. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
 		?>
-		<form method="post" action="">
-			<?php
-			wp_nonce_field( 'ocwahello_save_agents', 'ocwahello_agents_nonce' );
-			$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order, or use the arrow keys. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
-			?>
 			<div id="ocwahello-agents-list">
 				<?php
 				foreach ( $agents ?: array( $blank ) as $i => $agent ) {
@@ -1723,12 +1730,16 @@ class OCWAHELLO_Admin {
 				?>
 			</div>
 			<button type="button" class="owh-button-secondary" id="ocwahello-add-agent"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span> <?php esc_html_e( 'Add Agent', 'oneclick-whatsapp-hello' ); ?></button>
-			<?php
-			$this->render_variable_reference();
-			$this->card_close();
-			$this->save_bar( __( 'Save Agents', 'oneclick-whatsapp-hello' ) );
-			?>
-		</form>
+		<?php
+		$this->render_variable_reference();
+		$this->card_close();
+		$this->section_close();
+
+		$this->render_availability_section();
+
+		$this->save_bar();
+		echo '</form>';
+		?>
 		<template id="ocwahello-agent-card-tpl"><?php $this->render_agent_card( 'INDEX', $blank, true ); ?></template>
 		<?php
 	}
@@ -1802,7 +1813,7 @@ class OCWAHELLO_Admin {
 							<?php
 							$this->render_hours( array( $name . '[shift_days]', $name . '[shift_open]', $name . '[shift_close]' ), (array) $agent['shift_days'], $agent['shift_open'], $agent['shift_close'] );
 							if ( 'yes' !== $this->settings->get( 'availability_enable' ) ) {
-								echo '<p class="description">' . $this->kses( sprintf( /* translators: %s: link to the Availability tab */ __( 'Hours are switched off for the whole site. Switch them on in %s.', 'oneclick-whatsapp-hello' ), '<a href="' . $this->tab_url( 'availability' ) . '">' . esc_html__( 'Availability', 'oneclick-whatsapp-hello' ) . '</a>' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+								echo '<p class="description">' . $this->kses( sprintf( /* translators: %s: link to the Availability section */ __( 'Hours are switched off for the whole site. Switch them on in %s.', 'oneclick-whatsapp-hello' ), '<a href="' . $this->tab_url( 'agents', 'availability' ) . '">' . esc_html__( 'Availability', 'oneclick-whatsapp-hello' ) . '</a>' ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 							}
 							?>
 						</div>
@@ -1813,18 +1824,14 @@ class OCWAHELLO_Admin {
 		<?php
 	}
 
-	// -----------------------------------------------------------------------
-	// Tab: Availability
-	// -----------------------------------------------------------------------
-
-	/** Render the Availability settings tab. */
-	private function render_tab_availability() {
-		$this->form_open( 'availability' );
+	/** Print the Availability section. */
+	private function render_availability_section() {
+		$this->section_open( 'availability' );
 
 		$this->card_open( 'clock', __( 'Availability', 'oneclick-whatsapp-hello' ), sprintf(
-			/* translators: %s: link to the Agents tab */
+			/* translators: %s: link to the Agents section */
 			__( 'Tell visitors when you answer. Set hours for the whole site here, and hours per person in %s.', 'oneclick-whatsapp-hello' ),
-			'<a href="' . $this->tab_url( 'agents' ) . '">' . esc_html__( 'Agents', 'oneclick-whatsapp-hello' ) . '</a>'
+			'<a href="' . $this->tab_url( 'agents', 'agents' ) . '">' . esc_html__( 'Agents', 'oneclick-whatsapp-hello' ) . '</a>'
 		) );
 		$this->rows_open();
 		$this->switch_row( 'availability_enable', __( 'Use hours', 'oneclick-whatsapp-hello' ), __( 'Look at the hours before showing who can answer', 'oneclick-whatsapp-hello' ), __( 'When off, the floating button and all active agents are always shown.', 'oneclick-whatsapp-hello' ) );
@@ -1864,9 +1871,7 @@ class OCWAHELLO_Admin {
 		$this->switch_row( 'availability_status_dot', __( 'Status dot', 'oneclick-whatsapp-hello' ), __( 'Show a dot on the button: green when someone can answer, gray when nobody can', 'oneclick-whatsapp-hello' ) );
 		$this->rows_close();
 		$this->card_close();
-
-		$this->save_bar();
-		echo '</form>';
+		$this->section_close();
 	}
 
 	// -----------------------------------------------------------------------
@@ -2029,7 +2034,7 @@ class OCWAHELLO_Admin {
 		$this->card_close();
 		$this->section_close();
 
-		$this->save_bar( '', 'settings ga4 pixel' );
+		$this->save_bar( 'settings ga4 pixel' );
 		echo '</form>';
 
 		$this->section_open( 'settings' );

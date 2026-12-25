@@ -1,5 +1,5 @@
 /**
- * Agents tab: add, remove, reorder, open and close the boxes, choose photos.
+ * Agents section: add, remove, reorder, open and close the boxes, choose photos.
  *
  * Clicks are caught on the list, so boxes added later need no setup of their own.
  *

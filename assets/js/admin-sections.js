@@ -21,12 +21,15 @@
 		window.history.replaceState( null, '', link.href );
 	}
 
-	nav.addEventListener( 'click', function( e ) {
-		var link = e.target.closest( 'a' );
+	// Also for a link in one section to another one of this tab.
+	document.addEventListener( 'click', function( e ) {
+		var from = e.target.closest( 'a' );
+		var link = from && [].find.call( nav.children, function( item ) { return item.href === from.href; } );
 		// With a key held, the browser opens a new tab or window.
 		if ( ! link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey ) { return; }
 		e.preventDefault();
 		open( link );
+		link.focus();
 	} );
 
 	// The browser refuses to save a wrong value, but can't show its message in a closed section: open the first one.

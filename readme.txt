@@ -120,7 +120,7 @@ Yes. Switch on **Phones only** on the **Button & Shortcode** tab. Screens up to 
 
 = Can I show the floating button only during opening hours? =
 
-Yes. On the **Availability** tab, switch on **Use hours** and **Opening hours**, set the days and times, and choose **Hide it** for when nobody can answer. Agents can have their own hours on the **Agents** tab.
+Yes. Go to **Agents & Availability**, open **Availability**, switch on **Use hours** and **Opening hours**, set the days and times, and choose **Hide it** for when nobody can answer. Agents can have their own hours: open **Agents** next to it.
 
 = Can the message contain the title of the page? =
 
@@ -177,7 +177,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 **New**
 
-* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections. The share button and the switch for variables are now under **Button & Shortcode**.
+* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections. The share button and the switch for variables are now under **Button & Shortcode**, and Agents and Availability share one tab.
 * A click report: clicks per day against the time before, and the buttons, agents, pages and hours that bring the most. Clicks from before this version have no date, so they are only in the total.
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.

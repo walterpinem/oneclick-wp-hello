@@ -39,7 +39,7 @@ Then open **WP Hello** in the menu, type your number with the country code on th
 |---|---|
 | `button` | A button made in the Shortcode Builder, by its number. What else you write in the shortcode wins over what is saved |
 | `phone` | Number with the country code |
-| `agent` | The agent with this place in the list on the Agents tab, counting from 1. Used instead of `phone` |
+| `agent` | The agent with this place in the list of agents, counting from 1. Used instead of `phone` |
 | `text` | Text on the button. Empty (`text=""`) shows only the icon |
 | `message` | Message that is already typed when WhatsApp opens |
 | `align` | `left`, `center`, `right`, or `full` for a button as wide as the text |

@@ -9,7 +9,7 @@
  * time).  Agents without a shift are always available.  When shift
  * scheduling is enabled globally, the floating button popup auto-filters
  * to show only agents whose shift is currently active.  If no agents are
- * on shift the offline behaviour configured in the Availability tab applies.
+ * on shift the offline behaviour configured in the Availability section applies.
  *
  * When only one active agent is on shift the popup is skipped and the
  * button links directly to that agent's WhatsApp (handled client-side by

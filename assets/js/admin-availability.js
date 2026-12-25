@@ -1,5 +1,5 @@
 /**
- * Availability tab: show a row only when the choice above it needs it.
+ * Availability section: show a row only when the choice above it needs it.
  *
  * @package OneClick_WP_Hello
  */
