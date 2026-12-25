@@ -124,7 +124,7 @@ Yes. On the **Availability** tab, switch on **Use hours** and **Opening hours**,
 
 = Can the message contain the title of the page? =
 
-Yes. Type `{page_title}`, or click the variable above the message field. On the **Share Button** tab you can switch variables off for the other messages.
+Yes. Type `{page_title}`, or click the variable above the message field. Under **Button & Shortcode**, Variables, you can switch them off. The share button always fills them in.
 
 = The chat teaser does not show. Why? =
 
@@ -177,7 +177,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 **New**
 
-* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections.
+* A new settings screen: clearer texts, help next to every option, one Save button per tab, and a layout that fits phones and right-to-left languages. Long tabs are split into sections. The share button and the switch for variables are now under **Button & Shortcode**.
 * A click report: clicks per day against the time before, and the buttons, agents, pages and hours that bring the most. Clicks from before this version have no date, so they are only in the total.
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.

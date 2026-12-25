@@ -1298,6 +1298,11 @@ form + [data-owh-section="settings"] {
 	outline-offset: 3px;
 }
 
+/* A variable is copied as a whole, so it stays in one piece. */
+.ocwahello-var-reference td code {
+	white-space: nowrap;
+}
+
 .owh-settings-content .widefat {
 	border: 1px solid var(--owh-line);
 	border-radius: 8px;

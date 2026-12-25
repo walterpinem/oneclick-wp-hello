@@ -24,7 +24,8 @@ class OCWAHELLO_Admin {
 	/**
 	 * The settings each form saves.
 	 *
-	 * 'chat_teaser' and 'style_templates' are part of the Floating Button form since 1.1.0.
+	 * Since 1.1.0 'chat_teaser' and 'style_templates' are part of the Floating Button form,
+	 * and 'share_button' of the Button & Shortcode form.
 	 */
 	const FORM_FIELDS = array(
 		'button_config'   => array( 'whatsapp_number', 'hide_button', 'shortcode_message', 'shortcode_text_button', 'shortcode_target', 'shortcode_align', 'gdpr_status_enable', 'gdpr_message', 'gdpr_privacy_page' ),
@@ -136,7 +137,7 @@ class OCWAHELLO_Admin {
 		}
 
 		// Variable buttons: any tab with a message field.
-		if ( in_array( $tab, array( 'button_config', 'floating_button', 'agents', 'share_button' ), true ) ) {
+		if ( in_array( $tab, array( 'button_config', 'floating_button', 'agents' ), true ) ) {
 			$enqueue( 'ocwahello-admin-variables', 'admin-variables.js' );
 		}
 	}
@@ -187,10 +188,12 @@ class OCWAHELLO_Admin {
 
 	/**
 	 * Render a collapsible variable reference table.
+	 *
+	 * @param bool $open Whether it starts open.
 	 */
-	private function render_variable_reference() {
+	private function render_variable_reference( $open = false ) {
 		?>
-		<details class="ocwahello-var-reference">
+		<details class="ocwahello-var-reference"<?php echo $open ? ' open' : ''; ?>>
 			<summary><?php esc_html_e( 'What each variable stands for', 'oneclick-whatsapp-hello' ); ?></summary>
 			<table class="widefat striped">
 				<thead>
@@ -294,9 +297,12 @@ class OCWAHELLO_Admin {
 			return;
 		}
 		$keys = self::FORM_FIELDS[ $tab ];
-		// A page opened before the update to 1.1.0 posts the teaser and the style in forms of their own.
+		// A page opened before the update to 1.1.0 posts the teaser, the style and the share button in forms of their own.
 		if ( 'floating_button' === $tab && isset( $_POST[ self::field( 'teaser_trigger' ) ] ) ) {
 			$keys = array_merge( $keys, self::FORM_FIELDS['chat_teaser'], self::FORM_FIELDS['style_templates'] );
+		}
+		if ( 'button_config' === $tab && isset( $_POST[ self::field( 'share_button_text' ) ] ) ) {
+			$keys = array_merge( $keys, self::FORM_FIELDS['share_button'] );
 		}
 
 		// Load current saved settings so only the keys of this form are overwritten.
@@ -313,7 +319,8 @@ class OCWAHELLO_Admin {
 		// The options from 0.1.0 win over the array, so the saved ones have to go.
 		OCWAHELLO_Settings::delete_legacy( $keys );
 
-		$this->redirect( in_array( $tab, array( 'chat_teaser', 'style_templates' ), true ) ? 'floating_button' : $tab );
+		$moved = array( 'chat_teaser' => 'floating_button', 'style_templates' => 'floating_button', 'share_button' => 'button_config' );
+		$this->redirect( $moved[ $tab ] ?? $tab );
 	}
 
 	/** Handle the POST save of the Agents tab. */
@@ -363,7 +370,6 @@ class OCWAHELLO_Admin {
 			'welcome'          => array( 'admin-home', __( 'Welcome', 'oneclick-whatsapp-hello' ) ),
 			'button_config'    => array( 'shortcode', __( 'Button & Shortcode', 'oneclick-whatsapp-hello' ) ),
 			'floating_button'  => array( 'format-chat', __( 'Floating Button', 'oneclick-whatsapp-hello' ) ),
-			'share_button'     => array( 'share', __( 'Share Button', 'oneclick-whatsapp-hello' ) ),
 			'agents'           => array( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ) ),
 			'availability'     => array( 'clock', __( 'Availability', 'oneclick-whatsapp-hello' ) ),
 			'display_rules'    => array( 'visibility', __( 'Display Rules', 'oneclick-whatsapp-hello' ) ),
@@ -386,9 +392,11 @@ class OCWAHELLO_Admin {
 	private static function sections() {
 		return array(
 			'button_config'   => array(
-				'button'  => __( 'Button', 'oneclick-whatsapp-hello' ),
-				'privacy' => __( 'Privacy notice', 'oneclick-whatsapp-hello' ),
-				'builder' => __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ),
+				'button'    => __( 'Button', 'oneclick-whatsapp-hello' ),
+				'privacy'   => __( 'Privacy notice', 'oneclick-whatsapp-hello' ),
+				'share'     => __( 'Share Button', 'oneclick-whatsapp-hello' ),
+				'variables' => __( 'Variables', 'oneclick-whatsapp-hello' ),
+				'builder'   => __( 'Shortcode Builder', 'oneclick-whatsapp-hello' ),
 			),
 			'floating_button' => array(
 				'button' => __( 'Button', 'oneclick-whatsapp-hello' ),
@@ -418,6 +426,9 @@ class OCWAHELLO_Admin {
 	private static function current_section( $tab ) {
 		$sections = self::sections()[ $tab ] ?? array();
 		$section  = isset( $_GET['section'] ) ? sanitize_key( $_GET['section'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'share_button' === ( $_GET['tab'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$section = 'share'; // A tab of its own until 1.0.0.
+		}
 		return isset( $sections[ $section ] ) ? $section : (string) key( $sections );
 	}
 
@@ -428,6 +439,9 @@ class OCWAHELLO_Admin {
 	 */
 	private function current_tab() {
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( $_GET['tab'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'share_button' === $tab ) {
+			return 'button_config';
+		}
 		return isset( self::tabs()[ $tab ] ) ? $tab : 'welcome';
 	}
 
@@ -478,7 +492,6 @@ class OCWAHELLO_Admin {
 			switch ( $active_tab ) {
 				case 'button_config':    $this->render_tab_button_config();    break;
 				case 'floating_button':  $this->render_tab_floating_button();  break;
-				case 'share_button':     $this->render_tab_share_button();     break;
 				case 'agents':           $this->render_tab_agents();           break;
 				case 'availability':     $this->render_tab_availability();     break;
 				case 'display_rules':    $this->render_tab_display_rules();    break;
@@ -885,19 +898,19 @@ class OCWAHELLO_Admin {
 		$this->card_close();
 
 		$features = array(
-			array( 'button', __( 'Simple chat button', 'oneclick-whatsapp-hello' ), __( 'A WhatsApp button anywhere, with your own text and a message that is already filled in.', 'oneclick-whatsapp-hello' ) ),
-			array( 'format-chat', __( 'Floating button', 'oneclick-whatsapp-hello' ), __( 'A button in the corner of every page, with a tooltip, a greeting and three styles.', 'oneclick-whatsapp-hello' ) ),
-			array( 'groups', __( 'Team popup', 'oneclick-whatsapp-hello' ), __( 'Each person has a name, a role, a photo, a number and working hours of their own.', 'oneclick-whatsapp-hello' ) ),
-			array( 'clock', __( 'Opening hours', 'oneclick-whatsapp-hello' ), __( 'Show a badge or a message outside your hours, or hide the button.', 'oneclick-whatsapp-hello' ) ),
-			array( 'share', __( 'Share button', 'oneclick-whatsapp-hello' ), __( 'Readers send your page to the people they choose.', 'oneclick-whatsapp-hello' ) ),
-			array( 'visibility', __( 'Display rules', 'oneclick-whatsapp-hello' ), __( 'Show the floating button everywhere, only on some pages, or everywhere except those.', 'oneclick-whatsapp-hello' ) ),
-			array( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Ask for consent with a tick box and a link to your privacy policy before a chat opens.', 'oneclick-whatsapp-hello' ) ),
-			array( 'chart-bar', __( 'Click report', 'oneclick-whatsapp-hello' ), __( 'Which buttons, agents, pages and hours bring you chats, counted on your own site.', 'oneclick-whatsapp-hello' ) ),
+			array( 'button', __( 'Simple chat button', 'oneclick-whatsapp-hello' ), __( 'A WhatsApp button anywhere, with your own text and a message that is already filled in.', 'oneclick-whatsapp-hello' ), 'button_config' ),
+			array( 'format-chat', __( 'Floating button', 'oneclick-whatsapp-hello' ), __( 'A button in the corner of every page, with a tooltip, a greeting and three styles.', 'oneclick-whatsapp-hello' ), 'floating_button' ),
+			array( 'groups', __( 'Team popup', 'oneclick-whatsapp-hello' ), __( 'Each person has a name, a role, a photo, a number and working hours of their own.', 'oneclick-whatsapp-hello' ), 'agents' ),
+			array( 'clock', __( 'Opening hours', 'oneclick-whatsapp-hello' ), __( 'Show a badge or a message outside your hours, or hide the button.', 'oneclick-whatsapp-hello' ), 'availability' ),
+			array( 'share', __( 'Share button', 'oneclick-whatsapp-hello' ), __( 'Readers send your page to the people they choose.', 'oneclick-whatsapp-hello' ), 'button_config', 'share' ),
+			array( 'visibility', __( 'Display rules', 'oneclick-whatsapp-hello' ), __( 'Show the floating button everywhere, only on some pages, or everywhere except those.', 'oneclick-whatsapp-hello' ), 'display_rules' ),
+			array( 'privacy', __( 'Privacy notice', 'oneclick-whatsapp-hello' ), __( 'Ask for consent with a tick box and a link to your privacy policy before a chat opens.', 'oneclick-whatsapp-hello' ), 'button_config', 'privacy' ),
+			array( 'chart-bar', __( 'Click report', 'oneclick-whatsapp-hello' ), __( 'Which buttons, agents, pages and hours bring you chats, counted on your own site.', 'oneclick-whatsapp-hello' ), 'analytics' ),
 		);
 		$this->card_open( 'star-filled', __( 'What you can do with it', 'oneclick-whatsapp-hello' ) );
 		echo '<div class="owh-features">';
 		foreach ( $features as $feature ) {
-			echo '<div class="owh-feature"><span class="dashicons dashicons-' . esc_attr( $feature[0] ) . '" aria-hidden="true"></span><h3>' . esc_html( $feature[1] ) . '</h3><p>' . esc_html( $feature[2] ) . '</p></div>';
+			echo '<div class="owh-feature"><span class="dashicons dashicons-' . esc_attr( $feature[0] ) . '" aria-hidden="true"></span><h3><a href="' . $this->tab_url( $feature[3], $feature[4] ?? '' ) . '">' . esc_html( $feature[1] ) . '</a></h3><p>' . esc_html( $feature[2] ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</div>';
 		$this->card_close();
@@ -952,7 +965,9 @@ class OCWAHELLO_Admin {
 		$this->card_close();
 		$this->section_close();
 
-		$this->save_bar( '', 'button privacy' );
+		$this->render_share_sections();
+
+		$this->save_bar( '', 'button privacy share variables' );
 		echo '</form>';
 
 		$this->render_shortcode_builder();
@@ -1328,13 +1343,12 @@ class OCWAHELLO_Admin {
 	}
 
 	// -----------------------------------------------------------------------
-	// Tab: Share Button
+	// Button & Shortcode: Share Button and Variables
 	// -----------------------------------------------------------------------
 
-	/** Render the Share Button settings tab. */
-	private function render_tab_share_button() {
-		$this->form_open( 'share_button' );
-
+	/** Render the Share Button and Variables sections of the Button & Shortcode tab. */
+	private function render_share_sections() {
+		$this->section_open( 'share' );
 		$this->card_open( 'share', __( 'Share Button', 'oneclick-whatsapp-hello' ), __( 'Readers send the page to someone they pick in WhatsApp. It is added to your posts automatically, or put it anywhere with the shortcode or the WhatsApp Share block.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'share_button_enable', __( 'Add it automatically', 'oneclick-whatsapp-hello' ), __( 'Add the share button to the content', 'oneclick-whatsapp-hello' ), __( 'The shortcode and the block work without this.', 'oneclick-whatsapp-hello' ) );
@@ -1359,16 +1373,16 @@ class OCWAHELLO_Admin {
 		$this->row_close();
 		$this->rows_close();
 		$this->card_close();
+		$this->section_close();
 
+		$this->section_open( 'variables' );
 		$this->card_open( 'editor-code', __( 'Variables', 'oneclick-whatsapp-hello' ), __( 'Variables such as <code>{page_title}</code> are replaced with the real text on every page. The share button always fills them in.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'variables_enable', __( 'Use variables', 'oneclick-whatsapp-hello' ), __( 'Fill in variables in the messages of the button, the floating button and agents', 'oneclick-whatsapp-hello' ) );
 		$this->rows_close();
-		$this->render_variable_reference();
+		$this->render_variable_reference( true );
 		$this->card_close();
-
-		$this->save_bar();
-		echo '</form>';
+		$this->section_close();
 	}
 
 	// -----------------------------------------------------------------------
