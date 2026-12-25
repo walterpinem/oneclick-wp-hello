@@ -78,6 +78,9 @@ class OCWAHELLO_Admin {
 	 * @param string $hook_suffix Current admin page hook suffix.
 	 */
 	public function enqueue_admin_scripts( $hook_suffix ) {
+		// On every admin screen: WordPress dims an image in the menu to 60% and sets one of 20 pixels too low.
+		wp_add_inline_style( 'admin-menu', '#adminmenu #toplevel_page_whatsapp-hello .wp-menu-image img { opacity: 1; padding-top: 7px; }' );
+
 		if ( false === strpos( $hook_suffix, 'whatsapp-hello' ) ) {
 			return;
 		}
@@ -241,16 +244,13 @@ class OCWAHELLO_Admin {
 
 	/** Register the top-level admin menu page. */
 	public function register_menu() {
-		// One colour, as a data address, so WordPress paints it in the colour of the admin scheme.
-		$icon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" width="20" height="20"><path fill="#a7aaad" fill-rule="evenodd" d="M3.500 1H14.500A2.500 2.500 0 0 1 17 3.500V10.730A5 5 0 0 0 10.530 15H3.500A2.500 2.500 0 0 1 1 12.500V3.500A2.500 2.500 0 0 1 3.500 1ZM4.75 4.15A1.35 1.35 0 1 1 4.75 6.85A1.35 1.35 0 1 1 4.75 4.15ZM7.500 4.750H14.500V6.250H7.500ZM4.75 9.15A1.35 1.35 0 1 1 4.75 11.85A1.35 1.35 0 1 1 4.75 9.15ZM7.500 9.750H11V11.250H7.500ZM15.5 12A3.5 3.5 0 1 1 15.5 19A3.5 3.5 0 1 1 15.5 12Z"/></svg>';
-
 		add_menu_page(
 			esc_html__( 'WP Hello Options', 'oneclick-whatsapp-hello' ),
 			esc_html__( 'WP Hello', 'oneclick-whatsapp-hello' ),
 			'manage_options',
 			'whatsapp-hello',
 			array( $this, 'render_page' ),
-			'data:image/svg+xml;base64,' . base64_encode( $icon ) // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
+			OCWAHELLO_PLUGIN_URL . 'assets/images/owh-icon.svg' // The app icon in full color, like the other Online Store Kit plugins. The generic icon: 'dashicons-format-chat'.
 		);
 	}
 
