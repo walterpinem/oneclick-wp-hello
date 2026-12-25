@@ -92,7 +92,7 @@ class OCWAHELLO_Analytics {
 
 		// Rate limit: max 30 tracking calls per IP per hour to prevent click inflation.
 		$ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$ip_key  = 'ocwahello_rl_' . md5( $ip );
+		$ip_key  = 'ocwahello_rl_' . wp_hash( $ip ); // With the site's own salt, so that the address can't be looked up.
 		$count   = (int) get_transient( $ip_key );
 		if ( $count >= 30 ) {
 			return new WP_REST_Response( array( 'ok' => false, 'error' => 'rate_limited' ), 429 );
@@ -192,14 +192,14 @@ class OCWAHELLO_Analytics {
 		<table style="width:100%;border-collapse:collapse">
 			<?php foreach ( $rows as $label => $count ) : ?>
 			<tr>
-				<td style="padding:5px 0;font-weight:600"><?php echo $label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — already escaped above ?></td>
+				<td style="padding:5px 0;font-weight:600"><?php echo $label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped above ?></td>
 				<td style="padding:5px 0;text-align:end;font-size:18px;font-weight:700"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
 			</tr>
 			<?php endforeach; ?>
 
 			<?php if ( $stats['contact'] > 0 ) : ?>
 			<tr>
-				<td style="padding:5px 0;font-weight:600;color:#646970"><?php esc_html_e( 'Legacy clicks (pre-upgrade)', 'oneclick-whatsapp-hello' ); ?></td>
+				<td style="padding:5px 0;font-weight:600;color:#646970"><?php esc_html_e( 'Clicks from before version 1.0.0', 'oneclick-whatsapp-hello' ); ?></td>
 				<td style="padding:5px 0;text-align:end;color:#646970"><?php echo esc_html( number_format_i18n( $stats['contact'] ) ); ?></td>
 			</tr>
 			<?php endif; ?>

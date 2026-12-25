@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       OneClick WP Hello
  * Plugin URI:        https://walterpinem.me/projects/oneclick-wp-hello/
- * Description:       OneClick WP Hello will make it easier for your readers to contact you directly through WhatsApp with a single click using a custom shortcode or a floating button. Get connected with your audience is easier than ever!
- * Version:           1.0.0
+ * Description:       Let visitors start a WhatsApp chat with one click: contact buttons, a floating button, several agents, opening hours and a share button.
+ * Version:           1.1.0
  * Author:            Walter Pinem
  * Author URI:        https://walterpinem.me/
  * Text Domain:       oneclick-whatsapp-hello
@@ -13,7 +13,6 @@
  *
  * Requires at least: 6.2
  * Requires PHP:      7.4
- * Tested up to:      7.0
  *
  * Copyright: © 2019–2026 Walter Pinem.
  * License: GNU General Public License v3.0
@@ -29,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Constants
 // ---------------------------------------------------------------------------
 
-define( 'OCWAHELLO_VERSION',     '1.0.0' );
+define( 'OCWAHELLO_VERSION',     '1.1.0' );
 define( 'OCWAHELLO_PLUGIN_NAME', 'OneClick WP Hello' );
 define( 'OCWAHELLO_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'OCWAHELLO_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
@@ -98,10 +97,10 @@ add_action( 'plugins_loaded', 'ocwahello_init' );
  * Block editor scripts are registered automatically via block.json.
  */
 function ocwahello_register_blocks() {
-	// Contact button block.
-	register_block_type( OCWAHELLO_PLUGIN_PATH . 'blocks/wa-hello-contact' );
-	// Share button block.
-	register_block_type( OCWAHELLO_PLUGIN_PATH . 'blocks/wa-hello-share' );
+	foreach ( array( 'wa-hello-contact', 'wa-hello-share' ) as $name ) {
+		register_block_type( OCWAHELLO_PLUGIN_PATH . 'blocks/' . $name );
+		wp_set_script_translations( generate_block_asset_handle( 'oneclick-wp-hello/' . $name, 'editorScript' ), 'oneclick-whatsapp-hello', OCWAHELLO_PLUGIN_PATH . 'languages' );
+	}
 }
 add_action( 'init', 'ocwahello_register_blocks' );
 

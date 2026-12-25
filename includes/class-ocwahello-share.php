@@ -204,7 +204,7 @@ class OCWAHELLO_Share {
 
 		ob_start();
 		?>
-		<div class="<?php echo esc_attr( $wrapper_class ); ?>"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped — built via esc_attr() above ?>>
+		<div class="<?php echo esc_attr( $wrapper_class ); ?>"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built via esc_attr() above ?>>
 			<a class="ocwahello-share-btn ocwahello-share-button"
 			   href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( '', $template ) ); ?>"
 			   data-ocwahello-template="<?php echo esc_attr( $template ); ?>"

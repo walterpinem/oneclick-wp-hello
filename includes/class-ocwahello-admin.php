@@ -1310,7 +1310,7 @@ class OCWAHELLO_Admin {
 		$this->row_open( __( 'Message', 'oneclick-whatsapp-hello' ), 'ocwahello_availability_offline_message', 'ocwahello-offline-message-row', 'message' === $this->settings->get( 'availability_offline_behavior' ) );
 		echo '<input type="text" name="ocwahello_availability_offline_message" id="ocwahello_availability_offline_message" value="' . esc_attr( $this->settings->get( 'availability_offline_message' ) ) . '" placeholder="' . esc_attr__( "e.g. We're offline right now. Leave a message!", 'oneclick-whatsapp-hello' ) . '">';
 		$this->row_close();
-		$this->switch_row( 'availability_status_dot', __( 'Status dot', 'oneclick-whatsapp-hello' ), __( 'Show a dot on the button: green when someone can answer, grey when nobody can', 'oneclick-whatsapp-hello' ) );
+		$this->switch_row( 'availability_status_dot', __( 'Status dot', 'oneclick-whatsapp-hello' ), __( 'Show a dot on the button: green when someone can answer, gray when nobody can', 'oneclick-whatsapp-hello' ) );
 		$this->rows_close();
 		$this->card_close();
 
@@ -1439,7 +1439,7 @@ class OCWAHELLO_Admin {
 
 		$this->form_open( 'analytics' );
 
-		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. No visitor data is kept.', 'oneclick-whatsapp-hello' ) );
+		$this->card_open( 'chart-bar', __( 'Click tracking', 'oneclick-whatsapp-hello' ), __( 'Totals only, stored on your own site. A scrambled form of the IP address is kept for an hour, so that one visitor cannot inflate the totals.', 'oneclick-whatsapp-hello' ) );
 		$this->rows_open();
 		$this->switch_row( 'analytics_enable', __( 'Count clicks', 'oneclick-whatsapp-hello' ), __( 'Count clicks on the buttons', 'oneclick-whatsapp-hello' ), __( 'Also needed for Google Analytics and Facebook Pixel below.', 'oneclick-whatsapp-hello' ) );
 		$this->switch_row( 'analytics_dashboard_widget', __( 'Dashboard', 'oneclick-whatsapp-hello' ), __( 'Show the totals on the WordPress dashboard', 'oneclick-whatsapp-hello' ) );
