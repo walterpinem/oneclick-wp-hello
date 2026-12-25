@@ -40,14 +40,16 @@ class OCWAHELLO_Buttons {
 			'who'           => 'main', // Or "number" or "agents".
 			'phone'         => '',
 			'agents'        => array(),
-			'icon'          => 'yes',
+			'icon'          => $settings->get( 'sc_icon' ), // The icon is its own, whatever the look.
+			'icon_image'    => $settings->get( 'sc_icon_image' ),
+			'icon_position' => $settings->get( 'sc_icon_position' ),
+			'icon_size'     => 0,    // As on the Appearance tab, or with a look of its own: goes with the size.
 			'align'         => '',   // Empty: as in the settings. Or left, center, right or full.
-			'look'          => '',   // Empty: as on the Appearance tab. "own": the next seven.
+			'look'          => '',   // Empty: as on the Appearance tab. "own": the next six.
 			'bg_color'      => $settings->get( 'sc_bg_color' ),
 			'text_color'    => $settings->get( 'sc_text_color' ),
 			'hover_color'   => $settings->get( 'sc_hover_color' ),
 			'size'          => $settings->get( 'sc_size' ),
-			'icon_size'     => $settings->get( 'sc_icon_size' ),
 			'border_radius' => $settings->get( 'sc_border_radius' ),
 			'shadow'        => $settings->get( 'sc_shadow' ),
 			'target'        => $settings->get( 'shortcode_target' ),
@@ -65,7 +67,9 @@ class OCWAHELLO_Buttons {
 		$blank = self::blank();
 		$list  = array();
 		foreach ( get_option( self::OPTION_KEY, array() )['items'] ?? array() as $id => $button ) {
-			$list[ $id ] = array_merge( $blank, $button, array( 'id' => $id ) );
+			// Before there was a choice, "icon" was a switch: empty for off.
+			$button['icon'] = $button['icon'] ?: 'no';
+			$list[ $id ]    = array_merge( $blank, array( 'icon_position' => 'before' ), $button, array( 'id' => $id ) );
 		}
 		return $list;
 	}
@@ -154,14 +158,14 @@ class OCWAHELLO_Buttons {
 			'who'     => $one_of( 'who', array( 'main', 'number', 'agents' ) ),
 			'phone'   => ocwahello_sanitize_phone_number( (string) ( $raw['phone'] ?? '' ) ),
 			'agents'  => array_values( array_unique( array_filter( array_map( 'absint', (array) ( $raw['agents'] ?? array() ) ) ) ) ),
-			'icon'    => ocwahello_sanitize_checkbox( $raw['icon'] ?? '' ),
 			'align'   => $one_of( 'align', array( '', 'left', 'center', 'right', 'full' ) ),
 			'look'    => $one_of( 'look', array( '', 'own' ) ),
 			'target'  => ocwahello_sanitize_target( $raw['target'] ?? '' ),
 			'consent' => ocwahello_sanitize_checkbox( $raw['consent'] ?? '' ),
 			'offline' => $one_of( 'offline', array( 'show', 'message', 'hide' ) ),
 		);
-		foreach ( array( 'bg_color', 'text_color', 'hover_color', 'size', 'icon_size', 'border_radius', 'shadow' ) as $key ) {
+		$raw['icon'] = ( $raw['icon'] ?? '' ) ?: 'no'; // Empty: the switch it was before, off.
+		foreach ( array( 'icon', 'icon_image', 'icon_position', 'icon_size', 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius', 'shadow' ) as $key ) {
 			$button[ $key ] = ocwahello_sanitize_setting( 'sc_' . $key, $raw[ $key ] ?? '' );
 		}
 		return $button;
@@ -216,6 +220,23 @@ class OCWAHELLO_Buttons {
 	}
 
 	/**
+	 * The icon of a button.
+	 *
+	 * @param  array<string,mixed> $button Button, or blank() for one that is not saved.
+	 * @return string
+	 */
+	public static function icon( array $button ) {
+		$settings = OCWAHELLO_Settings::get_instance();
+		$own      = 'own' === $button['look'];
+		return OCWAHELLO_Appearance::button_icon(
+			$own ? $button['size'] : $settings->get( 'sc_size' ),
+			$button['icon_size'] ?: ( $own ? 0 : $settings->get( 'sc_icon_size' ) ),
+			$button['icon'],
+			$button['icon_image']
+		);
+	}
+
+	/**
 	 * The button as attributes of the shortcode, so that a shortcode can still change a part of it.
 	 *
 	 * @param  array<string,mixed> $button Button.
@@ -227,7 +248,7 @@ class OCWAHELLO_Buttons {
 			'phone'   => 'number' === $button['who'] ? $button['phone'] : '',
 			'text'    => $button['text'],
 			'message' => $button['message'],
-			'icon'    => $button['icon'] ?: 'no',
+			'icon'    => $button['icon'],
 			'target'  => $button['target'] ?: '_self',
 			'align'   => $button['align'],
 		);

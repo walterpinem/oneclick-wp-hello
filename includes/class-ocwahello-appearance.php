@@ -11,6 +11,9 @@
  *   btn_text_color     — button icon/text color (#ffffff default)
  *   btn_hover_color    — hover background (#21bd5b default)
  *   btn_size           — 'small' | 'medium' | 'large'
+ *   sc_icon            — one of ICONS
+ *   sc_icon_image      — attachment ID, for the icon "image"
+ *   sc_icon_position   — 'before' | 'after' the text
  *   sc_icon_size       — px, or 0: goes with the size
  *   btn_border_radius  — 'pill' | 'rounded' | 'square'
  *   btn_pulse          — '' | 'always' | 'timed'
@@ -57,6 +60,15 @@ class OCWAHELLO_Appearance {
 		'square'  => '3px',
 	);
 
+	/**
+	 * The icons to choose from, for the contact and the share button. "yes" is WhatsApp's and "no" is none,
+	 * as in [wa-hello icon="no"]. The first one is the default.
+	 */
+	const ICONS = array(
+		'sc_icon'    => array( 'yes', 'no', 'chat', 'phone', 'send', 'support', 'image' ),
+		'share_icon' => array( 'yes', 'no', 'share', 'send', 'image' ),
+	);
+
 	/** The shadow under a button. */
 	const SHADOW = '0 8px 25px -5px rgba(45,62,79,.3)';
 
@@ -93,12 +105,20 @@ class OCWAHELLO_Appearance {
 	/**
 	 * The icon of a shortcode or share button.
 	 *
-	 * @param  string $size 'small' | 'medium' | 'large'.
-	 * @param  int    $own  Its own size in px, or 0 to go with the size of the button.
+	 * @param  string $size  'small' | 'medium' | 'large'.
+	 * @param  int    $own   Its own size in px, or 0 to go with the size of the button.
+	 * @param  string $icon  One of ICONS. For "no", and for an image that is gone, WhatsApp's: a button without text needs one.
+	 * @param  int    $image Attachment ID, for the icon "image".
 	 * @return string
 	 */
-	public static function button_icon( $size, $own ) {
-		return ocwahello_svg_whatsapp( 'ocwahello-btn-icon', ( (int) $own ?: ( self::SIZE_MAP[ $size ] ?? self::SIZE_MAP['medium'] )['sc_icon'] ) . 'px' );
+	public static function button_icon( $size, $own, $icon, $image ) {
+		$px  = (int) $own ?: ( self::SIZE_MAP[ $size ] ?? self::SIZE_MAP['medium'] )['sc_icon'];
+		$url = 'image' === $icon ? wp_get_attachment_image_url( $image, 'medium' ) : ''; // Not "thumbnail", which is cropped.
+		return ocwahello_icon_box(
+			$url ? '<img src="' . esc_url( $url ) . '" alt="" width="' . $px . '" height="' . $px . '">' : ocwahello_svg( in_array( $icon, array( 'no', 'image' ), true ) ? 'yes' : $icon ),
+			'ocwahello-btn-icon',
+			$px . 'px'
+		);
 	}
 
 	/**

@@ -215,6 +215,9 @@ class OCWAHELLO_Settings {
 		'sc_text_color'                 => '#ffffff',
 		'sc_hover_color'                => '#21bd5b',
 		'sc_size'                       => 'medium',
+		'sc_icon'                       => 'yes', // WhatsApp's, see OCWAHELLO_Appearance::ICONS.
+		'sc_icon_image'                 => 0,
+		'sc_icon_position'              => 'before',
 		'sc_icon_size'                  => 0, // Goes with the size of the button.
 		'sc_border_radius'              => 'pill',
 		'sc_shadow'                     => 'yes',
@@ -223,6 +226,9 @@ class OCWAHELLO_Settings {
 		'share_text_color'              => '#ffffff',
 		'share_hover_color'             => '#21bd5b',
 		'share_size'                    => 'medium',
+		'share_icon'                    => 'yes',
+		'share_icon_image'              => 0,
+		'share_icon_position'           => 'before',
 		'share_icon_size'               => 0,
 		'share_border_radius'           => 'pill',
 		'share_shadow'                  => 'yes',

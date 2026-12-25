@@ -61,6 +61,7 @@ Messages can hold variables that are filled in for the page the visitor is on:
 ### Looks
 
 * Colors, size, corners and shadow, separately for the contact, floating and share buttons. The icon follows the size of the button, or gets a size of its own.
+* A choice of icons for contact and share buttons, or your own image, before or after the text.
 * An optional pulse around the floating button. It respects the "reduce motion" setting of the visitor's device.
 
 ### Click counts
@@ -183,6 +184,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * Opening hours for the whole site.
 * The blocks show the real button in the editor and have all options: agent, number, text, message and alignment.
 * Saved buttons in the Shortcode Builder: each has its own text, message, look, people and behavior outside working hours. Change one and it changes on every page. You can also choose them in the block, and the click report shows each by name.
+* A choice of icons for contact and share buttons: WhatsApp, chat, phone, send, support or share, none, or your own image. Before or after the text, and in the size you like.
 * A question before you leave a tab with unsaved changes.
 * Agents can be moved with the arrow keys and with a finger.
 * Texts and numbers per language with WPML and Polylang.

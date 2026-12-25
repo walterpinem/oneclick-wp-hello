@@ -136,20 +136,21 @@ class OCWAHELLO_ImportExport {
 			exit;
 		}
 
+		$same_site = home_url() === ( $data['site'] ?? home_url() ); // Elsewhere the number of an image means another picture.
+
 		// Import settings: only known keys, cleaned as when a tab is saved. Missing ones get their default.
 		if ( isset( $data['settings'] ) && is_array( $data['settings'] ) ) {
 			$clean = OCWAHELLO_Settings::DEFAULTS;
 			foreach ( array_intersect_key( $data['settings'], $clean ) as $key => $value ) {
 				$clean[ $key ] = ocwahello_sanitize_setting( $key, $value );
 			}
-			$this->settings->save( $clean );
+			$this->settings->save( array_merge( $clean, $same_site ? array() : array( 'sc_icon_image' => 0, 'share_icon_image' => 0 ) ) );
 			OCWAHELLO_Settings::delete_legacy();
 		}
 
 		// Import agents.
 		if ( isset( $data['agents'] ) && is_array( $data['agents'] ) ) {
 			$clean_agents = array();
-			$same_site    = home_url() === ( $data['site'] ?? home_url() ); // Elsewhere the number of a photo means another picture.
 			foreach ( $data['agents'] as $raw_agent ) {
 				if ( is_array( $raw_agent ) ) {
 					$clean_agents[] = array_merge( OCWAHELLO_Agents::sanitize_agent( $raw_agent ), $same_site ? array() : array( 'avatar' => 0 ) );
@@ -160,7 +161,9 @@ class OCWAHELLO_ImportExport {
 
 		// Import saved buttons. They keep their number, which stands in the shortcodes.
 		if ( isset( $data['buttons'] ) && is_array( $data['buttons'] ) ) {
-			OCWAHELLO_Buttons::replace( array_map( array( 'OCWAHELLO_Buttons', 'sanitize' ), array_filter( $data['buttons'], 'is_array' ) ) );
+			OCWAHELLO_Buttons::replace( array_map( static function ( $button ) use ( $same_site ) {
+				return array_merge( OCWAHELLO_Buttons::sanitize( $button ), $same_site ? array() : array( 'icon_image' => 0 ) );
+			}, array_filter( $data['buttons'], 'is_array' ) ) );
 		}
 
 		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=imported' ) );

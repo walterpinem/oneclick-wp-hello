@@ -93,6 +93,20 @@
 	fill: currentColor !important;
 }
 
+/* The owner's image: whole, in its own colours, without what the theme does to pictures. */
+.ocwahello-btn-icon img {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	box-shadow: none !important;
+	object-fit: contain;
+}
+
 .ocwahello-share-wrap {
 	display: block;
 	margin: 12px 0;

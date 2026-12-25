@@ -39,19 +39,55 @@ define( 'OCWAHELLO_SVG_PATHS',
 );
 
 /**
+ * The other icons to choose from, and "no" and "image" for the tiles in the settings.
+ *
+ * From Bootstrap Icons 1.11.3, https://icons.getbootstrap.com
+ * Copyright (c) 2019-2024 The Bootstrap Authors, MIT License: https://github.com/twbs/icons/blob/main/LICENSE
+ *
+ * @internal
+ */
+const OCWAHELLO_SVG_ICONS = array(
+	'chat'    => '<path d="M16 8c0 3.866-3.582 7-8 7a9 9 0 0 1-2.347-.306c-.584.296-1.925.864-4.181 1.234-.2.032-.352-.176-.273-.362.354-.836.674-1.95.77-2.966C.744 11.37 0 9.76 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7M5 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0m4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0m3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>',
+	'phone'   => '<path fill-rule="evenodd" d="M1.885.511a1.745 1.745 0 0 1 2.61.163L6.29 2.98c.329.423.445.974.315 1.494l-.547 2.19a.68.68 0 0 0 .178.643l2.457 2.457a.68.68 0 0 0 .644.178l2.189-.547a1.75 1.75 0 0 1 1.494.315l2.306 1.794c.829.645.905 1.87.163 2.611l-1.034 1.034c-.74.74-1.846 1.065-2.877.702a18.6 18.6 0 0 1-7.01-4.42 18.6 18.6 0 0 1-4.42-7.009c-.362-1.03-.037-2.137.703-2.877z"/>',
+	'send'    => '<path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>',
+	'support' => '<path d="M8 1a5 5 0 0 0-5 5v1h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a6 6 0 1 1 12 0v6a2.5 2.5 0 0 1-2.5 2.5H9.366a1 1 0 0 1-.866.5h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 .866.5H11.5A1.5 1.5 0 0 0 13 12h-1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1V6a5 5 0 0 0-5-5"/>',
+	'share'   => '<path d="M11 2.5a2.5 2.5 0 1 1 .603 1.628l-6.718 3.12a2.5 2.5 0 0 1 0 1.504l6.718 3.12a2.5 2.5 0 1 1-.488.876l-6.718-3.12a2.5 2.5 0 1 1 0-3.256l6.718-3.12A2.5 2.5 0 0 1 11 2.5"/>',
+	'no'      => '<path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"/><path d="M11.354 4.646a.5.5 0 0 0-.708 0l-6 6a.5.5 0 0 0 .708.708l6-6a.5.5 0 0 0 0-.708"/>',
+	'image'   => '<path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0"/><path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1z"/>',
+);
+
+/**
+ * One icon, in the color of the text around it.
+ *
+ * @param  string $name Key of OCWAHELLO_SVG_ICONS. Any other gives the WhatsApp icon.
+ * @return string       Safe HTML.
+ */
+function ocwahello_svg( $name ) {
+	$other = OCWAHELLO_SVG_ICONS[ $name ] ?? '';
+	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . ( $other ? '16 16' : '24 24' ) . '" fill="currentColor" role="img" focusable="false">' . ( $other ?: OCWAHELLO_SVG_PATHS ) . '</svg>';
+}
+
+/**
+ * Put an icon in the box that gives it its size.
+ *
+ * @param  string $icon  Safe HTML: the svg or img.
+ * @param  string $class CSS class of the box.
+ * @param  string $size  Width and height, e.g. '22px'.
+ * @return string        Safe HTML.
+ */
+function ocwahello_icon_box( $icon, $class, $size ) {
+	return '<span class="' . esc_attr( $class ) . '" style="width:' . esc_attr( $size ) . ';height:' . esc_attr( $size ) . ';display:inline-flex;align-items:center;flex-shrink:0" aria-hidden="true">' . $icon . '</span>';
+}
+
+/**
  * Return the WhatsApp SVG icon markup for inline/shortcode buttons.
  *
- * @param  string $class  Extra CSS class(es) on the wrapper span.
- * @param  string $size   Inline width/height style value, e.g. '22px'.
+ * @param  string $class  CSS class on the wrapper span.
+ * @param  string $size   Width and height, e.g. '22px'.
  * @return string         Safe HTML — already escaped.
  */
 function ocwahello_svg_whatsapp( $class = 'ocwahello-btn-icon', $size = '22px' ) {
-	$style = $size ? ' style="width:' . esc_attr( $size ) . ';height:' . esc_attr( $size ) . ';display:inline-flex;align-items:center;flex-shrink:0"' : '';
-	return '<span class="' . esc_attr( $class ) . '"' . $style . ' aria-hidden="true">'
-		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">'
-		. OCWAHELLO_SVG_PATHS
-		. '</svg>'
-		. '</span>';
+	return ocwahello_icon_box( ocwahello_svg( 'yes' ), $class, $size );
 }
 
 /**

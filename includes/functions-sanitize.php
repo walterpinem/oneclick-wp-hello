@@ -224,6 +224,9 @@ function ocwahello_sanitize_setting( $key, $value ) {
 	if ( 'sc_icon_size' === $key || 'share_icon_size' === $key ) {
 		return absint( $value ) ? max( 10, min( 64, absint( $value ) ) ) : 0;
 	}
+	if ( 'sc_icon_image' === $key || 'share_icon_image' === $key ) {
+		return absint( $value );
+	}
 	if ( is_int( $default ) ) {
 		return ocwahello_sanitize_positive_int( $value );
 	}
@@ -263,6 +266,12 @@ function ocwahello_sanitize_setting( $key, $value ) {
 		case 'sc_border_radius':
 		case 'share_border_radius':
 			return ocwahello_sanitize_border_radius( $value );
+		case 'sc_icon':
+		case 'share_icon':
+			return in_array( $value, OCWAHELLO_Appearance::ICONS[ $key ], true ) ? $value : $default;
+		case 'sc_icon_position':
+		case 'share_icon_position':
+			return 'after' === $value ? 'after' : 'before';
 		case 'btn_pulse':
 			return ocwahello_sanitize_pulse( $value );
 		case 'teaser_trigger':

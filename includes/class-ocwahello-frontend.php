@@ -198,6 +198,10 @@ class OCWAHELLO_Frontend {
 			}
 		}
 
+		$made = $saved ?: OCWAHELLO_Buttons::blank();
+		$icon = $atts['icon'] ?: $made['icon'];
+		$icon = '' === $label || 'no' !== $icon ? OCWAHELLO_Buttons::icon( array( 'icon' => $icon ) + $made ) : '';
+
 		ob_start();
 		?>
 		<div class="ocwahello-shortcode-wrap<?php echo 'full' === $align ? ' ocwahello-shortcode-wrap--full' : ''; ?>"<?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>
@@ -234,10 +238,7 @@ class OCWAHELLO_Frontend {
 				aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
 				<?php endif; ?>
 			><?php
-			if ( '' === $label || 'no' !== $atts['icon'] ) {
-				echo $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::button_icon( $saved['size'], $saved['icon_size'] ) : OCWAHELLO_Appearance::button_icon( $this->settings->get( 'sc_size' ), $this->settings->get( 'sc_icon_size' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
-			}
-			echo esc_html( $label );
+			echo 'after' === $made['icon_position'] ? esc_html( $label ) . $icon : $icon . esc_html( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button_icon().
 			echo $list ? '</button>' : '</a>';
 			?>
 

@@ -201,6 +201,8 @@ class OCWAHELLO_Share {
 			$wrapper_class .= ' ' . $extra_class;
 		}
 		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
+		$icon       = $this->settings->get( 'share_icon' );
+		$icon       = 'no' === $icon ? '' : OCWAHELLO_Appearance::button_icon( $this->settings->get( 'share_size' ), $this->settings->get( 'share_icon_size' ), $icon, $this->settings->get( 'share_icon_image' ) );
 
 		ob_start();
 		?>
@@ -211,8 +213,7 @@ class OCWAHELLO_Share {
 			   data-ocwahello-phone=""
 			   <?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 			>
-				<?php echo OCWAHELLO_Appearance::button_icon( $this->settings->get( 'share_size' ), $this->settings->get( 'share_icon_size' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
-				<?php echo esc_html( $button_text ); ?>
+				<?php echo 'after' === $this->settings->get( 'share_icon_position' ) ? esc_html( $button_text ) . $icon : $icon . esc_html( $button_text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button_icon(). ?>
 			</a>
 		</div>
 		<?php

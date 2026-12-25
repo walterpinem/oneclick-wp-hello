@@ -37,8 +37,10 @@
 	var set     = window.ocwahelloSCBuilder;
 	var wrap    = form.querySelector( '.owh-builder__side .owh-preview' );
 	var button  = wrap.querySelector( '.owh-preview__button' );
-	var icon    = button.children[ 0 ];
-	var label   = button.children[ 1 ];
+	var icon    = button.querySelector( '.ocwahello-btn-icon' );
+	var label   = button.querySelector( '.owh-preview__text' );
+	var tiles   = form.querySelector( '.owh-icons' );
+	var image   = form.querySelector( '.owh-image img' );
 	var list    = form.querySelector( '.owh-preview__list' );
 	var consent = form.querySelector( '.owh-preview__consent' ); // Only there when the privacy notice is on.
 
@@ -50,11 +52,12 @@
 		var who   = field( 'who' ).value;
 		var align = field( 'align' ).value || set.align;
 		var look  = own ? {} : set.look;
+		var name  = field( 'icon' ).value;
 		var count = 0;
 		var px;
 
 		if ( own ) {
-			[ 'bg_color', 'text_color', 'hover_color', 'size', 'icon_size', 'border_radius' ].forEach( function( key ) { look[ key ] = field( key ).value; } );
+			[ 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius' ].forEach( function( key ) { look[ key ] = field( key ).value; } );
 			look.shadow = field( 'shadow' ).checked;
 		}
 		[ wrap, list ].forEach( function( el ) {
@@ -73,8 +76,11 @@
 		button.className   = 'owh-preview__button ' + ( text ? 'gdpr_wa_button_input' : 'shortcode_wa_button_nt' );
 		label.textContent  = text;
 		label.hidden       = ! text;
-		icon.hidden        = text && ! field( 'icon' ).checked;
-		px                 = parseInt( look.icon_size, 10 );
+		icon.hidden        = text && 'no' === name;
+		// The picture is that of the chosen tile. Without one it is WhatsApp's, as on the site.
+		icon.replaceChildren( ( 'image' === name && image.getAttribute( 'src' ) ? image : tiles.querySelector( '[value="' + ( 'no' === name || 'image' === name ? 'yes' : name ) + '"] + svg' ) ).cloneNode( true ) );
+		button.insertBefore( icon, 'after' === field( 'icon_position' ).value ? null : label );
+		px                 = parseInt( field( 'icon_size' ).value || ( own ? 0 : set.iconSize ), 10 );
 		icon.style.width   = icon.style.height = ( px ? Math.max( 10, Math.min( 64, px ) ) : set.sizes[ look.size ].sc_icon ) + 'px';
 		[ wrap, list ].forEach( function( el ) {
 			el.style.textAlign = 'full' === align ? '' : align;
@@ -83,7 +89,6 @@
 
 		form.querySelectorAll( '[data-owh-who]' ).forEach( function( part ) { part.hidden = part.getAttribute( 'data-owh-who' ) !== who; } );
 		[ 'colors', 'size', 'corners', 'shadow' ].forEach( function( row ) { document.getElementById( 'owh-own-' + row ).style.display = own ? '' : 'none'; } );
-		document.getElementById( 'owh-own-icon-size' ).style.display = own && ! icon.hidden ? '' : 'none';
 
 		list.querySelectorAll( '[data-owh-agent]' ).forEach( function( item ) {
 			var tick = form.querySelector( '.owh-people input[value="' + item.getAttribute( 'data-owh-agent' ) + '"]' );

@@ -43,7 +43,7 @@ Then open **WP Hello** in the menu, type your number with the country code on th
 | `text` | Text on the button. Empty (`text=""`) shows only the icon |
 | `message` | Message that is already typed when WhatsApp opens |
 | `align` | `left`, `center`, `right`, or `full` for a button as wide as the text |
-| `icon` | `no` hides the icon |
+| `icon` | `no` hides the icon. `yes` (WhatsApp), `chat`, `phone`, `send` or `support` shows that one |
 | `target` | `_blank` opens a new tab, `_self` the same one |
 
 | `[wa-hello-share]` | What it does |
@@ -67,6 +67,7 @@ Messages can hold `{page_title}`, `{page_url}`, `{site_name}`, `{site_url}`, `{s
 - Only administrators can open or save the settings. An imported file can only set options that the plugin knows.
 - `wpml-config.xml` tells WPML and Polylang which texts and numbers can differ per language.
 - The QR code is drawn in the browser by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), bundled in `assets/js/vendor/`.
+- The icons other than WhatsApp's come from [Bootstrap Icons](https://icons.getbootstrap.com) (MIT), in `includes/functions-svg.php`.
 - Make the translation template with `wp i18n make-pot . languages/oneclick-whatsapp-hello.pot --domain=oneclick-whatsapp-hello`.
 
 ## Translations

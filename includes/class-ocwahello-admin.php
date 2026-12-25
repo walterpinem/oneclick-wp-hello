@@ -36,9 +36,9 @@ class OCWAHELLO_Admin {
 		'availability'    => array( 'availability_enable', 'availability_timezone', 'availability_hours_enable', 'availability_days', 'availability_open', 'availability_close', 'availability_offline_behavior', 'availability_offline_message', 'availability_status_dot' ),
 		'display_rules'   => array( 'display_mode', 'display_post_types', 'display_specific_ids', 'display_on_homepage', 'display_on_archives' ),
 		'appearance'      => array(
-			'sc_bg_color', 'sc_text_color', 'sc_hover_color', 'sc_size', 'sc_icon_size', 'sc_border_radius', 'sc_shadow',
+			'sc_bg_color', 'sc_text_color', 'sc_hover_color', 'sc_size', 'sc_border_radius', 'sc_shadow', 'sc_icon', 'sc_icon_image', 'sc_icon_position', 'sc_icon_size',
 			'btn_bg_color', 'btn_text_color', 'btn_hover_color', 'btn_size', 'btn_shadow', 'btn_pulse', 'btn_pulse_seconds', 'tooltip_bg_color', 'tooltip_text_color',
-			'share_bg_color', 'share_text_color', 'share_hover_color', 'share_size', 'share_icon_size', 'share_border_radius', 'share_shadow',
+			'share_bg_color', 'share_text_color', 'share_hover_color', 'share_size', 'share_border_radius', 'share_shadow', 'share_icon', 'share_icon_image', 'share_icon_position', 'share_icon_size',
 		),
 		'analytics'       => array(
 			'analytics_enable', 'analytics_dashboard_widget',
@@ -97,11 +97,12 @@ class OCWAHELLO_Admin {
 		if ( 'button_config' === $tab ) {
 			$enqueue( 'ocwahello-admin-sc-builder', 'admin-shortcode-builder.js' );
 			wp_localize_script( 'ocwahello-admin-sc-builder', 'ocwahelloSCBuilder', array(
-				'look'    => OCWAHELLO_Buttons::blank(),
-				'align'   => $this->settings->get( 'shortcode_align' ),
-				'sizes'   => OCWAHELLO_Appearance::SIZE_MAP,
-				'corners' => OCWAHELLO_Appearance::RADIUS_MAP,
-				'shadow'  => OCWAHELLO_Appearance::SHADOW,
+				'look'     => OCWAHELLO_Buttons::blank(),
+				'iconSize' => $this->settings->get( 'sc_icon_size' ),
+				'align'    => $this->settings->get( 'shortcode_align' ),
+				'sizes'    => OCWAHELLO_Appearance::SIZE_MAP,
+				'corners'  => OCWAHELLO_Appearance::RADIUS_MAP,
+				'shadow'   => OCWAHELLO_Appearance::SHADOW,
 			) );
 			// The previews are the real button and list, in the styles of the site.
 			wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
@@ -124,6 +125,15 @@ class OCWAHELLO_Admin {
 
 		if ( 'appearance' === $tab ) {
 			$enqueue( 'ocwahello-admin-appearance', 'admin-appearance.js' );
+		}
+
+		if ( 'appearance' === $tab || $this->open_button() ) {
+			wp_enqueue_media();
+			$enqueue( 'ocwahello-admin-icon', 'admin-icon.js' );
+			wp_localize_script( 'ocwahello-admin-icon', 'ocwahelloIcon', array(
+				'title' => __( 'Choose an image', 'oneclick-whatsapp-hello' ),
+				'use'   => __( 'Use this image', 'oneclick-whatsapp-hello' ),
+			) );
 		}
 
 		if ( 'analytics' === $tab ) {
@@ -839,18 +849,63 @@ class OCWAHELLO_Admin {
 	}
 
 	/**
-	 * The size of the icon on a button. Empty: it goes with the size of the button.
+	 * The icon of a button: which one, an image of one's own, its place and its size. admin-icon.js shows the rows that count.
 	 *
-	 * @param string $key   Setting key.
-	 * @param string $id    Optional id of the row.
-	 * @param bool   $shown False hides the row until a script shows it.
+	 * @param string $key Setting key of the icon. Those of the other rows start with it.
 	 */
-	private function icon_size_row( $key, $id = '', $shown = true ) {
-		$this->row_open( __( 'Icon size', 'oneclick-whatsapp-hello' ), self::field( $key ), $id, $shown );
+	private function icon_rows( $key ) {
+		$names = array(
+			'no'      => __( 'None', 'oneclick-whatsapp-hello' ),
+			'yes'     => 'WhatsApp',
+			'chat'    => __( 'Chat', 'oneclick-whatsapp-hello' ),
+			'phone'   => __( 'Phone', 'oneclick-whatsapp-hello' ),
+			'share'   => __( 'Share', 'oneclick-whatsapp-hello' ),
+			'send'    => __( 'Send', 'oneclick-whatsapp-hello' ),
+			'support' => __( 'Support', 'oneclick-whatsapp-hello' ),
+			'image'   => __( 'Your image', 'oneclick-whatsapp-hello' ),
+		);
+		$icons = array_intersect_key( $names, array_flip( OCWAHELLO_Appearance::ICONS[ $key ] ?? OCWAHELLO_Appearance::ICONS['sc_icon'] ) );
+		$icon  = $this->value( $key );
+		$url   = wp_get_attachment_image_url( $this->value( $key . '_image' ), 'medium' );
+		$bare  = self::$button && '' === self::$button['text']; // Then there is always an icon, and nothing to put it before or after.
+
+		$this->row_open( __( 'Icon', 'oneclick-whatsapp-hello' ) );
+		echo '<fieldset class="owh-icons" data-owh-icon="owh-' . esc_attr( $key ) . '"><legend class="screen-reader-text">' . esc_html__( 'Icon', 'oneclick-whatsapp-hello' ) . '</legend>';
+		foreach ( $icons as $value => $name ) {
+			printf(
+				'<label><input type="radio" name="%1$s" value="%2$s"%3$s>%4$s<span>%5$s</span></label>',
+				esc_attr( self::field( $key ) ),
+				esc_attr( $value ),
+				checked( $icon, $value, false ),
+				ocwahello_svg( $value ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
+				esc_html( $name )
+			);
+		}
+		echo '</fieldset>';
+		$this->row_close( __( 'It takes the color of the text. Visitors know the WhatsApp icon best.', 'oneclick-whatsapp-hello' ) );
+
+		$this->row_open( $names['image'], '', "owh-$key-image", 'image' === $icon );
+		?>
+		<div class="owh-image">
+			<span class="owh-image__view"><img alt="" <?php echo $url ? 'src="' . esc_url( $url ) . '"' : 'style="display:none"'; ?>><?php echo ocwahello_svg( 'image' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?></span>
+			<input type="hidden" name="<?php echo esc_attr( self::field( $key . '_image' ) ); ?>" value="<?php echo (int) $this->value( $key . '_image' ); ?>">
+			<button type="button" class="owh-button-secondary owh-image__choose"><?php esc_html_e( 'Choose image', 'oneclick-whatsapp-hello' ); ?></button>
+			<button type="button" class="owh-button-secondary owh-button--danger owh-image__remove"<?php echo $url ? '' : ' style="display:none"'; ?>><?php esc_html_e( 'Remove', 'oneclick-whatsapp-hello' ); ?></button>
+		</div>
+		<?php
+		$this->row_close( __( 'It keeps its own colors. A square PNG with a transparent background looks best.', 'oneclick-whatsapp-hello' ) );
+
+		$this->radio_row( $key . '_position', __( 'Icon position', 'oneclick-whatsapp-hello' ), array(
+			'before' => __( 'Before the text', 'oneclick-whatsapp-hello' ),
+			'after'  => __( 'After the text', 'oneclick-whatsapp-hello' ),
+		), true, '', "owh-$key-position", 'no' !== $icon && ! $bare );
+
+		$size = self::field( $key . '_size' );
+		$this->row_open( __( 'Icon size', 'oneclick-whatsapp-hello' ), $size, "owh-$key-size", 'no' !== $icon || $bare );
 		printf(
 			'<input type="number" id="%1$s" name="%1$s" min="10" max="64" value="%2$s" placeholder="%3$s">',
-			esc_attr( self::field( $key ) ),
-			esc_attr( $this->value( $key ) ?: '' ),
+			esc_attr( $size ),
+			esc_attr( $this->value( $key . '_size' ) ?: '' ),
 			esc_attr__( 'Automatic', 'oneclick-whatsapp-hello' )
 		);
 		$this->row_close( __( 'In pixels, from 10 to 64. Leave empty and the icon follows the size of the button.', 'oneclick-whatsapp-hello' ) );
@@ -1189,14 +1244,14 @@ class OCWAHELLO_Admin {
 	 * @param array<string,mixed> $button Button.
 	 */
 	private function render_button_preview( array $button ) {
-		$look = 'own' === $button['look'] ? $button : OCWAHELLO_Buttons::blank();
+		$bare = '' === $button['text'];
+		$icon = str_replace( '<span ', '<span ' . ( 'no' === $button['icon'] && ! $bare ? 'hidden ' : '' ), OCWAHELLO_Buttons::icon( $button ) );
+		$text = '<span class="owh-preview__text"' . ( $bare ? ' hidden' : '' ) . '>' . esc_html( $button['text'] ) . '</span>';
 		printf(
-			'<div class="ocwahello-shortcode-wrap owh-preview" style="%1$s"><span class="owh-preview__button %2$s">%3$s<span%4$s>%5$s</span></span></div>',
-			esc_attr( OCWAHELLO_Appearance::custom_properties( $look ) ),
-			'' === $button['text'] ? 'shortcode_wa_button_nt' : 'gdpr_wa_button_input',
-			str_replace( '<span ', '<span ' . ( '' === $button['icon'] && '' !== $button['text'] ? 'hidden ' : '' ), OCWAHELLO_Appearance::button_icon( $look['size'], $look['icon_size'] ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-			'' === $button['text'] ? ' hidden' : '',
-			esc_html( $button['text'] )
+			'<div class="ocwahello-shortcode-wrap owh-preview" style="%1$s"><span class="owh-preview__button %2$s">%3$s</span></div>',
+			esc_attr( OCWAHELLO_Appearance::custom_properties( 'own' === $button['look'] ? $button : OCWAHELLO_Buttons::blank() ) ),
+			$bare ? 'shortcode_wa_button_nt' : 'gdpr_wa_button_input',
+			'after' === $button['icon_position'] ? $text . $icon : $icon . $text // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		);
 	}
 
@@ -1286,8 +1341,6 @@ class OCWAHELLO_Admin {
 			$this->row_open( __( 'Shadow', 'oneclick-whatsapp-hello' ), self::field( 'shadow' ), 'owh-own-shadow', $own );
 			$this->render_switch( 'shadow', __( 'Show a shadow', 'oneclick-whatsapp-hello' ) );
 			$this->row_close();
-			$this->switch_row( 'icon', __( 'Icon', 'oneclick-whatsapp-hello' ), __( 'Show the WhatsApp icon', 'oneclick-whatsapp-hello' ) );
-			$this->icon_size_row( 'icon_size', 'owh-own-icon-size', $own );
 			$this->row_open( __( 'Alignment', 'oneclick-whatsapp-hello' ), self::field( 'align' ) );
 			echo '<select name="' . esc_attr( self::field( 'align' ) ) . '" id="' . esc_attr( self::field( 'align' ) ) . '">';
 			foreach ( array(
@@ -1301,6 +1354,12 @@ class OCWAHELLO_Admin {
 			}
 			echo '</select>';
 			$this->row_close();
+			$this->rows_close();
+			$this->card_close();
+
+			$this->card_open( 'smiley', __( 'Icon', 'oneclick-whatsapp-hello' ) );
+			$this->rows_open();
+			$this->icon_rows( 'icon' );
 			$this->rows_close();
 			$this->card_close();
 
@@ -1936,9 +1995,9 @@ class OCWAHELLO_Admin {
 		$this->rows_open();
 		$colors( 'sc' );
 		$this->radio_row( 'sc_size', $size, $sizes, true );
-		$this->icon_size_row( 'sc_icon_size' );
 		$this->radio_row( 'sc_border_radius', $corner, $radii, true );
 		$this->switch_row( 'sc_shadow', $shadow, $show );
+		$this->icon_rows( 'sc_icon' );
 		$this->rows_close();
 		$this->card_close();
 		$this->section_close();
@@ -1970,9 +2029,9 @@ class OCWAHELLO_Admin {
 		$this->rows_open();
 		$colors( 'share' );
 		$this->radio_row( 'share_size', $size, $sizes, true );
-		$this->icon_size_row( 'share_icon_size' );
 		$this->radio_row( 'share_border_radius', $corner, $radii, true );
 		$this->switch_row( 'share_shadow', $shadow, $show );
+		$this->icon_rows( 'share_icon' );
 		$this->rows_close();
 		$this->card_close();
 		$this->section_close();
