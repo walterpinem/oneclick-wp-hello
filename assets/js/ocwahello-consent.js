@@ -1,7 +1,7 @@
 /**
  * OneClick WP Hello: consent box of the shortcode button.
  *
- * The button has no link until the visitor ticks the box beside it.
+ * The button has no link until the visitor ticks the box beside it, and one with a list of agents stays closed.
  *
  * @package OneClick_WP_Hello
  */
@@ -11,9 +11,11 @@ document.addEventListener( 'change', function ( e ) {
 	if ( ! e.target.classList.contains( 'ocwahello-gdpr-checkbox' ) ) {
 		return;
 	}
-	var link = e.target.closest( '.ocwahello-shortcode-wrap' ).querySelector( 'a' );
+	var link = e.target.closest( '.ocwahello-shortcode-wrap' ).querySelector( '.ocwahello-agents-trigger, a' );
 	if ( e.target.checked ) {
-		link.href = link.getAttribute( 'data-ocwahello-href' );
+		if ( link.hasAttribute( 'data-ocwahello-href' ) ) {
+			link.href = link.getAttribute( 'data-ocwahello-href' );
+		}
 		link.removeAttribute( 'aria-disabled' );
 	} else {
 		link.removeAttribute( 'href' );

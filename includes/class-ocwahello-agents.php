@@ -129,7 +129,7 @@ class OCWAHELLO_Agents {
 	}
 
 	/**
-	 * Active agents to choose from, in the Shortcode Builder and the contact block.
+	 * Active agents to choose from in the contact block.
 	 *
 	 * @return array<int,array{value:string,label:string}> Value: the number for the shortcode's agent="".
 	 */
@@ -280,17 +280,17 @@ class OCWAHELLO_Agents {
 		if ( empty( $active_agents ) ) {
 			return;
 		}
+		foreach ( $active_agents as $i => $agent ) {
+			$active_agents[ $i ]['message'] = ! empty( $agent['message'] ) ? $agent['message'] : $settings->get( 'floating_message' );
+		}
 
 		$position_css     = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
-		$target_attr      = ocwahello_target_attr( $target );
 		$popup_side_class = ( 'left' === $position ) ? 'ocwahello-popup--left' : 'ocwahello-popup--right';
 
 		// Style templates.
 		$btn_style        = ocwahello_sanitize_floating_btn_style( $settings->get( 'floating_button_style', 'circle' ) );
 		$btn_label        = $settings->get( 'floating_button_label', '' );
 		$btn_extra_class  = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
-		$popup_style       = ocwahello_sanitize_popup_style( $settings->get( 'popup_style', 'classic' ) );
-		$popup_style_class = ( 'classic' !== $popup_style ) ? ' ocwahello-popup--style-' . $popup_style : '';
 
 		// Tooltip — disabled for pill style (label text serves the same purpose).
 		$tooltip_enabled  = $settings->get( 'floating_tooltip_enable' );
@@ -317,13 +317,35 @@ class OCWAHELLO_Agents {
 				<?php OCWAHELLO_Frontend::render_tooltip( $tooltip_text, $position ); ?>
 			<?php endif; ?>
 
-			<?php /* Agent selection popup */ ?>
-			<div class="ocwahello-agents-popup <?php echo esc_attr( $popup_side_class . $popup_style_class ); ?>"
-			     id="ocwahello-agents-popup"
+			<?php self::render_list( $active_agents, 'ocwahello-agents-popup', $popup_side_class, $target, $position_css ); ?>
+
+		</div>
+		<?php
+	}
+
+	/**
+	 * Render the list to pick an agent from. Its button stands right before it.
+	 *
+	 * @param array<int,array<string,mixed>> $agents Place among the active agents => agent, with the message to use.
+	 * @param string                         $id     Id of the list.
+	 * @param string                         $class  Class for its place on the page.
+	 * @param string                         $target '_blank' or '_self'.
+	 * @param string                         $style  Optional inline styles.
+	 */
+	public static function render_list( array $agents, $id, $class, $target, $style = '' ) {
+		$settings    = OCWAHELLO_Settings::get_instance();
+		$target_attr = ocwahello_target_attr( $target );
+		$look        = ocwahello_sanitize_popup_style( $settings->get( 'popup_style', 'classic' ) );
+		if ( 'classic' !== $look ) {
+			$class .= ' ocwahello-popup--style-' . $look;
+		}
+		?>
+			<div class="ocwahello-agents-popup <?php echo esc_attr( $class ); ?>"
+			     id="<?php echo esc_attr( $id ); ?>"
 			     role="dialog"
 			     aria-label="<?php esc_attr_e( 'Select a contact', 'oneclick-whatsapp-hello' ); ?>"
 			     aria-hidden="true"
-			     style="<?php echo esc_attr( $position_css ); ?>">
+			     style="<?php echo esc_attr( $style ); ?>">
 
 				<div class="ocwahello-popup-header">
 					<span><?php esc_html_e( 'Chat with us', 'oneclick-whatsapp-hello' ); ?></span>
@@ -333,10 +355,8 @@ class OCWAHELLO_Agents {
 				</div>
 
 				<ul class="ocwahello-agents-list" role="list">
-					<?php foreach ( $active_agents as $i => $agent ) :
-						$message = ! empty( $agent['message'] )
-							? $agent['message']
-							: $settings->get( 'floating_message' );
+					<?php foreach ( $agents as $i => $agent ) :
+						$message = $agent['message'];
 						$name    = $agent['name'] ?: '+' . $agent['phone'];
 						?>
 						<li class="ocwahello-agent-item"
@@ -374,8 +394,6 @@ class OCWAHELLO_Agents {
 					<?php endforeach; ?>
 				</ul>
 			</div>
-
-		</div>
 		<?php
 	}
 }

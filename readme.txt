@@ -20,8 +20,8 @@ It is free. There is no paid version.
 ### Contact button
 
 * Add it with the shortcode `[wa-hello]` or the WhatsApp Contact Button block.
-* The Shortcode Builder writes the shortcode for you and shows a preview.
-* Every button can have its own number or agent, text, message and alignment.
+* Make as many buttons as you like in the Shortcode Builder, with a live preview. Each has its own text, message, colors, size and alignment, and a short code such as `[wa-hello button="1"]`. Change a button once and it changes on every page.
+* Each button knows who answers: your main number, another number, one agent, or a list of agents to pick from.
 * The message is already typed when WhatsApp opens. The visitor can still change it.
 * Show it on phones only, if you like.
 * Ask for consent first: a tick box with a link to your privacy policy.
@@ -108,11 +108,11 @@ With the country code and without a 0 or + in front. An Indonesian number such a
 
 = How do I show the contact button? =
 
-Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. The Shortcode Builder on the **Button & Shortcode** tab writes it for you.
+Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. For a button with its own look, or one that you use on several pages, make it in the Shortcode Builder on the **Button & Shortcode** tab and put its shortcode in your pages.
 
 = How do I make a button for one agent? =
 
-Choose the agent in the block or in the Shortcode Builder. As a shortcode it looks like `[wa-hello agent="2"]`: the second agent on the **Agents** tab.
+Choose the agent in the block or for a button in the Shortcode Builder. As a shortcode it looks like `[wa-hello agent="2"]`: the second agent on the **Agents** tab. For a button that lets visitors pick from several agents, tick those agents in the Shortcode Builder.
 
 = Can I show the button on phones only? =
 
@@ -182,7 +182,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * Number check while you type, with a test link and a QR code.
 * Opening hours for the whole site.
 * The blocks show the real button in the editor and have all options: agent, number, text, message and alignment.
-* Alignment in the Shortcode Builder.
+* Saved buttons in the Shortcode Builder: each has its own text, message, look, people and behavior outside working hours. Change one and it changes on every page. You can also choose them in the block, and the click report shows each by name.
 * A question before you leave a tab with unsaved changes.
 * Agents can be moved with the arrow keys and with a finger.
 * Texts and numbers per language with WPML and Polylang.

@@ -5,9 +5,9 @@
  * to the REST API, and optionally fires GA4 / Facebook Pixel custom events.
  *
  * Button types tracked:
- *   shortcode — [wa-hello] shortcode button (all variants)
+ *   shortcode — [wa-hello] shortcode button (all variants, also a saved button with a list of agents)
  *   floating  — floating button in single-agent or no-agent mode
- *   agent     — agent link inside the multi-agent popup
+ *   agent     — agent link in the list of the floating button
  *   share     — share button
  *
  * Reads config from window.ocwahelloAnalytics (set by PHP via wp_localize_script):
@@ -32,10 +32,13 @@
 	// REST tracking
 	// -----------------------------------------------------------------------
 
-	function track( type, agentName ) {
+	function track( type, agentName, button ) {
 		if ( ! cfg.restUrl ) return;
 
 		var body = { type: type, post: cfg.post };
+		if ( button ) {
+			body.button = button;
+		}
 		if ( agentName ) {
 			body.agent = agentName;
 		}
@@ -99,11 +102,12 @@
 		var link = e.target.closest && e.target.closest( 'a[href*="wa.me/"]' );
 		if ( ! link || ( 'auxclick' === e.type && 1 !== e.button ) ) { return; }
 
-		var type = Object.keys( types ).filter( function ( key ) { return link.matches( types[ key ] ); } )[ 0 ];
+		var saved = link.closest( '[data-ocwahello-button]' );
+		var type  = saved ? 'shortcode' : Object.keys( types ).filter( function ( key ) { return link.matches( types[ key ] ); } )[ 0 ];
 		if ( ! type ) { return; } // Not one of this plugin's buttons.
 
 		var agent = link.getAttribute( 'data-ocwahello-agent' ) || '';
-		track( type, agent );
+		track( type, agent, saved && saved.getAttribute( 'data-ocwahello-button' ) );
 		fireGA4( type, window.location.href, agent );
 		firePixel( type, agent );
 	}

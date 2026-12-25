@@ -22,6 +22,15 @@
 				<key name="message" />
 			</key>
 		</key>
+		<key name="ocwahello_buttons">
+			<key name="items">
+				<key name="*">
+					<key name="text" />
+					<key name="message" />
+					<key name="phone" />
+				</key>
+			</key>
+		</key>
 	</admin-texts>
 	<shortcodes>
 		<shortcode>

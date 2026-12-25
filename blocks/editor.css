@@ -2,6 +2,7 @@
 
 /* A click selects the block instead of opening WhatsApp. */
 .wp-block-oneclick-wp-hello-wa-hello-contact a,
+.wp-block-oneclick-wp-hello-wa-hello-contact button,
 .wp-block-oneclick-wp-hello-wa-hello-share a {
 	pointer-events: none;
 }

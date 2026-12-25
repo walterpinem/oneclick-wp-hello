@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OneClick WP Hello 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oneclick-whatsapp-hello\n"
-"POT-Creation-Date: 2026-12-25T15:29:05+00:00\n"
+"POT-Creation-Date: 2026-12-25T16:45:12+00:00\n"
 "PO-Revision-Date: 2026-12-25 12:00+0700\n"
 "Last-Translator: Walter Pinem\n"
 "Language-Team: Indonesian\n"
@@ -38,1478 +38,1663 @@ msgstr "Walter Pinem"
 msgid "https://walterpinem.me/"
 msgstr "https://walterpinem.me/"
 
-#: includes/class-ocwahello-admin.php:94
-#: includes/class-ocwahello-agents.php:305
-#: includes/class-ocwahello-frontend.php:179
-#: includes/class-ocwahello-frontend.php:258
-msgid "Chat on WhatsApp"
-msgstr "Chat di WhatsApp"
-
-#: includes/class-ocwahello-admin.php:106
+#: includes/class-ocwahello-admin.php:119
 msgid "Select Agent Photo"
 msgstr "Pilih Foto Agen"
 
-#: includes/class-ocwahello-admin.php:107
+#: includes/class-ocwahello-admin.php:120
 msgid "Use this image"
 msgstr "Gunakan gambar ini"
 
-#: includes/class-ocwahello-admin.php:129
+#: includes/class-ocwahello-admin.php:142
 msgid "Type only the number, no letters or links."
 msgstr "Ketik angkanya saja, tanpa huruf atau link."
 
-#: includes/class-ocwahello-admin.php:130
+#: includes/class-ocwahello-admin.php:143
 msgid "Start with the country code instead of 0. For Indonesia, 0812... becomes 62812..."
 msgstr "Awali dengan kode negara, bukan 0. Untuk Indonesia, 0812... menjadi 62812..."
 
-#: includes/class-ocwahello-admin.php:131
+#: includes/class-ocwahello-admin.php:144
 msgid "Too short. Does it have the country code in front?"
 msgstr "Terlalu pendek. Sudah ada kode negara di depannya?"
 
-#: includes/class-ocwahello-admin.php:132
+#: includes/class-ocwahello-admin.php:145
 msgid "Too long. A number has at most 15 digits, country code included."
 msgstr "Terlalu panjang. Satu nomor maksimal 15 digit, termasuk kode negara."
 
-#: includes/class-ocwahello-admin.php:133
+#: includes/class-ocwahello-admin.php:146
 msgid "Test"
 msgstr "Tes"
 
-#: includes/class-ocwahello-admin.php:134
+#: includes/class-ocwahello-admin.php:147
 msgid "QR code of the link"
 msgstr "Kode QR untuk link"
 
-#: includes/class-ocwahello-admin.php:135
+#: includes/class-ocwahello-admin.php:148
 msgid "Scan it to test the number with your phone."
 msgstr "Pindai untuk mengetes nomor ini dengan ponsel Anda."
 
-#: includes/class-ocwahello-admin.php:156
+#: includes/class-ocwahello-admin.php:169
 msgid "Title of the page"
 msgstr "Judul halaman"
 
-#: includes/class-ocwahello-admin.php:157
+#: includes/class-ocwahello-admin.php:170
 msgid "Address of the page"
 msgstr "Alamat halaman"
 
-#: includes/class-ocwahello-admin.php:158
+#: includes/class-ocwahello-admin.php:171
 msgid "Site title from the General settings"
 msgstr "Judul situs dari pengaturan Umum"
 
-#: includes/class-ocwahello-admin.php:159
+#: includes/class-ocwahello-admin.php:172
 msgid "Address of the homepage"
 msgstr "Alamat beranda"
 
-#: includes/class-ocwahello-admin.php:160
+#: includes/class-ocwahello-admin.php:173
 msgid "Tagline from the General settings"
 msgstr "Slogan dari pengaturan Umum"
 
-#: includes/class-ocwahello-admin.php:161
+#: includes/class-ocwahello-admin.php:174
 msgid "Today's date, in the site's date format"
 msgstr "Tanggal hari ini, sesuai format tanggal situs"
 
-#: includes/class-ocwahello-admin.php:162
+#: includes/class-ocwahello-admin.php:175
 msgid "The time of the click, in the site's time format"
 msgstr "Waktu saat diklik, sesuai format waktu situs"
 
-#: includes/class-ocwahello-admin.php:163
+#: includes/class-ocwahello-admin.php:176
 msgid "Name of the author (single posts and pages only)"
 msgstr "Nama penulis (khusus pos dan halaman tunggal)"
 
-#: includes/class-ocwahello-admin.php:164
+#: includes/class-ocwahello-admin.php:177
 msgid "Date of publication (single posts and pages only)"
 msgstr "Tanggal terbit (khusus pos dan halaman tunggal)"
 
-#: includes/class-ocwahello-admin.php:165
+#: includes/class-ocwahello-admin.php:178
 msgid "Excerpt, or the first words of the text (single posts and pages only)"
 msgstr "Kutipan, atau kata-kata awal dari teks (khusus pos dan halaman tunggal)"
 
-#: includes/class-ocwahello-admin.php:166
+#: includes/class-ocwahello-admin.php:179
 msgid "First category (single posts only)"
 msgstr "Kategori pertama (khusus pos tunggal)"
 
-#: includes/class-ocwahello-admin.php:178
+#: includes/class-ocwahello-admin.php:191
 msgid "Insert:"
 msgstr "Sisipkan:"
 
-#: includes/class-ocwahello-admin.php:184
+#: includes/class-ocwahello-admin.php:197
 msgid "Yellow ones work on single posts and pages only."
 msgstr "Yang berwarna kuning hanya berfungsi di pos dan halaman tunggal."
 
-#: includes/class-ocwahello-admin.php:197
+#: includes/class-ocwahello-admin.php:210
 msgid "What each variable stands for"
 msgstr "Arti setiap variabel"
 
-#: includes/class-ocwahello-admin.php:201
+#: includes/class-ocwahello-admin.php:214
 msgid "Variable"
 msgstr "Variabel"
 
-#: includes/class-ocwahello-admin.php:202
+#: includes/class-ocwahello-admin.php:215
 msgid "Description"
 msgstr "Deskripsi"
 
-#: includes/class-ocwahello-admin.php:228
+#: includes/class-ocwahello-admin.php:241
 msgid "WP Hello Options"
 msgstr "Opsi WP Hello"
 
-#: includes/class-ocwahello-admin.php:229
+#: includes/class-ocwahello-admin.php:242
 msgid "WP Hello"
 msgstr "WP Hello"
 
-#: includes/class-ocwahello-admin.php:249
-#: includes/class-ocwahello-importexport.php:98
-#: includes/class-ocwahello-importexport.php:176
+#: includes/class-ocwahello-admin.php:262
+#: includes/class-ocwahello-importexport.php:99
+#: includes/class-ocwahello-importexport.php:182
 msgid "Security check failed."
 msgstr "Pemeriksaan keamanan gagal."
 
-#: includes/class-ocwahello-admin.php:252
-#: includes/class-ocwahello-importexport.php:101
-#: includes/class-ocwahello-importexport.php:179
+#: includes/class-ocwahello-admin.php:265
+#: includes/class-ocwahello-importexport.php:102
+#: includes/class-ocwahello-importexport.php:185
 msgid "Insufficient permissions."
 msgstr "Izin tidak mencukupi."
 
-#: includes/class-ocwahello-admin.php:370
+#. translators: %s: name of the button
+#: includes/class-ocwahello-admin.php:404
+#, php-format
+msgid "%s (copy)"
+msgstr "%s (salinan)"
+
+#: includes/class-ocwahello-admin.php:430
 msgid "Welcome"
 msgstr "Selamat Datang"
 
-#: includes/class-ocwahello-admin.php:371
+#: includes/class-ocwahello-admin.php:431
 msgid "Button & Shortcode"
 msgstr "Tombol & Shortcode"
 
-#: includes/class-ocwahello-admin.php:372
-#: includes/class-ocwahello-admin.php:408
-#: includes/class-ocwahello-admin.php:1057
-#: includes/class-ocwahello-admin.php:1625
-#: includes/class-ocwahello-admin.php:1628
+#: includes/class-ocwahello-admin.php:432
+#: includes/class-ocwahello-admin.php:468
+#: includes/class-ocwahello-admin.php:1353
+#: includes/class-ocwahello-admin.php:1921
+#: includes/class-ocwahello-admin.php:1924
 msgid "Floating Button"
 msgstr "Tombol Mengambang"
 
-#: includes/class-ocwahello-admin.php:373
-#: includes/class-ocwahello-admin.php:1400
-#: includes/class-ocwahello-admin.php:1511
+#: includes/class-ocwahello-admin.php:433
+#: includes/class-ocwahello-admin.php:1210
+#: includes/class-ocwahello-admin.php:1220
+#: includes/class-ocwahello-admin.php:1696
+#: includes/class-ocwahello-admin.php:1807
 msgid "Agents"
 msgstr "Agen"
 
 #. translators: %s: link to the Availability tab
-#: includes/class-ocwahello-admin.php:374
-#: includes/class-ocwahello-admin.php:1489
-#: includes/class-ocwahello-admin.php:1508
+#: includes/class-ocwahello-admin.php:434
+#: includes/class-ocwahello-admin.php:1295
+#: includes/class-ocwahello-admin.php:1785
+#: includes/class-ocwahello-admin.php:1804
 msgid "Availability"
 msgstr "Ketersediaan"
 
-#: includes/class-ocwahello-admin.php:375
-#: includes/class-ocwahello-admin.php:1564
+#: includes/class-ocwahello-admin.php:435
+#: includes/class-ocwahello-admin.php:1860
 msgid "Display Rules"
 msgstr "Aturan Tampil"
 
-#: includes/class-ocwahello-admin.php:376
-#: includes/class-ocwahello-admin.php:1118
+#: includes/class-ocwahello-admin.php:436
+#: includes/class-ocwahello-admin.php:1414
 msgid "Appearance"
 msgstr "Tampilan"
 
-#: includes/class-ocwahello-admin.php:377
+#: includes/class-ocwahello-admin.php:437
 msgid "Analytics"
 msgstr "Analitik"
 
-#: includes/class-ocwahello-admin.php:378
+#: includes/class-ocwahello-admin.php:438
 msgid "Advanced"
 msgstr "Lanjutan"
 
-#: includes/class-ocwahello-admin.php:379
+#: includes/class-ocwahello-admin.php:439
 msgid "Support"
 msgstr "Dukungan"
 
-#: includes/class-ocwahello-admin.php:380
+#: includes/class-ocwahello-admin.php:440
 msgid "More Plugins"
 msgstr "Plugin Lainnya"
 
-#: includes/class-ocwahello-admin.php:395
-#: includes/class-ocwahello-admin.php:402
-#: includes/class-ocwahello-admin.php:938 blocks/wa-hello-contact/index.js:52
+#: includes/class-ocwahello-admin.php:455
+#: includes/class-ocwahello-admin.php:462
+#: includes/class-ocwahello-admin.php:1012 blocks/wa-hello-contact/index.js:57
 #: blocks/wa-hello-share/index.js:30
 msgid "Button"
 msgstr "Tombol"
 
-#: includes/class-ocwahello-admin.php:396
-#: includes/class-ocwahello-admin.php:907
-#: includes/class-ocwahello-admin.php:957
+#: includes/class-ocwahello-admin.php:456
+#: includes/class-ocwahello-admin.php:976
+#: includes/class-ocwahello-admin.php:1031
+#: includes/class-ocwahello-admin.php:1283
+#: includes/class-ocwahello-admin.php:1286
 msgid "Privacy notice"
 msgstr "Pemberitahuan privasi"
 
-#: includes/class-ocwahello-admin.php:397
-#: includes/class-ocwahello-admin.php:409
-#: includes/class-ocwahello-admin.php:1352
-#: includes/class-ocwahello-admin.php:1647
+#: includes/class-ocwahello-admin.php:457
+#: includes/class-ocwahello-admin.php:469
+#: includes/class-ocwahello-admin.php:1648
+#: includes/class-ocwahello-admin.php:1943
 msgid "Share Button"
 msgstr "Tombol Bagikan"
 
-#: includes/class-ocwahello-admin.php:398
-#: includes/class-ocwahello-admin.php:1379
+#: includes/class-ocwahello-admin.php:458
+#: includes/class-ocwahello-admin.php:1675
 msgid "Variables"
 msgstr "Variabel"
 
-#: includes/class-ocwahello-admin.php:399
-#: includes/class-ocwahello-admin.php:979
+#: includes/class-ocwahello-admin.php:459
 msgid "Shortcode Builder"
 msgstr "Pembuat Shortcode"
 
-#: includes/class-ocwahello-admin.php:403
-#: includes/class-ocwahello-admin.php:1089
+#: includes/class-ocwahello-admin.php:463
+#: includes/class-ocwahello-admin.php:1385
 msgid "Chat Teaser"
 msgstr "Sapaan Chat"
 
-#: includes/class-ocwahello-admin.php:404
-#: includes/class-ocwahello-admin.php:1115
+#: includes/class-ocwahello-admin.php:464
+#: includes/class-ocwahello-admin.php:1235
+#: includes/class-ocwahello-admin.php:1411
 msgid "Style"
 msgstr "Gaya"
 
-#: includes/class-ocwahello-admin.php:407
-#: includes/class-ocwahello-admin.php:1614
+#: includes/class-ocwahello-admin.php:467
+#: includes/class-ocwahello-admin.php:1910
 msgid "Shortcode Button"
 msgstr "Tombol Shortcode"
 
-#: includes/class-ocwahello-admin.php:412
+#: includes/class-ocwahello-admin.php:472
 msgid "Report"
 msgstr "Laporan"
 
-#: includes/class-ocwahello-admin.php:413 whatsapp-hello.php:327
+#: includes/class-ocwahello-admin.php:473 whatsapp-hello.php:335
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: includes/class-ocwahello-admin.php:414
-#: includes/class-ocwahello-admin.php:1697
+#: includes/class-ocwahello-admin.php:474
+#: includes/class-ocwahello-admin.php:1993
 msgid "Google Analytics 4"
 msgstr "Google Analytics 4"
 
-#: includes/class-ocwahello-admin.php:415
-#: includes/class-ocwahello-admin.php:1706
+#: includes/class-ocwahello-admin.php:475
+#: includes/class-ocwahello-admin.php:2002
 msgid "Facebook Pixel"
 msgstr "Facebook Pixel"
 
-#: includes/class-ocwahello-admin.php:462
+#: includes/class-ocwahello-admin.php:522
 msgid "You do not have sufficient permissions to access this page."
 msgstr "Anda tidak memiliki izin yang cukup untuk mengakses halaman ini."
 
-#: includes/class-ocwahello-admin.php:473
+#: includes/class-ocwahello-admin.php:533
 msgid "Let visitors start a WhatsApp chat with one click."
 msgstr "Pengunjung bisa memulai chat WhatsApp dengan satu klik."
 
-#: includes/class-ocwahello-admin.php:482
+#: includes/class-ocwahello-admin.php:542
 msgid "OneClick WP Hello settings"
 msgstr "Pengaturan OneClick WP Hello"
 
-#: includes/class-ocwahello-admin.php:535
+#: includes/class-ocwahello-admin.php:595
 msgid "Settings saved."
 msgstr "Pengaturan disimpan."
 
-#: includes/class-ocwahello-admin.php:536
-msgid "Settings and agents imported."
-msgstr "Pengaturan dan agen diimpor."
+#: includes/class-ocwahello-admin.php:596
+msgid "Settings, agents and saved buttons imported."
+msgstr "Pengaturan, agen, dan tombol tersimpan diimpor."
 
-#: includes/class-ocwahello-admin.php:537
-msgid "All settings are back to their defaults and all agents are removed."
-msgstr "Semua pengaturan kembali ke bawaan dan semua agen dihapus."
+#: includes/class-ocwahello-admin.php:597
+msgid "All settings are back to their defaults. All agents and saved buttons are removed."
+msgstr "Semua pengaturan kembali ke bawaan. Semua agen dan tombol tersimpan dihapus."
 
-#: includes/class-ocwahello-admin.php:538
+#: includes/class-ocwahello-admin.php:598
 msgid "Click counts reset."
 msgstr "Jumlah klik diatur ulang."
 
 #: includes/class-ocwahello-admin.php:599
+msgid "Button deleted."
+msgstr "Tombol dihapus."
+
+#: includes/class-ocwahello-admin.php:600
+msgid "This is the copy. Give it a name of its own."
+msgstr "Ini salinannya. Beri nama sendiri."
+
+#: includes/class-ocwahello-admin.php:661
 msgid "Save Changes"
 msgstr "Simpan Perubahan"
 
-#: includes/class-ocwahello-admin.php:787
-#: includes/class-ocwahello-admin.php:1010
+#: includes/class-ocwahello-admin.php:856
+#: includes/class-ocwahello-admin.php:1264
 msgid "Alignment"
 msgstr "Perataan"
 
-#: includes/class-ocwahello-admin.php:788
+#: includes/class-ocwahello-admin.php:857
 msgid "The theme's own"
 msgstr "Bawaan tema"
 
-#: includes/class-ocwahello-admin.php:789
-#: includes/class-ocwahello-admin.php:1013
-#: includes/class-ocwahello-admin.php:1075
+#: includes/class-ocwahello-admin.php:858
+#: includes/class-ocwahello-admin.php:1268
+#: includes/class-ocwahello-admin.php:1371
 msgid "Left"
 msgstr "Kiri"
 
-#: includes/class-ocwahello-admin.php:790
-#: includes/class-ocwahello-admin.php:1014
+#: includes/class-ocwahello-admin.php:859
+#: includes/class-ocwahello-admin.php:1269
 msgid "Center"
 msgstr "Tengah"
 
-#: includes/class-ocwahello-admin.php:791
-#: includes/class-ocwahello-admin.php:1015
-#: includes/class-ocwahello-admin.php:1076
+#: includes/class-ocwahello-admin.php:860
+#: includes/class-ocwahello-admin.php:1270
+#: includes/class-ocwahello-admin.php:1372
 msgid "Right"
 msgstr "Kanan"
 
-#: includes/class-ocwahello-admin.php:835
-#: includes/class-ocwahello-admin.php:1718
-#: includes/class-ocwahello-admin.php:1763
+#: includes/class-ocwahello-admin.php:904
+#: includes/class-ocwahello-admin.php:2014
+#: includes/class-ocwahello-admin.php:2059
 msgid "Reset"
 msgstr "Atur ulang"
 
-#: includes/class-ocwahello-admin.php:851
+#: includes/class-ocwahello-admin.php:920
 msgid "Days"
 msgstr "Hari"
 
-#: includes/class-ocwahello-admin.php:866
+#: includes/class-ocwahello-admin.php:935
 msgid "Opens at"
 msgstr "Buka pukul"
 
-#: includes/class-ocwahello-admin.php:869
+#: includes/class-ocwahello-admin.php:938
 msgid "Closes at"
 msgstr "Tutup pukul"
 
-#: includes/class-ocwahello-admin.php:873
+#: includes/class-ocwahello-admin.php:942
 msgid "A closing time earlier than the opening time means the next day, such as 22:00 to 06:00. With no day ticked, it stays closed."
 msgstr "Jam tutup yang lebih awal daripada jam buka berarti keesokan harinya, misalnya 22:00 sampai 06:00. Jika tidak ada hari yang dicentang, statusnya selalu tutup."
 
-#: includes/class-ocwahello-admin.php:884
+#: includes/class-ocwahello-admin.php:953
 msgid "Turn every visitor into a WhatsApp conversation"
 msgstr "Ubah setiap pengunjung menjadi percakapan WhatsApp"
 
-#: includes/class-ocwahello-admin.php:885
+#: includes/class-ocwahello-admin.php:954
 msgid "Thank you for using OneClick WP Hello. These four steps get you going:"
 msgstr "Terima kasih telah menggunakan OneClick WP Hello. Empat langkah ini membantu Anda mulai:"
 
-#: includes/class-ocwahello-admin.php:888
-#: includes/class-ocwahello-admin.php:1790
+#: includes/class-ocwahello-admin.php:957
+#: includes/class-ocwahello-admin.php:2086
 msgid "Set your number"
 msgstr "Atur nomor Anda"
 
-#: includes/class-ocwahello-admin.php:888
+#: includes/class-ocwahello-admin.php:957
 msgid "Fill in your WhatsApp number, or add your whole team under Agents."
 msgstr "Isi nomor WhatsApp Anda, atau tambahkan seluruh tim Anda di Agen."
 
-#: includes/class-ocwahello-admin.php:889
+#: includes/class-ocwahello-admin.php:958
 msgid "Switch on the floating button"
 msgstr "Aktifkan tombol mengambang"
 
-#: includes/class-ocwahello-admin.php:889
+#: includes/class-ocwahello-admin.php:958
 msgid "Choose its place, its style, and a greeting that invites visitors to chat."
 msgstr "Pilih posisinya, gayanya, dan sapaan yang mengajak pengunjung untuk chat."
 
-#: includes/class-ocwahello-admin.php:890
+#: includes/class-ocwahello-admin.php:959
 msgid "Put buttons in your pages"
 msgstr "Pasang tombol di halaman Anda"
 
-#: includes/class-ocwahello-admin.php:890
+#: includes/class-ocwahello-admin.php:959
 msgid "Build a shortcode without writing code, or add the WP Hello blocks in the editor."
 msgstr "Buat shortcode tanpa menulis kode, atau tambahkan blok WP Hello di editor."
 
-#: includes/class-ocwahello-admin.php:891
+#: includes/class-ocwahello-admin.php:960
 msgid "See what gets clicked"
 msgstr "Lihat apa yang diklik"
 
-#: includes/class-ocwahello-admin.php:891
+#: includes/class-ocwahello-admin.php:960
 msgid "Count clicks per button and per agent, or send them to Google Analytics 4 and Facebook Pixel."
 msgstr "Hitung klik per tombol dan per agen, atau kirimkan ke Google Analytics 4 dan Facebook Pixel."
 
-#: includes/class-ocwahello-admin.php:901
+#: includes/class-ocwahello-admin.php:970
 msgid "Simple chat button"
 msgstr "Tombol chat sederhana"
 
-#: includes/class-ocwahello-admin.php:901
+#: includes/class-ocwahello-admin.php:970
 msgid "A WhatsApp button anywhere, with your own text and a message that is already filled in."
 msgstr "Tombol WhatsApp di mana saja, dengan teks Anda sendiri dan pesan yang sudah terisi."
 
-#: includes/class-ocwahello-admin.php:902
-#: includes/class-ocwahello-admin.php:1120
-#: includes/class-ocwahello-admin.php:1539
-#: includes/class-ocwahello-admin.php:1669
-#: includes/class-ocwahello-analytics.php:328
+#: includes/class-ocwahello-admin.php:971
+#: includes/class-ocwahello-admin.php:1416
+#: includes/class-ocwahello-admin.php:1835
+#: includes/class-ocwahello-admin.php:1965
+#: includes/class-ocwahello-analytics.php:342
 msgid "Floating button"
 msgstr "Tombol mengambang"
 
-#: includes/class-ocwahello-admin.php:902
+#: includes/class-ocwahello-admin.php:971
 msgid "A button in the corner of every page, with a tooltip, a greeting and three styles."
 msgstr "Tombol di sudut setiap halaman, lengkap dengan tooltip, sapaan, dan tiga gaya."
 
-#: includes/class-ocwahello-admin.php:903
+#: includes/class-ocwahello-admin.php:972
 msgid "Team popup"
 msgstr "Popup tim"
 
-#: includes/class-ocwahello-admin.php:903
+#: includes/class-ocwahello-admin.php:972
 msgid "Each person has a name, a role, a photo, a number and working hours of their own."
 msgstr "Setiap orang memiliki nama, peran, foto, nomor, dan jam kerja masing-masing."
 
-#: includes/class-ocwahello-admin.php:904
-#: includes/class-ocwahello-admin.php:1530
+#: includes/class-ocwahello-admin.php:973
+#: includes/class-ocwahello-admin.php:1826
 msgid "Opening hours"
 msgstr "Jam buka"
 
-#: includes/class-ocwahello-admin.php:904
+#: includes/class-ocwahello-admin.php:973
 msgid "Show a badge or a message outside your hours, or hide the button."
 msgstr "Tampilkan lencana atau pesan di luar jam buka Anda, atau sembunyikan tombolnya."
 
-#: includes/class-ocwahello-admin.php:905
-#: includes/class-ocwahello-admin.php:1671
-#: includes/class-ocwahello-analytics.php:330
+#: includes/class-ocwahello-admin.php:974
+#: includes/class-ocwahello-admin.php:1967
+#: includes/class-ocwahello-analytics.php:344
 msgid "Share button"
 msgstr "Tombol bagikan"
 
-#: includes/class-ocwahello-admin.php:905
+#: includes/class-ocwahello-admin.php:974
 msgid "Readers send your page to the people they choose."
 msgstr "Pembaca mengirim halaman Anda ke orang yang mereka pilih."
 
-#: includes/class-ocwahello-admin.php:906
+#: includes/class-ocwahello-admin.php:975
 msgid "Display rules"
 msgstr "Aturan tampil"
 
-#: includes/class-ocwahello-admin.php:906
+#: includes/class-ocwahello-admin.php:975
 msgid "Show the floating button everywhere, only on some pages, or everywhere except those."
 msgstr "Tampilkan tombol mengambang di semua halaman, hanya di beberapa halaman, atau di semua halaman kecuali halaman tertentu."
 
-#: includes/class-ocwahello-admin.php:907
+#: includes/class-ocwahello-admin.php:976
 msgid "Ask for consent with a tick box and a link to your privacy policy before a chat opens."
 msgstr "Minta persetujuan dengan kotak centang dan link ke kebijakan privasi Anda sebelum chat dibuka."
 
-#: includes/class-ocwahello-admin.php:908
+#: includes/class-ocwahello-admin.php:977
 msgid "Click report"
 msgstr "Laporan klik"
 
-#: includes/class-ocwahello-admin.php:908
+#: includes/class-ocwahello-admin.php:977
 msgid "Which buttons, agents, pages and hours bring you chats, counted on your own site."
 msgstr "Tombol, agen, halaman, dan jam mana yang mendatangkan chat, dihitung di situs Anda sendiri."
 
-#: includes/class-ocwahello-admin.php:910
+#: includes/class-ocwahello-admin.php:979
 msgid "What you can do with it"
 msgstr "Yang bisa Anda lakukan"
 
-#: includes/class-ocwahello-admin.php:923
+#: includes/class-ocwahello-admin.php:992
 msgid "Support this plugin"
 msgstr "Dukung plugin ini"
 
-#: includes/class-ocwahello-admin.php:938
+#: includes/class-ocwahello-admin.php:1012
 msgid "These are the defaults of the <code>[wa-hello]</code> shortcode and the WhatsApp Contact block. Each button can have its own text, message and number."
 msgstr "Ini adalah pengaturan bawaan untuk shortcode <code>[wa-hello]</code> dan blok Kontak WhatsApp. Setiap tombol bisa punya teks, pesan, dan nomor sendiri."
 
-#: includes/class-ocwahello-admin.php:940
-#: includes/class-ocwahello-admin.php:997
-#: includes/class-ocwahello-admin.php:1467 blocks/wa-hello-contact/index.js:54
+#: includes/class-ocwahello-admin.php:1014
+#: includes/class-ocwahello-admin.php:1214
+#: includes/class-ocwahello-admin.php:1763 blocks/wa-hello-contact/index.js:64
 msgid "WhatsApp number"
 msgstr "Nomor WhatsApp"
 
-#: includes/class-ocwahello-admin.php:945
+#: includes/class-ocwahello-admin.php:1019
 msgid "With the country code, without + or 0 in front. The floating button uses it too when no agent is active."
 msgstr "Dengan kode negara, tanpa tanda + atau 0 di depan. Tombol mengambang juga memakainya saat tidak ada agen yang aktif."
 
-#: includes/class-ocwahello-admin.php:946
-#: includes/class-ocwahello-admin.php:1002
-#: includes/class-ocwahello-admin.php:1355 blocks/wa-hello-contact/index.js:55
+#: includes/class-ocwahello-admin.php:1020
+#: includes/class-ocwahello-admin.php:1200
+#: includes/class-ocwahello-admin.php:1651 blocks/wa-hello-contact/index.js:65
 #: blocks/wa-hello-share/index.js:32
 msgid "Button text"
 msgstr "Teks tombol"
 
-#: includes/class-ocwahello-admin.php:946
+#: includes/class-ocwahello-admin.php:1020
+#: includes/class-ocwahello-admin.php:1200
 msgid "e.g. Chat on WhatsApp"
 msgstr "mis. Chat di WhatsApp"
 
-#: includes/class-ocwahello-admin.php:946
+#: includes/class-ocwahello-admin.php:1020
+#: includes/class-ocwahello-admin.php:1200
 msgid "Leave empty for a button with only the icon."
 msgstr "Kosongkan untuk tombol dengan ikon saja."
 
-#: includes/class-ocwahello-admin.php:947
-#: includes/class-ocwahello-admin.php:1006
-#: includes/class-ocwahello-admin.php:1078
-#: includes/class-ocwahello-admin.php:1356
-#: includes/class-ocwahello-admin.php:1474
-#: includes/class-ocwahello-admin.php:1545 blocks/wa-hello-contact/index.js:56
+#: includes/class-ocwahello-admin.php:1021
+#: includes/class-ocwahello-admin.php:1201
+#: includes/class-ocwahello-admin.php:1374
+#: includes/class-ocwahello-admin.php:1652
+#: includes/class-ocwahello-admin.php:1770
+#: includes/class-ocwahello-admin.php:1841 blocks/wa-hello-contact/index.js:66
 #: blocks/wa-hello-share/index.js:40
 msgid "Message"
 msgstr "Pesan"
 
-#: includes/class-ocwahello-admin.php:947
-#: includes/class-ocwahello-admin.php:1078
+#: includes/class-ocwahello-admin.php:1021
+#: includes/class-ocwahello-admin.php:1201
+#: includes/class-ocwahello-admin.php:1374
 msgid "e.g. Hello, I have a question about {page_title}"
 msgstr "mis. Halo, saya ingin bertanya tentang {page_title}"
 
-#: includes/class-ocwahello-admin.php:947
+#: includes/class-ocwahello-admin.php:1021
 msgid "Already typed when WhatsApp opens. The visitor can still change it."
 msgstr "Sudah terketik saat WhatsApp terbuka. Pengunjung tetap bisa mengubahnya."
 
-#: includes/class-ocwahello-admin.php:948
+#: includes/class-ocwahello-admin.php:1022
 msgid "One button can differ: <code>[wa-hello align=\"center\"]</code>."
 msgstr "Satu tombol bisa dibuat berbeda: <code>[wa-hello align=\"center\"]</code>."
 
-#: includes/class-ocwahello-admin.php:949
-#: includes/class-ocwahello-admin.php:1020
-#: includes/class-ocwahello-admin.php:1082
-#: includes/class-ocwahello-admin.php:1370
+#: includes/class-ocwahello-admin.php:1023
+#: includes/class-ocwahello-admin.php:1282
+#: includes/class-ocwahello-admin.php:1378
+#: includes/class-ocwahello-admin.php:1666
 msgid "Open in a new tab"
 msgstr "Buka di tab baru"
 
-#: includes/class-ocwahello-admin.php:949
-#: includes/class-ocwahello-admin.php:1082
+#: includes/class-ocwahello-admin.php:1023
+#: includes/class-ocwahello-admin.php:1282
+#: includes/class-ocwahello-admin.php:1378
 msgid "Open WhatsApp in a new tab"
 msgstr "Buka WhatsApp di tab baru"
 
-#: includes/class-ocwahello-admin.php:950
-#: includes/class-ocwahello-admin.php:1366
+#: includes/class-ocwahello-admin.php:1024
+#: includes/class-ocwahello-admin.php:1662
 msgid "Phones only"
 msgstr "Khusus ponsel"
 
-#: includes/class-ocwahello-admin.php:950
+#: includes/class-ocwahello-admin.php:1024
 msgid "Hide the button on computers"
 msgstr "Sembunyikan tombol di komputer"
 
-#: includes/class-ocwahello-admin.php:957
-msgid "Puts a tick box under the button. The button works once the visitor has ticked it. The floating button, and buttons with an agent or a number of their own, do not ask."
-msgstr "Menampilkan kotak centang di bawah tombol. Tombol baru aktif setelah pengunjung mencentangnya. Tombol mengambang, serta tombol dengan agen atau nomor sendiri, tidak memintanya."
+#: includes/class-ocwahello-admin.php:1031
+msgid "Puts a tick box under the button. The button works once the visitor has ticked it. The floating button, and buttons with an agent or a number of their own, do not ask. A button from the Shortcode Builder has its own switch for this."
+msgstr "Menampilkan kotak centang di bawah tombol. Tombol baru aktif setelah pengunjung mencentangnya. Tombol mengambang, serta tombol dengan agen atau nomor sendiri, tidak memintanya. Tombol dari Pembuat Shortcode punya pilihannya sendiri."
 
-#: includes/class-ocwahello-admin.php:959
+#: includes/class-ocwahello-admin.php:1033
 msgid "Ask for consent"
 msgstr "Minta persetujuan"
 
-#: includes/class-ocwahello-admin.php:959
+#: includes/class-ocwahello-admin.php:1033
 msgid "Show the tick box"
 msgstr "Tampilkan kotak centang"
 
-#: includes/class-ocwahello-admin.php:960
+#: includes/class-ocwahello-admin.php:1034
 msgid "Text next to the box"
 msgstr "Teks di samping kotak"
 
-#: includes/class-ocwahello-admin.php:960
+#: includes/class-ocwahello-admin.php:1034
 msgid "e.g. I have read the [ocwahello-gdpr]"
 msgstr "mis. Saya sudah membaca [ocwahello-gdpr]"
 
-#: includes/class-ocwahello-admin.php:960
+#: includes/class-ocwahello-admin.php:1034
 msgid "<code>[ocwahello-gdpr]</code> prints a link to the page below. <code>[gdpr]</code> still works."
 msgstr "<code>[ocwahello-gdpr]</code> menampilkan link ke halaman di bawah ini. <code>[gdpr]</code> masih tetap berfungsi."
 
-#: includes/class-ocwahello-admin.php:961
+#: includes/class-ocwahello-admin.php:1035
 msgid "Privacy policy page"
 msgstr "Halaman kebijakan privasi"
 
-#: includes/class-ocwahello-admin.php:979
-msgid "For a button that differs from the defaults. Copy the shortcode into any post, page or widget. Nothing here is saved."
-msgstr "Untuk tombol yang berbeda dari pengaturan bawaan. Salin shortcode ke pos, halaman, atau widget mana pun. Tidak ada yang disimpan di sini."
+#: includes/class-ocwahello-admin.php:1073
+msgid "Your buttons"
+msgstr "Tombol Anda"
 
-#: includes/class-ocwahello-admin.php:987 blocks/wa-hello-contact/index.js:53
-msgid "Agent"
-msgstr "Agen"
+#: includes/class-ocwahello-admin.php:1075
+msgid "Make as many buttons as you like, each with its own text, look and people. Change one here and it changes on every page."
+msgstr "Buat tombol sebanyak yang Anda mau, masing-masing dengan teks, tampilan, dan orangnya sendiri. Ubah satu di sini, dan tombol itu berubah di semua halaman."
 
-#: includes/class-ocwahello-admin.php:989 blocks/wa-hello-contact/index.js:39
-msgid "None, use a number"
-msgstr "Tidak ada, gunakan nomor"
+#: includes/class-ocwahello-admin.php:1076
+msgid "New button"
+msgstr "Tombol baru"
 
-#: includes/class-ocwahello-admin.php:999
-msgid "Leave empty to use your main number."
-msgstr "Kosongkan untuk memakai nomor utama Anda."
+#: includes/class-ocwahello-admin.php:1078
+msgid "No buttons yet"
+msgstr "Belum ada tombol"
 
-#: includes/class-ocwahello-admin.php:1012
-msgid "Same as the default"
-msgstr "Sama dengan pengaturan bawaan"
+#. translators: %s: number of clicks
+#: includes/class-ocwahello-admin.php:1096
+#: includes/class-ocwahello-report.php:485
+#, php-format
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] "%s klik"
 
-#: includes/class-ocwahello-admin.php:1019
-msgid "Show the WhatsApp icon"
-msgstr "Tampilkan ikon WhatsApp"
+#. translators: %s: name of the button
+#: includes/class-ocwahello-admin.php:1100
+#, php-format
+msgid "Delete \"%s\"? Pages that use it will show nothing in its place."
+msgstr "Hapus \"%s\"? Halaman yang memakainya tidak akan menampilkan apa pun di tempatnya."
 
-#: includes/class-ocwahello-admin.php:1025
-msgid "Preview"
-msgstr "Pratinjau"
+#: includes/class-ocwahello-admin.php:1108
+msgid "Edit"
+msgstr "Edit"
 
-#: includes/class-ocwahello-admin.php:1029
-msgid "Quick start"
-msgstr "Mulai cepat"
+#: includes/class-ocwahello-admin.php:1109
+msgid "Duplicate"
+msgstr "Duplikat"
 
-#: includes/class-ocwahello-admin.php:1031
-msgid "Icon only"
-msgstr "Ikon saja"
+#: includes/class-ocwahello-admin.php:1110
+msgid "Delete"
+msgstr "Hapus"
 
-#: includes/class-ocwahello-admin.php:1032
-msgid "Icon and text"
-msgstr "Ikon dan teks"
+#. translators: %s: number of agents, two or more
+#: includes/class-ocwahello-admin.php:1139
+#, php-format
+msgid "Visitor picks from %s agents"
+msgstr "Pengunjung memilih dari %s agen"
 
-#: includes/class-ocwahello-admin.php:1033
-msgid "Text only"
-msgstr "Teks saja"
+#: includes/class-ocwahello-admin.php:1148
+msgid "No number yet, so it does not show"
+msgstr "Belum ada nomor, jadi tombol tidak tampil"
 
-#: includes/class-ocwahello-admin.php:1035
-msgid "Your shortcode"
-msgstr "Shortcode Anda"
+#: includes/class-ocwahello-admin.php:1148
+msgid "Your main number"
+msgstr "Nomor utama Anda"
 
-#: includes/class-ocwahello-admin.php:1038
-msgid "Copy"
-msgstr "Salin"
-
-#: includes/class-ocwahello-admin.php:1039
+#: includes/class-ocwahello-admin.php:1158
 msgid "Copied"
 msgstr "Disalin"
 
+#: includes/class-ocwahello-admin.php:1158
+msgid "Copy"
+msgstr "Salin"
+
+#: includes/class-ocwahello-admin.php:1190
+msgid "All buttons"
+msgstr "Semua tombol"
+
+#: includes/class-ocwahello-admin.php:1197
+msgid "Button and message"
+msgstr "Tombol dan pesan"
+
+#: includes/class-ocwahello-admin.php:1199
+#: includes/class-ocwahello-admin.php:1743
+msgid "Name"
+msgstr "Nama"
+
+#: includes/class-ocwahello-admin.php:1199
+msgid "e.g. Sales"
+msgstr "mis. Penjualan"
+
+#: includes/class-ocwahello-admin.php:1199
+msgid "Only you see this. It is also the name in the click report."
+msgstr "Hanya Anda yang melihatnya. Ini juga nama di laporan klik."
+
+#: includes/class-ocwahello-admin.php:1201
+msgid "Leave empty to use the agent's own message, or else the message of the default button."
+msgstr "Kosongkan untuk memakai pesan agen itu sendiri, atau jika tidak ada, pesan tombol bawaan."
+
+#: includes/class-ocwahello-admin.php:1206
+#: includes/class-ocwahello-admin.php:1207
+msgid "Who answers"
+msgstr "Siapa yang menjawab"
+
+#: includes/class-ocwahello-admin.php:1208
+msgid "Main number"
+msgstr "Nomor utama"
+
+#: includes/class-ocwahello-admin.php:1209
+msgid "Another number"
+msgstr "Nomor lain"
+
+#: includes/class-ocwahello-admin.php:1216
+msgid "With the country code, without + or 0 in front. Leave empty to use your main number."
+msgstr "Dengan kode negara, tanpa + atau 0 di depan. Kosongkan untuk memakai nomor utama Anda."
+
+#: includes/class-ocwahello-admin.php:1222
+msgid "Switched off"
+msgstr "Nonaktif"
+
+#: includes/class-ocwahello-admin.php:1225
+msgid "Tick one and the button opens that chat. Tick more and the visitor picks from a list. With nobody ticked, your main number answers."
+msgstr "Centang satu dan tombol membuka chat itu. Centang lebih dari satu dan pengunjung memilih dari daftar. Jika tidak ada yang dicentang, nomor utama Anda yang menjawab."
+
+#: includes/class-ocwahello-admin.php:1227
+msgid "You have no agents yet, so your main number answers."
+msgstr "Anda belum punya agen, jadi nomor utama Anda yang menjawab."
+
+#: includes/class-ocwahello-admin.php:1227
+#: includes/class-ocwahello-admin.php:1364
+msgid "Add agents"
+msgstr "Tambah agen"
+
+#: includes/class-ocwahello-admin.php:1233
+msgid "Look"
+msgstr "Tampilan"
+
+#: includes/class-ocwahello-admin.php:1236
+msgid "Same as Appearance"
+msgstr "Sama dengan tab Tampilan"
+
+#: includes/class-ocwahello-admin.php:1237
+msgid "Its own"
+msgstr "Gaya sendiri"
+
+#: includes/class-ocwahello-admin.php:1239
+msgid "Colors"
+msgstr "Warna"
+
+#: includes/class-ocwahello-admin.php:1242
+#: includes/class-ocwahello-admin.php:1898
+msgid "Background"
+msgstr "Latar belakang"
+
+#: includes/class-ocwahello-admin.php:1243
+#: includes/class-ocwahello-admin.php:1899
+msgid "Text and icon"
+msgstr "Teks dan ikon"
+
+#: includes/class-ocwahello-admin.php:1244
+msgid "Under the mouse"
+msgstr "Saat disorot"
+
+#: includes/class-ocwahello-admin.php:1250
+#: includes/class-ocwahello-admin.php:1902
+msgid "Size"
+msgstr "Ukuran"
+
+#: includes/class-ocwahello-admin.php:1251
+#: includes/class-ocwahello-admin.php:1888
+msgid "Small"
+msgstr "Kecil"
+
+#: includes/class-ocwahello-admin.php:1252
+#: includes/class-ocwahello-admin.php:1889
+msgid "Medium"
+msgstr "Sedang"
+
+#: includes/class-ocwahello-admin.php:1253
+#: includes/class-ocwahello-admin.php:1890
+msgid "Large"
+msgstr "Besar"
+
+#: includes/class-ocwahello-admin.php:1255
+#: includes/class-ocwahello-admin.php:1903
+msgid "Corners"
+msgstr "Sudut"
+
+#: includes/class-ocwahello-admin.php:1256
+#: includes/class-ocwahello-admin.php:1893
+msgid "Fully round"
+msgstr "Bulat penuh"
+
+#: includes/class-ocwahello-admin.php:1257
+#: includes/class-ocwahello-admin.php:1894
+msgid "Rounded"
+msgstr "Membulat"
+
+#: includes/class-ocwahello-admin.php:1258
+#: includes/class-ocwahello-admin.php:1419
+#: includes/class-ocwahello-admin.php:1895
+msgid "Square"
+msgstr "Persegi"
+
+#: includes/class-ocwahello-admin.php:1260
+#: includes/class-ocwahello-admin.php:1904
+msgid "Shadow"
+msgstr "Bayangan"
+
+#: includes/class-ocwahello-admin.php:1261
+#: includes/class-ocwahello-admin.php:1905
+msgid "Show a shadow"
+msgstr "Tampilkan bayangan"
+
+#: includes/class-ocwahello-admin.php:1263
+msgid "Icon"
+msgstr "Ikon"
+
+#: includes/class-ocwahello-admin.php:1263
+msgid "Show the WhatsApp icon"
+msgstr "Tampilkan ikon WhatsApp"
+
+#: includes/class-ocwahello-admin.php:1267
+msgid "Same as the default button"
+msgstr "Sama dengan tombol bawaan"
+
+#: includes/class-ocwahello-admin.php:1271
+msgid "Full width"
+msgstr "Lebar penuh"
+
+#: includes/class-ocwahello-admin.php:1280
+msgid "Behavior"
+msgstr "Perilaku"
+
+#: includes/class-ocwahello-admin.php:1283
+msgid "Ask for consent before the chat opens"
+msgstr "Minta persetujuan sebelum chat terbuka"
+
+#. translators: %s: link to the Privacy notice section
+#: includes/class-ocwahello-admin.php:1285
+#, php-format
+msgid "The notice is switched off for the whole site. Switch it on in %s."
+msgstr "Pemberitahuan ini dinonaktifkan untuk seluruh situs. Aktifkan di %s."
+
+#: includes/class-ocwahello-admin.php:1288
+msgid "Outside working hours"
+msgstr "Di luar jam kerja"
+
+#: includes/class-ocwahello-admin.php:1289
+msgid "Show it as always"
+msgstr "Tampilkan seperti biasa"
+
+#: includes/class-ocwahello-admin.php:1290
+msgid "Say when you are back"
+msgstr "Beri tahu kapan Anda kembali"
+
+#: includes/class-ocwahello-admin.php:1291
+#: includes/class-ocwahello-admin.php:1839
+msgid "Hide it"
+msgstr "Sembunyikan"
+
+#: includes/class-ocwahello-admin.php:1292
+msgid "For when nobody is there. While someone is, only the agents who are away leave the list."
+msgstr "Berlaku saat tidak ada siapa pun. Selama masih ada orang, hanya agen yang sedang tidak bertugas yang hilang dari daftar."
+
+#. translators: %s: link to the Availability tab
+#: includes/class-ocwahello-admin.php:1294
+#: includes/class-ocwahello-admin.php:1785
+#, php-format
+msgid "Hours are switched off for the whole site. Switch them on in %s."
+msgstr "Jam buka dinonaktifkan untuk seluruh situs. Aktifkan di %s."
+
+#: includes/class-ocwahello-admin.php:1303
+msgid "Preview"
+msgstr "Pratinjau"
+
+#: includes/class-ocwahello-admin.php:1309
+#: includes/class-ocwahello-agents.php:351
+msgid "Chat with us"
+msgstr "Chat dengan kami"
+
+#: includes/class-ocwahello-admin.php:1325
+msgid "Use this button"
+msgstr "Pakai tombol ini"
+
+#. translators: %s: name of the button
+#: includes/class-ocwahello-admin.php:1329
+#, php-format
+msgid "Or add the WhatsApp Contact Button block and choose \"%s\"."
+msgstr "Atau tambahkan blok Tombol Kontak WhatsApp dan pilih \"%s\"."
+
+#: includes/class-ocwahello-admin.php:1331
+msgid "Save the button to get its shortcode."
+msgstr "Simpan tombol untuk mendapatkan shortcode-nya."
+
 #. translators: %s: number of active agents
-#: includes/class-ocwahello-admin.php:1062
+#: includes/class-ocwahello-admin.php:1358
 #, php-format
 msgid "%s agent is active, so the button opens a chat with that agent. The message below is used if the agent has no message."
 msgid_plural "%s agents are active, so the button uses their numbers and messages. The message below is used for an agent without a message."
 msgstr[0] "Ada %s agen yang aktif, jadi tombol memakai nomor dan pesan agen. Pesan di bawah dipakai untuk agen yang belum punya pesan."
 
-#: includes/class-ocwahello-admin.php:1065
+#: includes/class-ocwahello-admin.php:1361
 msgid "Manage agents"
 msgstr "Kelola agen"
 
-#: includes/class-ocwahello-admin.php:1067
+#: includes/class-ocwahello-admin.php:1363
 msgid "The button uses the number from the Button & Shortcode tab. Do you answer as a team? Give each person a number and a message."
 msgstr "Tombol memakai nomor dari tab Tombol & Shortcode. Anda melayani sebagai tim? Beri setiap orang nomor dan pesan masing-masing."
 
-#: includes/class-ocwahello-admin.php:1068
-msgid "Add agents"
-msgstr "Tambah agen"
-
-#: includes/class-ocwahello-admin.php:1073
+#: includes/class-ocwahello-admin.php:1369
 msgid "Show the floating button"
 msgstr "Tampilkan tombol mengambang"
 
-#: includes/class-ocwahello-admin.php:1073
+#: includes/class-ocwahello-admin.php:1369
 msgid "Show it on the site"
 msgstr "Tampilkan di situs"
 
-#: includes/class-ocwahello-admin.php:1074
+#: includes/class-ocwahello-admin.php:1370
 msgid "Position"
 msgstr "Posisi"
 
-#: includes/class-ocwahello-admin.php:1078
+#: includes/class-ocwahello-admin.php:1374
 msgid "Used when no agents are set up, or for an agent without a message."
 msgstr "Dipakai saat belum ada agen yang diatur, atau untuk agen tanpa pesan."
 
-#: includes/class-ocwahello-admin.php:1079
+#: includes/class-ocwahello-admin.php:1375
 msgid "Show a tooltip"
 msgstr "Tampilkan tooltip"
 
-#: includes/class-ocwahello-admin.php:1079
+#: includes/class-ocwahello-admin.php:1375
 msgid "Show a short text next to the button"
 msgstr "Tampilkan teks singkat di samping tombol"
 
-#: includes/class-ocwahello-admin.php:1080
-#: includes/class-ocwahello-admin.php:1633
+#: includes/class-ocwahello-admin.php:1376
+#: includes/class-ocwahello-admin.php:1929
 msgid "Tooltip text"
 msgstr "Teks tooltip"
 
-#: includes/class-ocwahello-admin.php:1080
+#: includes/class-ocwahello-admin.php:1376
 msgid "e.g. Let's chat"
 msgstr "mis. Ayo chat"
 
-#: includes/class-ocwahello-admin.php:1080
+#: includes/class-ocwahello-admin.php:1376
 msgid "Keep it short. The Pill style shows its own text instead."
 msgstr "Buat singkat saja. Gaya Pil menampilkan teksnya sendiri."
 
-#: includes/class-ocwahello-admin.php:1081
+#: includes/class-ocwahello-admin.php:1377
 msgid "Hide on mobile"
 msgstr "Sembunyikan di ponsel"
 
-#: includes/class-ocwahello-admin.php:1081
+#: includes/class-ocwahello-admin.php:1377
 msgid "Hide the button on phones"
 msgstr "Sembunyikan tombol di ponsel"
 
-#: includes/class-ocwahello-admin.php:1089
+#: includes/class-ocwahello-admin.php:1385
 msgid "A greeting above the floating button that invites visitors to chat. A click on it opens the chat."
 msgstr "Sapaan di atas tombol mengambang yang mengajak pengunjung untuk chat. Mengkliknya akan membuka chat."
 
-#: includes/class-ocwahello-admin.php:1091
+#: includes/class-ocwahello-admin.php:1387
 msgid "Show the teaser"
 msgstr "Tampilkan sapaan chat"
 
-#: includes/class-ocwahello-admin.php:1091
+#: includes/class-ocwahello-admin.php:1387
 msgid "Show a greeting above the button"
 msgstr "Tampilkan sapaan di atas tombol"
 
-#: includes/class-ocwahello-admin.php:1092
+#: includes/class-ocwahello-admin.php:1388
 msgid "Greeting"
 msgstr "Sapaan"
 
-#: includes/class-ocwahello-admin.php:1092
+#: includes/class-ocwahello-admin.php:1388
 msgid "e.g. Hi! Got a question? Chat with us 👋"
 msgstr "mis. Hai! Ada pertanyaan? Chat dengan kami 👋"
 
-#: includes/class-ocwahello-admin.php:1092
+#: includes/class-ocwahello-admin.php:1388
 msgid "Without a greeting, nothing is shown."
 msgstr "Tanpa sapaan, tidak ada yang ditampilkan."
 
-#: includes/class-ocwahello-admin.php:1093
+#: includes/class-ocwahello-admin.php:1389
 msgid "When to show it"
 msgstr "Kapan ditampilkan"
 
-#: includes/class-ocwahello-admin.php:1094
+#: includes/class-ocwahello-admin.php:1390
 msgid "Right away"
 msgstr "Langsung"
 
-#: includes/class-ocwahello-admin.php:1095
+#: includes/class-ocwahello-admin.php:1391
 msgid "After some seconds"
 msgstr "Setelah beberapa detik"
 
-#: includes/class-ocwahello-admin.php:1096
+#: includes/class-ocwahello-admin.php:1392
 msgid "After scrolling down"
 msgstr "Setelah menggulir ke bawah"
 
-#: includes/class-ocwahello-admin.php:1098
+#: includes/class-ocwahello-admin.php:1394
 msgid "Seconds or percent"
 msgstr "Detik atau persen"
 
-#: includes/class-ocwahello-admin.php:1098
+#: includes/class-ocwahello-admin.php:1394
 msgid "Seconds to wait, or how far down the page (1 to 100%)."
 msgstr "Lama menunggu dalam detik, atau seberapa jauh halaman digulir (1 hingga 100%)."
 
-#: includes/class-ocwahello-admin.php:1099
+#: includes/class-ocwahello-admin.php:1395
 msgid "Show again after (days)"
 msgstr "Tampilkan lagi setelah (hari)"
 
-#: includes/class-ocwahello-admin.php:1099
+#: includes/class-ocwahello-admin.php:1395
 msgid "Counted from when a visitor closes it."
 msgstr "Dihitung sejak pengunjung menutupnya."
 
-#: includes/class-ocwahello-admin.php:1100
+#: includes/class-ocwahello-admin.php:1396
 msgid "Show on mobile"
 msgstr "Tampilkan di ponsel"
 
-#: includes/class-ocwahello-admin.php:1100
+#: includes/class-ocwahello-admin.php:1396
 msgid "Show the teaser on phones"
 msgstr "Tampilkan sapaan chat di ponsel"
 
-#: includes/class-ocwahello-admin.php:1101
+#: includes/class-ocwahello-admin.php:1397
 msgid "Typing dots"
 msgstr "Titik mengetik"
 
-#: includes/class-ocwahello-admin.php:1101
+#: includes/class-ocwahello-admin.php:1397
 msgid "Show typing dots before the greeting"
 msgstr "Tampilkan titik mengetik sebelum sapaan"
 
-#: includes/class-ocwahello-admin.php:1105
+#: includes/class-ocwahello-admin.php:1401
 msgid "Preview and Testing"
 msgstr "Pratinjau dan Pengujian"
 
-#: includes/class-ocwahello-admin.php:1105
+#: includes/class-ocwahello-admin.php:1401
 msgid "Teaser not showing? This browser may remember that it was closed."
 msgstr "Sapaan chat tidak muncul? Browser ini mungkin mengingat bahwa sapaan chat pernah ditutup."
 
-#: includes/class-ocwahello-admin.php:1107
+#: includes/class-ocwahello-admin.php:1403
 msgid "Show the teaser to me again"
 msgstr "Tampilkan lagi sapaan chat untuk saya"
 
-#: includes/class-ocwahello-admin.php:1108
+#: includes/class-ocwahello-admin.php:1404
 msgid "Done. Reload your site to see it."
 msgstr "Selesai. Muat ulang situs Anda untuk melihatnya."
 
 #. translators: %s: link to the Appearance tab
-#: includes/class-ocwahello-admin.php:1117
+#: includes/class-ocwahello-admin.php:1413
 #, php-format
 msgid "The shape of the button and the look of the agent list. Colors and sizes are in %s."
 msgstr "Bentuk tombol dan tampilan daftar agen. Warna dan ukuran ada di %s."
 
-#: includes/class-ocwahello-admin.php:1121
+#: includes/class-ocwahello-admin.php:1417
 msgid "Circle"
 msgstr "Lingkaran"
 
-#: includes/class-ocwahello-admin.php:1122
+#: includes/class-ocwahello-admin.php:1418
 msgid "Pill"
 msgstr "Pil"
 
-#: includes/class-ocwahello-admin.php:1123
-#: includes/class-ocwahello-admin.php:1599
-msgid "Square"
-msgstr "Persegi"
-
-#: includes/class-ocwahello-admin.php:1126
+#: includes/class-ocwahello-admin.php:1422
 msgid "Text in the pill"
 msgstr "Teks di dalam pil"
 
-#: includes/class-ocwahello-admin.php:1127
+#: includes/class-ocwahello-admin.php:1423
 msgid "e.g. Chat with us"
 msgstr "mis. Chat dengan kami"
 
-#: includes/class-ocwahello-admin.php:1128
+#: includes/class-ocwahello-admin.php:1424
 msgid "The pill shows this text, so it has no tooltip."
 msgstr "Pil menampilkan teks ini, jadi tidak memiliki tooltip."
 
-#: includes/class-ocwahello-admin.php:1130
+#: includes/class-ocwahello-admin.php:1426
 msgid "Agent list (two or more agents)"
 msgstr "Daftar agen (dua agen atau lebih)"
 
-#: includes/class-ocwahello-admin.php:1131
+#: includes/class-ocwahello-admin.php:1427
 msgid "Classic"
 msgstr "Klasik"
 
-#: includes/class-ocwahello-admin.php:1132
+#: includes/class-ocwahello-admin.php:1428
 msgid "Minimal"
 msgstr "Minimalis"
 
-#: includes/class-ocwahello-admin.php:1133
+#: includes/class-ocwahello-admin.php:1429
 msgid "Dark"
 msgstr "Gelap"
 
-#: includes/class-ocwahello-admin.php:1178
+#: includes/class-ocwahello-admin.php:1474
 msgid "Help"
 msgstr "Bantuan"
 
-#: includes/class-ocwahello-admin.php:1179
+#: includes/class-ocwahello-admin.php:1475
 msgid "Support forum on WordPress.org"
 msgstr "Forum dukungan di WordPress.org"
 
-#: includes/class-ocwahello-admin.php:1180
+#: includes/class-ocwahello-admin.php:1476
 msgid "Contact me or ask for a feature"
 msgstr "Hubungi saya atau usulkan fitur"
 
-#: includes/class-ocwahello-admin.php:1183
+#: includes/class-ocwahello-admin.php:1479
 msgid "Review"
 msgstr "Ulasan"
 
-#: includes/class-ocwahello-admin.php:1184
+#: includes/class-ocwahello-admin.php:1480
 msgid "Leave a review on WordPress.org"
 msgstr "Beri ulasan di WordPress.org"
 
-#: includes/class-ocwahello-admin.php:1186
+#: includes/class-ocwahello-admin.php:1482
 msgid "Author"
 msgstr "Penulis"
 
-#: includes/class-ocwahello-admin.php:1189
+#: includes/class-ocwahello-admin.php:1485
 msgid "Free online tools"
 msgstr "Alat online gratis"
 
-#: includes/class-ocwahello-admin.php:1191
+#: includes/class-ocwahello-admin.php:1487
 msgid "More plugins"
 msgstr "Plugin lainnya"
 
-#: includes/class-ocwahello-admin.php:1195
+#: includes/class-ocwahello-admin.php:1491
 msgid "Help and links"
 msgstr "Bantuan dan link"
 
-#: includes/class-ocwahello-admin.php:1195
+#: includes/class-ocwahello-admin.php:1491
 msgid "OneClick WP Hello is free and open source. A review helps other people find it."
 msgstr "OneClick WP Hello gratis dan open source. Ulasan Anda membantu orang lain menemukannya."
 
-#: includes/class-ocwahello-admin.php:1226
+#: includes/class-ocwahello-admin.php:1522
 msgid "Transform your WooCommerce store with seamless WhatsApp integration. Enable customers to order products instantly via WhatsApp with enhanced features."
 msgstr "Hubungkan toko WooCommerce Anda dengan WhatsApp. Pelanggan bisa langsung memesan produk lewat WhatsApp, dengan fitur yang lengkap."
 
-#: includes/class-ocwahello-admin.php:1234
+#: includes/class-ocwahello-admin.php:1530
 msgid "Create interactive images with clickable hotspots. Draw polygon, circle, and rectangle hotspots over any image and link them to content, URLs, or lightboxes."
 msgstr "Buat gambar interaktif dengan hotspot yang bisa diklik. Gambar hotspot berbentuk poligon, lingkaran, atau persegi panjang di atas gambar apa pun, lalu tautkan ke konten, URL, atau lightbox."
 
-#: includes/class-ocwahello-admin.php:1242
+#: includes/class-ocwahello-admin.php:1538
 msgid "Manual bank transfer payment methods for Indonesian banks and e-wallets. Zero transaction fees, money straight into your own account, live in five minutes, no gateway registration required."
 msgstr "Metode pembayaran transfer manual untuk bank dan dompet digital Indonesia. Tanpa biaya transaksi, uang langsung masuk ke rekening Anda, siap dalam lima menit, tanpa perlu mendaftar ke payment gateway."
 
-#: includes/class-ocwahello-admin.php:1250
+#: includes/class-ocwahello-admin.php:1546
 msgid "Display customizable external marketplace buttons on WooCommerce product pages. Add URLs to Amazon, eBay, Shopee, Tokopedia, and 15+ other marketplaces."
 msgstr "Tampilkan tombol marketplace yang bisa disesuaikan di halaman produk WooCommerce. Tambahkan URL ke Amazon, eBay, Shopee, Tokopedia, dan 15+ marketplace lainnya."
 
-#: includes/class-ocwahello-admin.php:1258
+#: includes/class-ocwahello-admin.php:1554
 msgid "Easily build your own micro landing page showing all the links you want to share to engage your audience. Use your own brand, link it anywhere."
 msgstr "Buat halaman mini Anda sendiri dengan mudah, berisi semua tautan yang ingin Anda bagikan kepada audiens. Pakai merek Anda sendiri, tautkan dari mana saja."
 
-#: includes/class-ocwahello-admin.php:1266
+#: includes/class-ocwahello-admin.php:1562
 msgid "Transform the way you showcase visual progress with stunning before-after image comparison sliders."
 msgstr "Tampilkan perubahan visual dengan slider perbandingan gambar sebelum dan sesudah yang memukau."
 
-#: includes/class-ocwahello-admin.php:1277
+#: includes/class-ocwahello-admin.php:1573
 msgid "More from Online Store Kit"
 msgstr "Lainnya dari Online Store Kit"
 
-#: includes/class-ocwahello-admin.php:1277
+#: includes/class-ocwahello-admin.php:1573
 msgid "Other plugins built by the same author, for stores and sites that need a little more."
 msgstr "Plugin lain dari pembuat yang sama, untuk toko dan situs yang butuh sedikit lebih banyak."
 
-#: includes/class-ocwahello-admin.php:1298
-#: includes/class-ocwahello-admin.php:1452
+#: includes/class-ocwahello-admin.php:1594
+#: includes/class-ocwahello-admin.php:1748
 msgid "Active"
 msgstr "Aktif"
 
-#: includes/class-ocwahello-admin.php:1300
+#: includes/class-ocwahello-admin.php:1596
 msgid "Installed"
 msgstr "Terpasang"
 
-#: includes/class-ocwahello-admin.php:1306
+#: includes/class-ocwahello-admin.php:1602
 msgid "Running on this site"
 msgstr "Berjalan di situs ini"
 
-#: includes/class-ocwahello-admin.php:1308
+#: includes/class-ocwahello-admin.php:1604
 msgid "Activate"
 msgstr "Aktifkan"
 
-#: includes/class-ocwahello-admin.php:1310
+#: includes/class-ocwahello-admin.php:1606
 msgid "Get plugin"
 msgstr "Dapatkan plugin"
 
-#: includes/class-ocwahello-admin.php:1312
+#: includes/class-ocwahello-admin.php:1608
 msgid "Learn more"
 msgstr "Selengkapnya"
 
-#: includes/class-ocwahello-admin.php:1333
+#: includes/class-ocwahello-admin.php:1629
 msgid "Select a page"
 msgstr "Pilih halaman"
 
-#: includes/class-ocwahello-admin.php:1352
+#: includes/class-ocwahello-admin.php:1648
 msgid "Readers send the page to someone they pick in WhatsApp. It is added to your posts automatically, or put it anywhere with the shortcode or the WhatsApp Share block."
 msgstr "Pembaca mengirim halaman ke orang yang mereka pilih di WhatsApp. Tombol ini otomatis ditambahkan ke pos Anda, atau pasang di mana saja dengan shortcode atau blok Bagikan WhatsApp."
 
-#: includes/class-ocwahello-admin.php:1354
+#: includes/class-ocwahello-admin.php:1650
 msgid "Add it automatically"
 msgstr "Tambahkan otomatis"
 
-#: includes/class-ocwahello-admin.php:1354
+#: includes/class-ocwahello-admin.php:1650
 msgid "Add the share button to the content"
 msgstr "Tambahkan tombol bagikan ke konten"
 
-#: includes/class-ocwahello-admin.php:1354
+#: includes/class-ocwahello-admin.php:1650
 msgid "The shortcode and the block work without this."
 msgstr "Shortcode dan blok tetap berfungsi tanpa opsi ini."
 
-#: includes/class-ocwahello-admin.php:1355
+#: includes/class-ocwahello-admin.php:1651
 msgid "e.g. Share on WhatsApp"
 msgstr "mis. Bagikan di WhatsApp"
 
-#: includes/class-ocwahello-admin.php:1357
+#: includes/class-ocwahello-admin.php:1653
 msgid "Where"
 msgstr "Lokasi"
 
-#: includes/class-ocwahello-admin.php:1358
+#: includes/class-ocwahello-admin.php:1654
 msgid "Above the content"
 msgstr "Di atas konten"
 
-#: includes/class-ocwahello-admin.php:1359
+#: includes/class-ocwahello-admin.php:1655
 msgid "Below the content"
 msgstr "Di bawah konten"
 
-#: includes/class-ocwahello-admin.php:1360
+#: includes/class-ocwahello-admin.php:1656
 msgid "Above and below the content"
 msgstr "Di atas dan di bawah konten"
 
-#: includes/class-ocwahello-admin.php:1361
+#: includes/class-ocwahello-admin.php:1657
 msgid "Only where I put the shortcode or the block"
 msgstr "Hanya di tempat saya memasang shortcode atau blok"
 
-#: includes/class-ocwahello-admin.php:1363
+#: includes/class-ocwahello-admin.php:1659
 msgid "On these types of content"
 msgstr "Pada jenis konten ini"
 
-#: includes/class-ocwahello-admin.php:1363
+#: includes/class-ocwahello-admin.php:1659
 msgid "For the button that is added automatically."
 msgstr "Untuk tombol yang ditambahkan otomatis."
 
-#: includes/class-ocwahello-admin.php:1364
+#: includes/class-ocwahello-admin.php:1660
 msgid "Devices"
 msgstr "Perangkat"
 
-#: includes/class-ocwahello-admin.php:1365
+#: includes/class-ocwahello-admin.php:1661
 msgid "All devices"
 msgstr "Semua perangkat"
 
-#: includes/class-ocwahello-admin.php:1367
+#: includes/class-ocwahello-admin.php:1663
 msgid "Computers only"
 msgstr "Hanya komputer"
 
-#: includes/class-ocwahello-admin.php:1369
+#: includes/class-ocwahello-admin.php:1665
 msgid "One button can differ: <code>[wa-hello-share align=\"center\"]</code>."
 msgstr "Satu tombol bisa berbeda: <code>[wa-hello-share align=\"center\"]</code>."
 
-#: includes/class-ocwahello-admin.php:1370
+#: includes/class-ocwahello-admin.php:1666
 msgid "Open WhatsApp in a new tab, so the reader keeps your page"
 msgstr "Buka WhatsApp di tab baru, agar halaman Anda tetap terbuka"
 
-#: includes/class-ocwahello-admin.php:1371
+#: includes/class-ocwahello-admin.php:1667
 msgid "Shortcode"
 msgstr "Shortcode"
 
-#: includes/class-ocwahello-admin.php:1379
+#: includes/class-ocwahello-admin.php:1675
 msgid "Variables such as <code>{page_title}</code> are replaced with the real text on every page. The share button always fills them in."
 msgstr "Variabel seperti <code>{page_title}</code> diganti dengan teks asli di setiap halaman. Tombol bagikan selalu mengisinya."
 
-#: includes/class-ocwahello-admin.php:1381
+#: includes/class-ocwahello-admin.php:1677
 msgid "Use variables"
 msgstr "Gunakan variabel"
 
-#: includes/class-ocwahello-admin.php:1381
+#: includes/class-ocwahello-admin.php:1677
 msgid "Fill in variables in the messages of the button, the floating button and agents"
 msgstr "Isi variabel di pesan tombol, tombol mengambang, dan agen"
 
-#: includes/class-ocwahello-admin.php:1400
+#: includes/class-ocwahello-admin.php:1696
 msgid "With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order, or use the arrow keys. A shortcode for one agent: <code>[wa-hello agent=\"1\"]</code>, with the number in front of the name. It stays the same when you change the order."
 msgstr "Jika ada dua agen aktif atau lebih, tombol mengambang membuka daftar pilihan. Jika hanya satu, chat langsung terbuka. Seret atau pakai tombol panah untuk mengubah urutan. Shortcode untuk satu agen: <code>[wa-hello agent=\"1\"]</code>, dengan nomor di depan namanya. Nomor itu tetap sama saat urutannya diubah."
 
-#: includes/class-ocwahello-admin.php:1409
+#: includes/class-ocwahello-admin.php:1705
 msgid "Add Agent"
 msgstr "Tambah Agen"
 
-#: includes/class-ocwahello-admin.php:1413
+#: includes/class-ocwahello-admin.php:1709
 msgid "Save Agents"
 msgstr "Simpan Agen"
 
-#: includes/class-ocwahello-admin.php:1437
+#: includes/class-ocwahello-admin.php:1733
 msgid "Drag to reorder"
 msgstr "Seret untuk mengurutkan ulang"
 
-#: includes/class-ocwahello-admin.php:1437
+#: includes/class-ocwahello-admin.php:1733
 msgid "Move agent: drag, or press the up or down arrow key"
 msgstr "Pindahkan agen: seret, atau tekan tombol panah atas atau bawah"
 
-#: includes/class-ocwahello-admin.php:1447
-msgid "Name"
-msgstr "Nama"
-
-#: includes/class-ocwahello-admin.php:1449
+#: includes/class-ocwahello-admin.php:1745
 msgid "Role (optional)"
 msgstr "Peran (opsional)"
 
-#: includes/class-ocwahello-admin.php:1449
+#: includes/class-ocwahello-admin.php:1745
 msgid "Role"
 msgstr "Peran"
 
-#: includes/class-ocwahello-admin.php:1453
+#: includes/class-ocwahello-admin.php:1749
 msgid "Details"
 msgstr "Detail"
 
-#: includes/class-ocwahello-admin.php:1454
+#: includes/class-ocwahello-admin.php:1750
 msgid "Remove agent"
 msgstr "Hapus agen"
 
-#: includes/class-ocwahello-admin.php:1460
+#: includes/class-ocwahello-admin.php:1756
 msgid "Photo"
 msgstr "Foto"
 
-#: includes/class-ocwahello-admin.php:1462
+#: includes/class-ocwahello-admin.php:1758
 msgid "Choose image"
 msgstr "Pilih gambar"
 
-#: includes/class-ocwahello-admin.php:1463
+#: includes/class-ocwahello-admin.php:1759
 msgid "Remove"
 msgstr "Hapus"
 
-#: includes/class-ocwahello-admin.php:1470
+#: includes/class-ocwahello-admin.php:1766
 msgid "With the country code, without + or 0 in front. Leave empty to use the number from Button & Shortcode."
 msgstr "Dengan kode negara, tanpa + atau 0 di depan. Kosongkan untuk memakai nomor dari Tombol & Shortcode."
 
-#: includes/class-ocwahello-admin.php:1478
+#: includes/class-ocwahello-admin.php:1774
 msgid "Leave empty to use the floating button's message."
 msgstr "Kosongkan untuk memakai pesan tombol mengambang."
 
-#: includes/class-ocwahello-admin.php:1482
+#: includes/class-ocwahello-admin.php:1778
 msgid "Working hours"
 msgstr "Jam kerja"
 
-#: includes/class-ocwahello-admin.php:1484
+#: includes/class-ocwahello-admin.php:1780
 msgid "This agent has hours of their own"
 msgstr "Agen ini punya jam kerja sendiri"
 
-#. translators: %s: link to the Availability tab
-#: includes/class-ocwahello-admin.php:1489
-#, php-format
-msgid "Hours are switched off for the whole site. Switch them on in %s."
-msgstr "Jam buka dinonaktifkan untuk seluruh situs. Aktifkan di %s."
-
 #. translators: %s: link to the Agents tab
-#: includes/class-ocwahello-admin.php:1510
+#: includes/class-ocwahello-admin.php:1806
 #, php-format
 msgid "Tell visitors when you answer. Set hours for the whole site here, and hours per person in %s."
 msgstr "Beri tahu pengunjung kapan Anda membalas. Atur jam untuk seluruh situs di sini, dan jam per orang di %s."
 
-#: includes/class-ocwahello-admin.php:1514
+#: includes/class-ocwahello-admin.php:1810
 msgid "Use hours"
 msgstr "Gunakan jam buka"
 
-#: includes/class-ocwahello-admin.php:1514
+#: includes/class-ocwahello-admin.php:1810
 msgid "Look at the hours before showing who can answer"
 msgstr "Periksa jam buka sebelum menampilkan siapa yang bisa membalas"
 
-#: includes/class-ocwahello-admin.php:1514
+#: includes/class-ocwahello-admin.php:1810
 msgid "When off, the floating button and all active agents are always shown."
 msgstr "Jika nonaktif, tombol mengambang dan semua agen aktif selalu ditampilkan."
 
-#: includes/class-ocwahello-admin.php:1515
+#: includes/class-ocwahello-admin.php:1811
 msgid "Time zone"
 msgstr "Zona waktu"
 
 #. translators: %s: name of the time zone
-#: includes/class-ocwahello-admin.php:1522
+#: includes/class-ocwahello-admin.php:1818
 #, php-format
 msgid "Same as the site (%s)"
 msgstr "Sama dengan situs (%s)"
 
-#: includes/class-ocwahello-admin.php:1528
+#: includes/class-ocwahello-admin.php:1824
 msgid "Opening hours of the site"
 msgstr "Jam buka situs"
 
-#: includes/class-ocwahello-admin.php:1528
+#: includes/class-ocwahello-admin.php:1824
 msgid "For the main number, and for every agent without hours of their own."
 msgstr "Untuk nomor utama, dan untuk setiap agen tanpa jam kerja sendiri."
 
-#: includes/class-ocwahello-admin.php:1530
+#: includes/class-ocwahello-admin.php:1826
 msgid "Open at set hours only"
 msgstr "Buka hanya pada jam yang ditentukan"
 
-#: includes/class-ocwahello-admin.php:1530
+#: includes/class-ocwahello-admin.php:1826
 msgid "When off, the main number and those agents count as always open."
 msgstr "Jika nonaktif, nomor utama dan agen tersebut dianggap selalu buka."
 
-#: includes/class-ocwahello-admin.php:1531
+#: includes/class-ocwahello-admin.php:1827
 msgid "Days and times"
 msgstr "Hari dan jam"
 
-#: includes/class-ocwahello-admin.php:1537
+#: includes/class-ocwahello-admin.php:1833
 msgid "When nobody can answer"
 msgstr "Saat tidak ada yang bisa membalas"
 
-#: includes/class-ocwahello-admin.php:1540
+#: includes/class-ocwahello-admin.php:1833
+msgid "For the floating button. Each button from the Shortcode Builder has its own choice."
+msgstr "Untuk tombol mengambang. Setiap tombol dari Pembuat Shortcode punya pilihannya sendiri."
+
+#: includes/class-ocwahello-admin.php:1836
 msgid "Show it as usual, visitors can leave a message"
 msgstr "Tampilkan seperti biasa, pengunjung bisa meninggalkan pesan"
 
-#: includes/class-ocwahello-admin.php:1541
+#: includes/class-ocwahello-admin.php:1837
 msgid "Show it with an \"offline\" badge"
 msgstr "Tampilkan dengan lencana \"offline\""
 
-#: includes/class-ocwahello-admin.php:1542
+#: includes/class-ocwahello-admin.php:1838
 msgid "Show it with a message of my own"
 msgstr "Tampilkan dengan pesan saya sendiri"
 
-#: includes/class-ocwahello-admin.php:1543
-msgid "Hide it"
-msgstr "Sembunyikan"
-
-#: includes/class-ocwahello-admin.php:1546
+#: includes/class-ocwahello-admin.php:1842
 msgid "e.g. We're offline right now. Leave a message!"
 msgstr "mis. Saat ini kami sedang offline. Tinggalkan pesan!"
 
-#: includes/class-ocwahello-admin.php:1548
+#: includes/class-ocwahello-admin.php:1844
 msgid "Status dot"
 msgstr "Titik status"
 
-#: includes/class-ocwahello-admin.php:1548
+#: includes/class-ocwahello-admin.php:1844
 msgid "Show a dot on the button: green when someone can answer, gray when nobody can"
 msgstr "Tampilkan titik di tombol: hijau saat ada yang bisa membalas, abu-abu saat tidak ada"
 
-#: includes/class-ocwahello-admin.php:1564
+#: includes/class-ocwahello-admin.php:1860
 msgid "Where the floating button appears. Shortcodes and blocks are not affected."
 msgstr "Tempat tombol mengambang muncul. Shortcode dan blok tidak terpengaruh."
 
-#: includes/class-ocwahello-admin.php:1566
+#: includes/class-ocwahello-admin.php:1862
 msgid "Posts and pages"
 msgstr "Pos dan halaman"
 
-#: includes/class-ocwahello-admin.php:1567
+#: includes/class-ocwahello-admin.php:1863
 msgid "Show it on all of them"
 msgstr "Tampilkan di semuanya"
 
-#: includes/class-ocwahello-admin.php:1568
+#: includes/class-ocwahello-admin.php:1864
 msgid "Show it only on those chosen below"
 msgstr "Tampilkan hanya di pilihan di bawah"
 
-#: includes/class-ocwahello-admin.php:1569
+#: includes/class-ocwahello-admin.php:1865
 msgid "Show it on all except those chosen below"
 msgstr "Tampilkan di semua kecuali pilihan di bawah"
 
-#: includes/class-ocwahello-admin.php:1571
+#: includes/class-ocwahello-admin.php:1867
 msgid "Types of content"
 msgstr "Jenis konten"
 
-#: includes/class-ocwahello-admin.php:1571
+#: includes/class-ocwahello-admin.php:1867
 msgid "To choose single pages only, untick all types and fill in the IDs. With no type and no ID, all posts and pages count as chosen."
 msgstr "Untuk memilih halaman tertentu saja, hapus centang semua jenis lalu isi ID-nya. Tanpa jenis dan tanpa ID, semua pos dan halaman dianggap dipilih."
 
-#: includes/class-ocwahello-admin.php:1572
+#: includes/class-ocwahello-admin.php:1868
 msgid "IDs of posts or pages"
 msgstr "ID pos atau halaman"
 
-#: includes/class-ocwahello-admin.php:1572
+#: includes/class-ocwahello-admin.php:1868
 msgid "e.g. 12, 45, 78"
 msgstr "mis. 12, 45, 78"
 
-#: includes/class-ocwahello-admin.php:1572
+#: includes/class-ocwahello-admin.php:1868
 msgid "Separated by commas, in addition to the types above. The ID is in the address of the edit screen: post=12."
 msgstr "Pisahkan dengan koma, sebagai tambahan dari jenis di atas. ID ada di alamat layar edit: post=12."
 
-#: includes/class-ocwahello-admin.php:1573
+#: includes/class-ocwahello-admin.php:1869
 msgid "Homepage"
 msgstr "Beranda"
 
-#: includes/class-ocwahello-admin.php:1573
+#: includes/class-ocwahello-admin.php:1869
 msgid "Show it on the homepage and the blog page"
 msgstr "Tampilkan di beranda dan halaman blog"
 
-#: includes/class-ocwahello-admin.php:1574
+#: includes/class-ocwahello-admin.php:1870
 msgid "Lists of posts"
 msgstr "Daftar pos"
 
-#: includes/class-ocwahello-admin.php:1574
+#: includes/class-ocwahello-admin.php:1870
 msgid "Show it on category, tag, date and search result pages"
 msgstr "Tampilkan di halaman kategori, tag, tanggal, dan hasil pencarian"
 
-#: includes/class-ocwahello-admin.php:1574
+#: includes/class-ocwahello-admin.php:1870
 msgid "These two switches count with every choice above."
 msgstr "Dua pengaturan ini berlaku untuk setiap pilihan di atas."
 
-#: includes/class-ocwahello-admin.php:1578
+#: includes/class-ocwahello-admin.php:1874
 msgid "Single posts and pages"
 msgstr "Pos dan halaman tunggal"
 
-#: includes/class-ocwahello-admin.php:1578
+#: includes/class-ocwahello-admin.php:1874
 msgid "The box \"OneClick WP Hello\" in the editor sidebar can always show or always hide the button on that one page. It wins over the rules above."
 msgstr "Kotak \"OneClick WP Hello\" di bilah samping editor bisa selalu menampilkan atau menyembunyikan tombol di satu halaman itu. Pilihan ini mengalahkan aturan di atas."
 
-#: includes/class-ocwahello-admin.php:1592
-msgid "Small"
-msgstr "Kecil"
-
-#: includes/class-ocwahello-admin.php:1593
-msgid "Medium"
-msgstr "Sedang"
-
-#: includes/class-ocwahello-admin.php:1594
-msgid "Large"
-msgstr "Besar"
-
-#: includes/class-ocwahello-admin.php:1597
-msgid "Fully round"
-msgstr "Bulat penuh"
-
-#: includes/class-ocwahello-admin.php:1598
-msgid "Rounded"
-msgstr "Membulat"
-
-#: includes/class-ocwahello-admin.php:1602
-msgid "Background"
-msgstr "Latar belakang"
-
-#: includes/class-ocwahello-admin.php:1603
-msgid "Text and icon"
-msgstr "Teks dan ikon"
-
-#: includes/class-ocwahello-admin.php:1604
+#: includes/class-ocwahello-admin.php:1900
 msgid "Background under the mouse"
 msgstr "Latar belakang saat diarahkan kursor"
 
-#: includes/class-ocwahello-admin.php:1606
-msgid "Size"
-msgstr "Ukuran"
-
-#: includes/class-ocwahello-admin.php:1607
-msgid "Corners"
-msgstr "Sudut"
-
-#: includes/class-ocwahello-admin.php:1608
-msgid "Shadow"
-msgstr "Bayangan"
-
-#: includes/class-ocwahello-admin.php:1609
-msgid "Show a shadow"
-msgstr "Tampilkan bayangan"
-
-#: includes/class-ocwahello-admin.php:1614
+#: includes/class-ocwahello-admin.php:1910
 msgid "Buttons made with <code>[wa-hello]</code> or the WhatsApp Contact block."
 msgstr "Tombol yang dibuat dengan <code>[wa-hello]</code> atau blok Kontak WhatsApp."
 
 #. translators: %s: link to the Floating Button tab
-#: includes/class-ocwahello-admin.php:1627
+#: includes/class-ocwahello-admin.php:1923
 #, php-format
 msgid "Its shape is chosen in %s."
 msgstr "Bentuknya dipilih di %s."
 
-#: includes/class-ocwahello-admin.php:1631
+#: includes/class-ocwahello-admin.php:1927
 msgid "Also for the head of the agent list in the Classic style."
 msgstr "Juga untuk bagian atas daftar agen pada gaya Klasik."
 
-#: includes/class-ocwahello-admin.php:1632
+#: includes/class-ocwahello-admin.php:1928
 msgid "Tooltip background"
 msgstr "Latar belakang tooltip"
 
-#: includes/class-ocwahello-admin.php:1636
+#: includes/class-ocwahello-admin.php:1932
 msgid "Pulse"
 msgstr "Denyut"
 
-#: includes/class-ocwahello-admin.php:1637
+#: includes/class-ocwahello-admin.php:1933
 msgid "Off"
 msgstr "Nonaktif"
 
-#: includes/class-ocwahello-admin.php:1638
+#: includes/class-ocwahello-admin.php:1934
 msgid "Always"
 msgstr "Selalu"
 
-#: includes/class-ocwahello-admin.php:1639
+#: includes/class-ocwahello-admin.php:1935
 msgid "For some seconds"
 msgstr "Selama beberapa detik"
 
-#: includes/class-ocwahello-admin.php:1641
+#: includes/class-ocwahello-admin.php:1937
 msgid "Seconds to pulse"
 msgstr "Detik berdenyut"
 
-#: includes/class-ocwahello-admin.php:1641
+#: includes/class-ocwahello-admin.php:1937
 msgid "For the choice \"For some seconds\"."
 msgstr "Untuk pilihan \"Selama beberapa detik\"."
 
-#: includes/class-ocwahello-admin.php:1668
-#: includes/class-ocwahello-analytics.php:327
+#: includes/class-ocwahello-admin.php:1964
+#: includes/class-ocwahello-analytics.php:341
 msgid "Shortcode button"
 msgstr "Tombol shortcode"
 
-#: includes/class-ocwahello-admin.php:1670
+#: includes/class-ocwahello-admin.php:1966
 msgid "Agent list"
 msgstr "Daftar agen"
 
 #. translators: %s: kind of button
-#: includes/class-ocwahello-admin.php:1676
+#: includes/class-ocwahello-admin.php:1972
 #, php-format
 msgid "Event: %s"
 msgstr "Event: %s"
 
-#: includes/class-ocwahello-admin.php:1679
+#: includes/class-ocwahello-admin.php:1975
 msgid "Each event also carries button_type and, for agents, agent_name."
 msgstr "Setiap event juga menyertakan button_type dan, untuk agen, agent_name."
 
-#: includes/class-ocwahello-admin.php:1688
+#: includes/class-ocwahello-admin.php:1984
 msgid "Click tracking"
 msgstr "Pelacakan klik"
 
-#: includes/class-ocwahello-admin.php:1688
+#: includes/class-ocwahello-admin.php:1984
 msgid "Counts clicks per hour, button, agent and page, on your own site. Nothing about the visitor is saved with them. A scrambled form of the IP address is kept for up to a day, so that one visitor cannot inflate the counts."
 msgstr "Menghitung klik per jam, tombol, agen, dan halaman, di situs Anda sendiri. Tidak ada data tentang pengunjung yang ikut disimpan. Bentuk acak dari alamat IP disimpan paling lama satu hari, agar satu pengunjung tidak bisa menggelembungkan jumlahnya."
 
-#: includes/class-ocwahello-admin.php:1690
+#: includes/class-ocwahello-admin.php:1986
 msgid "Count clicks"
 msgstr "Hitung klik"
 
-#: includes/class-ocwahello-admin.php:1690
+#: includes/class-ocwahello-admin.php:1986
 msgid "Count clicks on the buttons"
 msgstr "Hitung klik pada tombol"
 
-#: includes/class-ocwahello-admin.php:1690
+#: includes/class-ocwahello-admin.php:1986
 msgid "Also needed for Google Analytics and Facebook Pixel."
 msgstr "Juga diperlukan untuk Google Analytics dan Facebook Pixel."
 
-#: includes/class-ocwahello-admin.php:1691
+#: includes/class-ocwahello-admin.php:1987
 msgid "Dashboard"
 msgstr "Dasbor"
 
-#: includes/class-ocwahello-admin.php:1691
+#: includes/class-ocwahello-admin.php:1987
 msgid "Show the totals on the WordPress dashboard"
 msgstr "Tampilkan totalnya di dasbor WordPress"
 
-#: includes/class-ocwahello-admin.php:1697
+#: includes/class-ocwahello-admin.php:1993
 msgid "Works when Google Analytics is already on your site. This plugin does not load it."
 msgstr "Berfungsi jika Google Analytics sudah ada di situs Anda. Plugin ini tidak memuatnya."
 
-#: includes/class-ocwahello-admin.php:1699
-#: includes/class-ocwahello-admin.php:1708
+#: includes/class-ocwahello-admin.php:1995
+#: includes/class-ocwahello-admin.php:2004
 msgid "Send events"
 msgstr "Kirim event"
 
-#: includes/class-ocwahello-admin.php:1699
-#: includes/class-ocwahello-admin.php:1708
+#: includes/class-ocwahello-admin.php:1995
+#: includes/class-ocwahello-admin.php:2004
 msgid "Send an event for every click"
 msgstr "Kirim event untuk setiap klik"
 
-#: includes/class-ocwahello-admin.php:1706
+#: includes/class-ocwahello-admin.php:2002
 msgid "Works when the Facebook Pixel is already on your site. This plugin does not load it."
 msgstr "Berfungsi jika Facebook Pixel sudah ada di situs Anda. Plugin ini tidak memuatnya."
 
-#: includes/class-ocwahello-admin.php:1718
+#: includes/class-ocwahello-admin.php:2014
 msgid "Sets the report and all totals back to zero."
 msgstr "Mengembalikan laporan dan semua total ke nol."
 
-#: includes/class-ocwahello-admin.php:1719
+#: includes/class-ocwahello-admin.php:2015
 msgid "Reset click counts"
 msgstr "Atur ulang jumlah klik"
 
-#: includes/class-ocwahello-admin.php:1719
+#: includes/class-ocwahello-admin.php:2015
 msgid "Set all click counts back to zero? This cannot be undone."
 msgstr "Atur ulang semua jumlah klik kembali ke nol? Tindakan ini tidak dapat dibatalkan."
 
-#: includes/class-ocwahello-admin.php:1744
+#: includes/class-ocwahello-admin.php:2040
 msgid "Export"
 msgstr "Ekspor"
 
-#: includes/class-ocwahello-admin.php:1744
-msgid "Download all settings and agents as one file, as a backup or for another site."
-msgstr "Unduh semua pengaturan dan agen sebagai satu file, untuk cadangan atau situs lain."
+#: includes/class-ocwahello-admin.php:2040
+msgid "Download all settings, agents and saved buttons as one file, as a backup or for another site."
+msgstr "Unduh semua pengaturan, agen, dan tombol tersimpan sebagai satu file, untuk cadangan atau situs lain."
 
-#: includes/class-ocwahello-admin.php:1748
+#: includes/class-ocwahello-admin.php:2044
 msgid "Download settings"
 msgstr "Unduh pengaturan"
 
-#: includes/class-ocwahello-admin.php:1753
+#: includes/class-ocwahello-admin.php:2049
 msgid "Import"
 msgstr "Impor"
 
-#: includes/class-ocwahello-admin.php:1753
-msgid "Choose a file made with Export. It replaces all settings and agents on this site. Photos of agents are not in the file."
-msgstr "Pilih file yang dibuat dengan Ekspor. Ini menggantikan semua pengaturan dan agen di situs ini. Foto agen tidak ada di dalam file."
+#: includes/class-ocwahello-admin.php:2049
+msgid "Choose a file made with Export. It replaces all settings, agents and saved buttons on this site. Photos of agents are not in the file."
+msgstr "Pilih file yang dibuat dengan Ekspor. Ini menggantikan semua pengaturan, agen, dan tombol tersimpan di situs ini. Foto agen tidak ada di dalam file."
 
-#: includes/class-ocwahello-admin.php:1757
+#: includes/class-ocwahello-admin.php:2053
 msgid "Settings file"
 msgstr "File pengaturan"
 
-#: includes/class-ocwahello-admin.php:1758
+#: includes/class-ocwahello-admin.php:2054
 msgid "Import settings"
 msgstr "Impor pengaturan"
 
-#: includes/class-ocwahello-admin.php:1763
-msgid "Sets every setting back to its default and removes all agents. Click counts stay. This cannot be undone, so export first."
-msgstr "Mengembalikan setiap pengaturan ke bawaan dan menghapus semua agen. Jumlah klik tetap ada. Ini tidak dapat dibatalkan, jadi ekspor dulu."
+#: includes/class-ocwahello-admin.php:2059
+msgid "Sets every setting back to its default and removes all agents and saved buttons. Click counts stay. This cannot be undone, so export first."
+msgstr "Mengembalikan setiap pengaturan ke bawaan dan menghapus semua agen dan tombol tersimpan. Jumlah klik tetap ada. Ini tidak dapat dibatalkan, jadi ekspor dulu."
 
-#: includes/class-ocwahello-admin.php:1764
+#: includes/class-ocwahello-admin.php:2060
 msgid "Reset all settings"
 msgstr "Atur ulang semua pengaturan"
 
-#: includes/class-ocwahello-admin.php:1764
-msgid "Set all settings back to their defaults and remove all agents? This cannot be undone."
-msgstr "Kembalikan semua pengaturan ke bawaan dan hapus semua agen? Tindakan ini tidak dapat dibatalkan."
+#: includes/class-ocwahello-admin.php:2060
+msgid "Set all settings back to their defaults and remove all agents and saved buttons? This cannot be undone."
+msgstr "Kembalikan semua pengaturan ke bawaan dan hapus semua agen dan tombol tersimpan? Tindakan ini tidak dapat dibatalkan."
 
-#: includes/class-ocwahello-admin.php:1767
+#: includes/class-ocwahello-admin.php:2063
 msgid "Uninstall"
 msgstr "Hapus instalasi"
 
-#: includes/class-ocwahello-admin.php:1767
-msgid "When you delete the plugin, its data stays, so you can come back to it later. Switch this on to delete all settings, agents, click counts and the choices made on single posts together with the plugin."
-msgstr "Saat Anda menghapus plugin, datanya tetap ada agar Anda bisa kembali lagi nanti. Aktifkan ini untuk menghapus semua pengaturan, agen, jumlah klik, dan pilihan pada pos tunggal bersamaan dengan plugin."
+#: includes/class-ocwahello-admin.php:2063
+msgid "When you delete the plugin, its data stays, so you can come back to it later. Switch this on to delete all settings, agents, saved buttons, click counts and the choices made on single posts together with the plugin."
+msgstr "Saat Anda menghapus plugin, datanya tetap ada agar Anda bisa kembali lagi nanti. Aktifkan ini untuk menghapus semua pengaturan, agen, tombol tersimpan, jumlah klik, dan pilihan pada pos tunggal bersamaan dengan plugin."
 
-#: includes/class-ocwahello-admin.php:1769
+#: includes/class-ocwahello-admin.php:2065
 msgid "Delete all data when the plugin is deleted"
 msgstr "Hapus semua data saat plugin dihapus"
 
-#: includes/class-ocwahello-admin.php:1770
+#: includes/class-ocwahello-admin.php:2066
 msgid "Save this choice"
 msgstr "Simpan pilihan ini"
 
 #. translators: 1: link to Button & Shortcode, 2: link to Agents
-#: includes/class-ocwahello-admin.php:1789
+#: includes/class-ocwahello-admin.php:2085
 #, php-format
 msgid "No WhatsApp number yet, so no button is shown. %1$s or %2$s."
 msgstr "Belum ada nomor WhatsApp, jadi tombol tidak ditampilkan. %1$s atau %2$s."
 
-#: includes/class-ocwahello-admin.php:1791
+#: includes/class-ocwahello-admin.php:2087
 msgid "add an agent"
 msgstr "tambah agen"
 
-#: includes/class-ocwahello-agents.php:324
+#: includes/class-ocwahello-agents.php:305
+#: includes/class-ocwahello-buttons.php:38
+#: includes/class-ocwahello-frontend.php:234
+#: includes/class-ocwahello-frontend.php:331
+msgid "Chat on WhatsApp"
+msgstr "Chat di WhatsApp"
+
+#: includes/class-ocwahello-agents.php:346
 msgid "Select a contact"
 msgstr "Pilih kontak"
 
-#: includes/class-ocwahello-agents.php:329
-msgid "Chat with us"
-msgstr "Chat dengan kami"
-
-#: includes/class-ocwahello-agents.php:330
+#: includes/class-ocwahello-agents.php:352
 msgid "Close"
 msgstr "Tutup"
 
 #. translators: %s: agent name
-#: includes/class-ocwahello-agents.php:353
+#: includes/class-ocwahello-agents.php:373
 #, php-format
 msgid "Chat with %s"
 msgstr "Chat dengan %s"
 
-#: includes/class-ocwahello-analytics.php:318
+#: includes/class-ocwahello-analytics.php:332
 msgid "OneClick WP Hello: clicks"
 msgstr "OneClick WP Hello: klik"
 
-#: includes/class-ocwahello-analytics.php:329
+#: includes/class-ocwahello-analytics.php:343
 msgid "Agent popup"
 msgstr "Popup agen"
 
-#: includes/class-ocwahello-analytics.php:343
+#: includes/class-ocwahello-analytics.php:357
 msgid "Clicks from before version 1.0.0"
 msgstr "Klik dari sebelum versi 1.0.0"
 
-#: includes/class-ocwahello-analytics.php:350
+#: includes/class-ocwahello-analytics.php:364
 msgid "Per-agent clicks"
 msgstr "Klik per agen"
 
-#: includes/class-ocwahello-analytics.php:361
+#: includes/class-ocwahello-analytics.php:375
 msgid "Open the click report"
 msgstr "Buka laporan klik"
 
@@ -1517,27 +1702,51 @@ msgstr "Buka laporan klik"
 msgid "offline"
 msgstr "offline"
 
-#: includes/class-ocwahello-frontend.php:211
+#: includes/class-ocwahello-availability.php:89
+msgid "Away right now."
+msgstr "Sedang tidak bertugas."
+
+#. translators: %s: weekday and time, such as Monday 9:00 AM
+#: includes/class-ocwahello-availability.php:91
+#, php-format
+msgid "Away right now. Back on %s."
+msgstr "Sedang tidak bertugas. Kembali %s."
+
+#. translators: %d: number of the button
+#: includes/class-ocwahello-buttons.php:177
+#, php-format
+msgid "Button %d"
+msgstr "Tombol %d"
+
+#: includes/class-ocwahello-frontend.php:121
+msgid "This saved button was deleted, so nothing shows here. Only administrators see this note."
+msgstr "Tombol tersimpan ini sudah dihapus, jadi tidak ada yang tampil di sini. Hanya administrator yang melihat catatan ini."
+
+#: includes/class-ocwahello-frontend.php:121
+msgid "Open the Shortcode Builder"
+msgstr "Buka Pembuat Shortcode"
+
+#: includes/class-ocwahello-frontend.php:156
 msgid "The WhatsApp button needs a number before it can show here. Only administrators see this note."
 msgstr "Tombol WhatsApp memerlukan nomor sebelum bisa tampil di sini. Hanya administrator yang melihat catatan ini."
 
-#: includes/class-ocwahello-frontend.php:213
+#: includes/class-ocwahello-frontend.php:156
 msgid "Add the number"
 msgstr "Tambahkan nomor"
 
-#: includes/class-ocwahello-importexport.php:105
+#: includes/class-ocwahello-importexport.php:106
 msgid "No file selected."
 msgstr "Tidak ada file yang dipilih."
 
-#: includes/class-ocwahello-importexport.php:114
+#: includes/class-ocwahello-importexport.php:115
 msgid "Invalid file type. Please upload a .json file."
 msgstr "Jenis file tidak valid. Harap unggah file .json."
 
-#: includes/class-ocwahello-importexport.php:125
+#: includes/class-ocwahello-importexport.php:126
 msgid "The file could not be parsed. Please upload a valid JSON file exported from OneClick WP Hello."
 msgstr "File tidak dapat dibaca. Harap unggah file JSON valid yang diekspor dari OneClick WP Hello."
 
-#: includes/class-ocwahello-importexport.php:132
+#: includes/class-ocwahello-importexport.php:133
 msgid "Invalid settings file. Please use a file exported from OneClick WP Hello."
 msgstr "File pengaturan tidak valid. Harap gunakan file yang diekspor dari OneClick WP Hello."
 
@@ -1701,68 +1910,71 @@ msgstr "Minggu"
 msgid "Day"
 msgstr "Hari"
 
-#: includes/class-ocwahello-report.php:375
+#: includes/class-ocwahello-report.php:370
+msgid "Other shortcode buttons"
+msgstr "Tombol shortcode lain"
+
+#. translators: %d: number of the button
+#: includes/class-ocwahello-report.php:372
+#, php-format
+msgid "Deleted button (%d)"
+msgstr "Tombol yang dihapus (%d)"
+
+#: includes/class-ocwahello-report.php:381
 msgid "By button"
 msgstr "Per tombol"
 
-#: includes/class-ocwahello-report.php:385
+#: includes/class-ocwahello-report.php:391
 msgid "No agent"
 msgstr "Tanpa agen"
 
-#: includes/class-ocwahello-report.php:387
+#: includes/class-ocwahello-report.php:393
 msgid "By agent"
 msgstr "Per agen"
 
-#: includes/class-ocwahello-report.php:394
+#: includes/class-ocwahello-report.php:400
 msgid "(no title)"
 msgstr "(tanpa judul)"
 
 #. translators: %d: ID of a post or page
-#: includes/class-ocwahello-report.php:397
+#: includes/class-ocwahello-report.php:403
 #, php-format
 msgid "Deleted page (%d)"
 msgstr "Halaman yang dihapus (%d)"
 
 #. translators: %d: ID of a post or page
-#: includes/class-ocwahello-report.php:397
+#: includes/class-ocwahello-report.php:403
 msgid "Other pages, such as archives and search"
 msgstr "Halaman lain, seperti arsip dan pencarian"
 
-#: includes/class-ocwahello-report.php:401
+#: includes/class-ocwahello-report.php:407
 msgid "Top pages"
 msgstr "Halaman teratas"
 
-#: includes/class-ocwahello-report.php:437
+#: includes/class-ocwahello-report.php:443
 msgid "Busiest times"
 msgstr "Jam tersibuk"
 
 #. translators: 1: weekday, 2: start time, 3: end time
-#: includes/class-ocwahello-report.php:451
+#: includes/class-ocwahello-report.php:457
 #, php-format
 msgid "%1$s, %2$s to %3$s"
 msgstr "%1$s, %2$s sampai %3$s"
 
-#: includes/class-ocwahello-report.php:459
+#: includes/class-ocwahello-report.php:465
 msgid "Most clicks:"
 msgstr "Klik terbanyak:"
 
-#: includes/class-ocwahello-report.php:459
+#: includes/class-ocwahello-report.php:465
 msgid "Fewer"
 msgstr "Lebih sedikit"
 
-#: includes/class-ocwahello-report.php:463
+#: includes/class-ocwahello-report.php:469
 msgid "More"
 msgstr "Lebih banyak"
 
-#. translators: %s: number of clicks
-#: includes/class-ocwahello-report.php:479
-#, php-format
-msgid "%s click"
-msgid_plural "%s clicks"
-msgstr[0] "%s klik"
-
 #. translators: short date in a chart, see https://www.php.net/manual/datetime.format.php
-#: includes/class-ocwahello-report.php:491
+#: includes/class-ocwahello-report.php:497
 msgid "M j"
 msgstr "j M"
 
@@ -1823,23 +2035,43 @@ msgstr "Traktir Saya Kopi"
 msgid "Created with ❤️ and ☕ in Jakarta, Indonesia by %s"
 msgstr "Dibuat dengan ❤️ dan ☕ di Jakarta, Indonesia oleh %s"
 
-#: blocks/wa-hello-contact/index.js:54
+#: blocks/wa-hello-contact/index.js:40
+msgid "None, set it up here"
+msgstr "Tidak ada, atur di sini"
+
+#: blocks/wa-hello-contact/index.js:44
+msgid "None, use a number"
+msgstr "Tidak ada, gunakan nomor"
+
+#: blocks/wa-hello-contact/index.js:58
+msgid "Saved button"
+msgstr "Tombol tersimpan"
+
+#: blocks/wa-hello-contact/index.js:58
+msgid "Change it in WP Hello, under Button & Shortcode, Shortcode Builder."
+msgstr "Ubah di WP Hello, di Tombol & Shortcode, Pembuat Shortcode."
+
+#: blocks/wa-hello-contact/index.js:63
+msgid "Agent"
+msgstr "Agen"
+
+#: blocks/wa-hello-contact/index.js:64
 msgid "With the country code. Leave empty to use the number from the settings."
 msgstr "Dengan kode negara. Kosongkan untuk memakai nomor dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:55
+#: blocks/wa-hello-contact/index.js:65
 msgid "Leave empty to show only the icon."
 msgstr "Kosongkan untuk hanya menampilkan ikon."
 
-#: blocks/wa-hello-contact/index.js:55 blocks/wa-hello-share/index.js:33
+#: blocks/wa-hello-contact/index.js:65 blocks/wa-hello-share/index.js:33
 msgid "Leave empty to use the text from the settings."
 msgstr "Kosongkan untuk memakai teks dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:56 blocks/wa-hello-share/index.js:41
+#: blocks/wa-hello-contact/index.js:66 blocks/wa-hello-share/index.js:41
 msgid "Leave empty to use the message from the settings."
 msgstr "Kosongkan untuk memakai pesan dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:56 blocks/wa-hello-share/index.js:41
+#: blocks/wa-hello-contact/index.js:66 blocks/wa-hello-share/index.js:41
 msgid "Variables such as {page_title} work here too."
 msgstr "Variabel seperti {page_title} juga berfungsi di sini."
 

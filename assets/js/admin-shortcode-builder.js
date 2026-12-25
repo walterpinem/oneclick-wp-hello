@@ -1,86 +1,96 @@
 /**
- * Shortcode Builder on the Button & Shortcode tab.
+ * Shortcode Builder: the Copy buttons, and the live preview of a saved button.
  *
  * @package OneClick_WP_Hello
  */
 ( function() {
 	'use strict';
 
-	function el( name ) { return document.getElementById( 'sb-' + name ); }
+	document.addEventListener( 'click', function( e ) {
+		var btn = e.target.closest( '[data-owh-copy]' );
+		if ( ! btn ) { return; }
+		var code = btn.parentNode.querySelector( 'code' ), label = btn.querySelector( 'span' ), text = label.textContent, copied = btn.getAttribute( 'data-owh-copy' );
 
-	var agent   = el( 'agent' ); // Only there when an agent is active.
-	var phone   = el( 'phone' );
-	var text    = el( 'text' );
-	var message = el( 'message' );
-	var align   = el( 'align' );
-	var icon    = el( 'icon' );
-	var newtab  = el( 'newtab' );
-	var out     = el( 'shortcode' );
-	var copy    = el( 'copy-btn' );
-	var notice  = el( 'copy-notice' );
-	var preview = el( 'preview-area' );
-	if ( ! out ) { return; }
-
-	// A shortcode ends at ] and a value at ", and WordPress strips < and line breaks: write those as entities.
-	function attr( name, value ) {
-		return ' ' + name + '="' + value.replace( /[&"<>\[\]\n]/g, function( c ) {
-			return '&#' + c.charCodeAt( 0 ) + ';';
-		} ) + '"';
-	}
-
-	function update() {
-		var hasAgent  = agent && agent.value;
-		var number    = phone.value.replace( /\D/g, '' );
-		var label     = text.value.trim();
-		var shortcode = '[wa-hello';
-
-		if ( hasAgent ) {
-			shortcode += attr( 'agent', agent.value );
-		} else if ( number ) {
-			shortcode += attr( 'phone', number );
+		function done() {
+			if ( text === copied ) { return; } // A second click right away.
+			label.textContent = btn.nextElementSibling.textContent = copied;
+			setTimeout( function() {
+				label.textContent = text;
+				btn.nextElementSibling.textContent = '';
+			}, 2000 );
 		}
-		shortcode += attr( 'text', label );
-		if ( message.value.trim() ) { shortcode += attr( 'message', message.value.trim() ); }
-		if ( align.value ) { shortcode += attr( 'align', align.value ); }
-		if ( ! icon.checked ) { shortcode += attr( 'icon', 'no' ); }
-		shortcode += attr( 'target', newtab.checked ? '_blank' : '_self' );
-		out.value = shortcode + ']';
-
-		el( 'phone-row' ).style.display = hasAgent ? 'none' : '';
-		preview.style.textAlign = align.value;
-		preview.querySelector( 'svg' ).style.display = icon.checked || ! label ? '' : 'none';
-		preview.querySelector( 'span > span' ).textContent = label;
-		notice.textContent = '';
-	}
-
-	[ agent, phone, text, message, align, icon, newtab ].forEach( function( field ) {
-		if ( field ) { field.addEventListener( 'input', update ); }
-	} );
-
-	copy.addEventListener( 'click', function() {
-		function done() { notice.textContent = notice.getAttribute( 'data-text' ); }
 		function select() {
-			out.select();
+			window.getSelection().selectAllChildren( code );
 			if ( document.execCommand( 'copy' ) ) { done(); }
 		}
 		// The clipboard API is missing on sites without HTTPS.
 		if ( navigator.clipboard ) {
-			navigator.clipboard.writeText( out.value ).then( done, select );
+			navigator.clipboard.writeText( code.textContent ).then( done, select );
 		} else {
 			select();
 		}
 	} );
 
-	var typed = ocwahelloSCBuilder.defaultText;
-	document.querySelectorAll( '.ocwahello-preset-btn' ).forEach( function( btn ) {
-		btn.addEventListener( 'click', function() {
-			var preset = btn.getAttribute( 'data-preset' );
-			typed        = text.value.trim() || typed;
-			text.value   = 'icon-only' === preset ? '' : typed;
-			icon.checked = 'text-only' !== preset;
-			update();
-		} );
-	} );
+	var form = document.getElementById( 'owh-builder' );
+	if ( ! form ) { return; }
 
+	var set     = window.ocwahelloSCBuilder;
+	var wrap    = form.querySelector( '.owh-builder__side .owh-preview' );
+	var button  = wrap.querySelector( '.owh-preview__button' );
+	var icon    = button.children[ 0 ];
+	var label   = button.children[ 1 ];
+	var list    = form.querySelector( '.owh-preview__list' );
+	var consent = form.querySelector( '.owh-preview__consent' ); // Only there when the privacy notice is on.
+
+	function field( name ) { return form.elements[ 'ocwahello_button[' + name + ']' ]; }
+
+	function update() {
+		var own   = 'own' === field( 'look' ).value;
+		var text  = field( 'text' ).value.trim();
+		var who   = field( 'who' ).value;
+		var align = field( 'align' ).value || set.align;
+		var look  = own ? {} : set.look;
+		var count = 0;
+
+		if ( own ) {
+			[ 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius' ].forEach( function( key ) { look[ key ] = field( key ).value; } );
+			look.shadow = field( 'shadow' ).checked;
+		}
+		[ wrap, list ].forEach( function( el ) {
+			var css = {
+				bg: look.bg_color,
+				color: look.text_color,
+				hover: look.hover_color,
+				radius: set.corners[ look.border_radius ],
+				shadow: look.shadow ? set.shadow : 'none',
+				pad: set.sizes[ look.size ].pad,
+				'icon-pad': set.sizes[ look.size ].icon_pad,
+			};
+			Object.keys( css ).forEach( function( name ) { el.style.setProperty( '--ocwahello-' + name, css[ name ] ); } );
+		} );
+
+		button.className   = 'owh-preview__button ' + ( text ? 'gdpr_wa_button_input' : 'shortcode_wa_button_nt' );
+		label.textContent  = text;
+		label.hidden       = ! text;
+		icon.hidden        = text && ! field( 'icon' ).checked;
+		[ wrap, list ].forEach( function( el ) {
+			el.style.textAlign = 'full' === align ? '' : align;
+			el.classList.toggle( 'owh-preview--full', 'full' === align );
+		} );
+
+		form.querySelectorAll( '[data-owh-who]' ).forEach( function( part ) { part.hidden = part.getAttribute( 'data-owh-who' ) !== who; } );
+		[ 'colors', 'size', 'corners', 'shadow' ].forEach( function( row ) { document.getElementById( 'owh-own-' + row ).style.display = own ? '' : 'none'; } );
+
+		list.querySelectorAll( '[data-owh-agent]' ).forEach( function( item ) {
+			var tick = form.querySelector( '.owh-people input[value="' + item.getAttribute( 'data-owh-agent' ) + '"]' );
+			item.hidden = ! tick.checked;
+			count      += tick.checked ? 1 : 0;
+		} );
+		list.hidden = 'agents' !== who || count < 2; // One agent: the button opens that chat.
+		if ( consent ) { consent.hidden = ! field( 'consent' ).checked; }
+	}
+
+	form.addEventListener( 'input', update );
+	form.addEventListener( 'change', update );
 	update();
 } )();

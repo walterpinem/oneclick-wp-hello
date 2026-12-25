@@ -31,16 +31,18 @@ Then open **WP Hello** in the menu, type your number with the country code on th
 [wa-hello]
 [wa-hello phone="6281234567890" text="Chat now" message="Hi" align="center"]
 [wa-hello agent="2"]
+[wa-hello button="1"]
 [wa-hello-share text="Share this article" align="center"]
 ```
 
 | `[wa-hello]` | What it does |
 |---|---|
+| `button` | A button made in the Shortcode Builder, by its number. What else you write in the shortcode wins over what is saved |
 | `phone` | Number with the country code |
 | `agent` | The agent with this place in the list on the Agents tab, counting from 1. Used instead of `phone` |
 | `text` | Text on the button. Empty (`text=""`) shows only the icon |
 | `message` | Message that is already typed when WhatsApp opens |
-| `align` | `left`, `center` or `right` |
+| `align` | `left`, `center`, `right`, or `full` for a button as wide as the text |
 | `icon` | `no` hides the icon |
 | `target` | `_blank` opens a new tab, `_self` the same one |
 

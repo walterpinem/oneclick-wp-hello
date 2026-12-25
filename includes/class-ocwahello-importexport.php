@@ -67,6 +67,7 @@ class OCWAHELLO_ImportExport {
 			'site'     => home_url(),
 			'settings' => array_combine( $keys, array_map( array( $this->settings, 'get' ), $keys ) ),
 			'agents'   => OCWAHELLO_Agents::get_all(),
+			'buttons'  => array_values( OCWAHELLO_Buttons::get_all() ),
 		);
 
 		$filename = 'ocwahello-settings-' . gmdate( 'Y-m-d' ) . '.json';
@@ -157,6 +158,11 @@ class OCWAHELLO_ImportExport {
 			OCWAHELLO_Agents::save_all( $clean_agents );
 		}
 
+		// Import saved buttons. They keep their number, which stands in the shortcodes.
+		if ( isset( $data['buttons'] ) && is_array( $data['buttons'] ) ) {
+			OCWAHELLO_Buttons::replace( array_map( array( 'OCWAHELLO_Buttons', 'sanitize' ), array_filter( $data['buttons'], 'is_array' ) ) );
+		}
+
 		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=imported' ) );
 		exit;
 	}
@@ -182,6 +188,7 @@ class OCWAHELLO_ImportExport {
 		$this->settings->save( OCWAHELLO_Settings::DEFAULTS );
 		OCWAHELLO_Settings::delete_legacy();
 		OCWAHELLO_Agents::save_all( array() );
+		OCWAHELLO_Buttons::replace( array() );
 
 		wp_safe_redirect( admin_url( 'admin.php?page=whatsapp-hello&tab=advanced&settings-updated=reset' ) );
 		exit;

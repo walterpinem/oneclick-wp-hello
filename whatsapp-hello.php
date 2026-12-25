@@ -43,6 +43,7 @@ require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-frontend.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-admin.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-share.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-agents.php';
+require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-buttons.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-availability.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-visibility.php';
 require_once OCWAHELLO_PLUGIN_PATH . 'includes/class-ocwahello-appearance.php';
@@ -111,18 +112,21 @@ add_action( 'init', 'ocwahello_register_blocks' );
 function ocwahello_enqueue_block_styles() {
 	if ( is_admin() ) {
 		wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
+		if ( OCWAHELLO_Buttons::have_list() ) {
+			wp_enqueue_style( 'ocwahello-agents', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-agents.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
+		}
 		wp_enqueue_style( 'ocwahello-block-editor', OCWAHELLO_PLUGIN_URL . 'blocks/editor.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
 	}
 }
 add_action( 'enqueue_block_assets', 'ocwahello_enqueue_block_styles' );
 
 /**
- * The agents to choose from in the contact block.
+ * The saved buttons and the agents to choose from in the contact block.
  */
 function ocwahello_enqueue_block_editor_assets() {
 	wp_add_inline_script(
 		generate_block_asset_handle( 'oneclick-wp-hello/wa-hello-contact', 'editorScript' ),
-		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'agents' => OCWAHELLO_Agents::get_choices(), 'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ) ) ) . ';',
+		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'buttons' => OCWAHELLO_Buttons::get_choices(), 'agents' => OCWAHELLO_Agents::get_choices(), 'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ) ) ) . ';',
 		'before'
 	);
 }
@@ -149,8 +153,8 @@ function ocwahello_enqueue_frontend_styles() {
 	// FA CSS removed — icons are now inline SVG.
 	wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
 
-	// Agents popup CSS — only when multiple active agents are configured.
-	if ( 'yes' === OCWAHELLO_Settings::get_instance()->get( 'floating_button' ) && count( OCWAHELLO_Agents::get_active() ) > 1 ) {
+	// Agent list CSS: when the floating button or a saved button has one. In the head, or a list would show open at first.
+	if ( ( 'yes' === OCWAHELLO_Settings::get_instance()->get( 'floating_button' ) && count( OCWAHELLO_Agents::get_active() ) > 1 ) || OCWAHELLO_Buttons::have_list() ) {
 		wp_enqueue_style( 'ocwahello-agents', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-agents.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
 	}
 }
@@ -166,27 +170,31 @@ function ocwahello_styles_after_chat_to_order() {
 }
 add_action( 'wp_enqueue_scripts', 'ocwahello_styles_after_chat_to_order', 20 );
 
+/** Add the script of the agent list. */
+function ocwahello_enqueue_agents_list() {
+	wp_enqueue_script( 'ocwahello-agents', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-agents.js', array(), OCWAHELLO_VERSION, true );
+}
+
+/** Add the script of the opening hours. */
+function ocwahello_enqueue_availability_script() {
+	wp_enqueue_script( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-availability.js', array( 'ocwahello-variables' ), OCWAHELLO_VERSION, true );
+}
+
 /**
- * Enqueue the visitor scripts, each only when its feature is on.
+ * Enqueue the visitor scripts, each only when its feature is on. A saved button adds those it needs itself.
  */
 function ocwahello_enqueue_frontend_scripts() {
 	$settings = OCWAHELLO_Settings::get_instance();
 
 	// Agents popup JS — only when multiple active agents are configured.
 	if ( 'yes' === $settings->get( 'floating_button' ) && count( OCWAHELLO_Agents::get_active() ) > 1 ) {
-		wp_enqueue_script(
-			'ocwahello-agents',
-			OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-agents.js',
-			array(),
-			OCWAHELLO_VERSION,
-			true
-		);
+		ocwahello_enqueue_agents_list();
 	}
 
 	// Availability JS + CSS — only when floating button and availability are both enabled.
 	if ( 'yes' === $settings->get( 'floating_button' ) && 'yes' === $settings->get( 'availability_enable' ) ) {
 		wp_enqueue_style( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/css/ocwahello-availability.css', array( 'ocwahello-main' ), OCWAHELLO_VERSION );
-		wp_enqueue_script( 'ocwahello-availability', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-availability.js', array( 'ocwahello-variables' ), OCWAHELLO_VERSION, true );
+		ocwahello_enqueue_availability_script();
 	}
 
 	// Chat teaser CSS + JS.
@@ -305,7 +313,7 @@ add_action( 'wp_head', 'ocwahello_output_teaser_config', 1 );
  */
 function ocwahello_output_availability_config() {
 	$settings = OCWAHELLO_Settings::get_instance();
-	if ( 'yes' !== $settings->get( 'floating_button' ) || 'yes' !== $settings->get( 'availability_enable' ) ) {
+	if ( 'yes' !== $settings->get( 'availability_enable' ) || ( 'yes' !== $settings->get( 'floating_button' ) && ! OCWAHELLO_Buttons::get_all() ) ) {
 		return;
 	}
 	$availability = new OCWAHELLO_Availability( $settings );

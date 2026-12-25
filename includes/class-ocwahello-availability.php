@@ -86,6 +86,9 @@ class OCWAHELLO_Availability {
 			'offlineBehavior' => $this->settings->get( 'availability_offline_behavior', 'normal' ),
 			'offlineMessage'  => $this->settings->get( 'availability_offline_message', '' ),
 			'offlineLabel'    => __( 'offline', 'oneclick-whatsapp-hello' ),
+			'away'            => __( 'Away right now.', 'oneclick-whatsapp-hello' ),
+			/* translators: %s: weekday and time, such as Monday 9:00 AM */
+			'back'            => __( 'Away right now. Back on %s.', 'oneclick-whatsapp-hello' ),
 			'statusDot'       => 'yes' === $this->settings->get( 'availability_status_dot' ),
 			'agents'          => OCWAHELLO_Agents::get_agents_for_js(),
 		);

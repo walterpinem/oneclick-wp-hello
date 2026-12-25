@@ -22,6 +22,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 // Load the classes that know what the plugin stores.
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-settings.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-agents.php';
+require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-buttons.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-analytics.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-availability.php';
 require_once plugin_dir_path( __FILE__ ) . 'includes/class-ocwahello-visibility.php';

@@ -326,6 +326,13 @@
 	overflow: hidden;
 }
 
+/* The page ends with the same space on every tab. */
+.owh-settings-content [data-owh-section] > .owh-settings-card:last-child,
+.owh-settings-content > .owh-settings-card:last-child,
+.owh-report > .owh-settings-card:last-child {
+	margin-block-end: 0;
+}
+
 .owh-card-header {
 	align-items: center;
 	background: linear-gradient(135deg, var(--owh-canvas) 0%, var(--owh-surface) 100%);
@@ -748,7 +755,10 @@ form + [data-owh-section="settings"] {
 	margin-block-end: 0;
 }
 
-.owh-card-body > .form-table:first-child tr:first-child th,
+.owh-card-body > .form-table:first-child tr:first-child th {
+	padding-block-start: 4px; /* Level with the field, as in the other rows. */
+}
+
 .owh-card-body > .form-table:first-child tr:first-child td {
 	padding-block-start: 0;
 }
@@ -786,6 +796,15 @@ form + [data-owh-section="settings"] {
 	.owh-settings-content .form-table th {
 		padding-block-end: 4px;
 		width: auto;
+	}
+
+	.owh-card-body > .form-table:first-child tr:first-child th {
+		padding-block-start: 0;
+	}
+
+	.owh-settings-content .form-table td,
+	.owh-card-body > .form-table:first-child tr:first-child td {
+		padding-block-start: 4px;
 	}
 
 	/* Label and field are stacked here: one line above the label is enough. */
@@ -2009,90 +2028,359 @@ form + [data-owh-section="settings"] {
 	background: rgba(255, 255, 255, 0.16);
 }
 
-/* Shortcode Builder -------------------------------------------------------- */
+/* Shortcode Builder: the list of saved buttons ------------------------------ */
 
-.ocwahello-sc-builder {
-	display: grid;
-	gap: 32px;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.ocwahello-sc-field {
-	margin-block-end: 18px;
-}
-
-.ocwahello-sc-field > label {
-	display: block;
-	font-size: 14px;
-	font-weight: 600;
-	margin-block-end: 6px;
-}
-
-.ocwahello-sc-field.owh-checks > label {
-	font-weight: 400;
-}
-
-.owh-settings-content .ocwahello-sc-builder input[type="text"],
-.owh-settings-content .ocwahello-sc-builder select,
-.owh-settings-content .ocwahello-sc-builder textarea {
-	width: 100%;
-}
-
-.owh-settings-content .ocwahello-sc-builder textarea {
-	min-height: 84px;
-}
-
-.ocwahello-sc-preview {
-	background: var(--owh-canvas);
-	border: 1px solid var(--owh-line);
-	border-radius: 12px;
-	padding: 20px;
-}
-
-.ocwahello-sc-preview h3:not(:first-child) {
-	margin-block-start: 24px;
-}
-
-.ocwahello-sc-preview-area {
-	background: var(--owh-surface);
-	border: 1px solid var(--owh-line);
-	border-radius: 8px;
-	margin-block-start: 10px;
-	overflow: auto;
-	padding: 24px;
-}
-
-.ocwahello-sc-preview-btn {
+.owh-buttons__top {
 	align-items: center;
-	background: var(--sb-bg);
-	border-radius: var(--sb-radius);
-	color: var(--sb-text);
-	display: inline-flex;
-	font-size: 15px;
-	font-weight: 600;
-	gap: 8px;
-	max-width: 100%;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 32px;
+	justify-content: space-between;
+	margin-block-end: 24px;
+}
+
+.owh-buttons__top .owh-card-description {
+	flex: 1 1 320px;
+	margin: 0;
+}
+
+.owh-buttons {
+	container-type: inline-size;
+}
+
+.owh-buttons ul {
+	margin: 0;
+}
+
+.owh-buttons__row {
+	align-items: center;
+	border-block-start: 1px solid var(--owh-line);
+	display: grid;
+	gap: 16px 24px;
+	grid-template-columns: 248px minmax(0, 1fr) auto auto;
+	margin: 0;
+	padding-block: 20px;
+}
+
+.owh-buttons__row:last-child {
+	padding-block-end: 0;
+}
+
+.owh-buttons__name p {
+	color: var(--owh-muted);
+	font-size: 13px;
+	margin: 4px 0 0;
+}
+
+.owh-buttons__name h3 {
 	overflow-wrap: anywhere;
-	padding: 12px 20px;
 }
 
-.ocwahello-sc-preview-btn svg {
-	flex: 0 0 auto;
+.owh-buttons__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 16px;
 }
 
-.ocwahello-sc-presets {
+/* An action in a list: looks like a link, whether it opens a page or sends a form. */
+.owh-settings-content .owh-text-button {
+	background: none;
+	border: 0;
+	color: var(--owh-ink);
+	cursor: pointer;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 20px;
+	padding: 6px 0;
+	text-decoration: underline;
+}
+
+.owh-settings-content .owh-text-button--danger {
+	color: #b3331b;
+}
+
+.owh-settings-content .owh-text-button:hover {
+	text-decoration-thickness: 2px;
+}
+
+.owh-settings-content .owh-text-button:focus-visible {
+	border-radius: 2px;
+	box-shadow: none;
+	outline: 2px solid var(--owh-brand-deep);
+	outline-offset: 2px;
+}
+
+/* A shortcode with its Copy button. Wide enough for three digits and for "Copied", so the rows of a list line up. */
+.owh-copy {
+	align-items: center;
 	display: flex;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-block-start: 10px;
 }
 
-.ocwahello-sc-code-wrap {
-	margin-block-start: 10px;
+.owh-copy code {
+	border: 1px solid var(--owh-line);
+	border-radius: 6px;
+	font-size: 13px;
+	line-height: 20px;
+	margin: 0;
+	min-width: 23ch;
+	padding: 6px 10px;
 }
 
-.ocwahello-sc-code-wrap .owh-button-primary {
+.owh-copy .owh-button-secondary {
+	justify-content: center;
+	min-width: 82px;
+}
+
+/* Two lines per button, then everything below each other. */
+@container (max-width: 920px) {
+	.owh-buttons__row {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.owh-buttons__name {
+		grid-row: 2;
+	}
+
+	.owh-copy {
+		grid-area: 2 / 2;
+	}
+
+	.owh-buttons__actions {
+		grid-area: 1 / 2;
+		justify-content: flex-end;
+	}
+}
+
+@container (max-width: 560px) {
+	.owh-buttons__row {
+		gap: 14px;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.owh-buttons__name,
+	.owh-copy,
+	.owh-buttons__actions {
+		grid-area: auto;
+		justify-content: flex-start;
+	}
+}
+
+/* Shortcode Builder: the screen of one button ------------------------------- */
+
+.owh-back {
+	margin: 0 0 16px;
+}
+
+.owh-back a {
+	display: inline-block;
+}
+
+.owh-back .dashicons {
+	margin-inline-end: 6px;
+	text-decoration: none;
+}
+
+[dir="rtl"] .owh-back .dashicons {
+	transform: scaleX(-1);
+}
+
+.owh-builder {
+	container-type: inline-size;
+}
+
+.owh-builder__grid {
+	align-items: start;
+	display: grid;
+	gap: 24px;
+	grid-template-columns: minmax(0, 1fr) 340px;
+}
+
+/* The fields of every card start at the same place, however wide they are. */
+@media screen and (min-width: 783px) {
+	.owh-builder .form-table {
+		table-layout: fixed;
+	}
+
+	.owh-settings-content .owh-builder .form-table th {
+		width: 176px;
+	}
+}
+
+.owh-settings-content .owh-builder input[type="text"] {
+	width: 100%;
+}
+
+.owh-builder .owh-settings-card:last-child {
+	margin-block-end: 0;
+}
+
+/* The preview stays on the screen while the fields scroll. */
+.owh-builder__side {
+	inset-block-start: calc(var(--wp-admin--admin-bar--height, 32px) + 20px);
+	position: sticky;
+}
+
+.owh-who {
+	margin-block-start: 16px;
+}
+
+.owh-who > label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+	margin-block-end: 8px;
+}
+
+.owh-builder p.description:last-child {
+	margin-block-end: 0;
+}
+
+.owh-settings-content .owh-card-body > p.description:first-child {
+	margin-block-start: 0;
+}
+
+.owh-people {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+}
+
+.owh-settings-content .owh-people label {
+	align-items: center;
+	background: var(--owh-surface);
+	border: 2px solid var(--owh-line);
+	border-radius: 8px;
+	display: flex;
+	gap: 12px;
+	margin: 0 !important;
+	min-height: 40px;
+	padding: 10px 14px;
+}
+
+.owh-settings-content .owh-people label:has(:checked) {
+	background: var(--owh-brand-tint);
+	border-color: var(--owh-brand-deep);
+}
+
+.owh-settings-content .owh-people input {
+	flex: none;
+	margin: 0;
+}
+
+.owh-people span {
+	line-height: 1.4;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.owh-people b {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.owh-people small {
+	color: var(--owh-muted-strong);
+	font-size: 12px;
+}
+
+.owh-colors {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.owh-settings-content .owh-colors label {
+	display: flex;
+	flex-direction: column;
+	font-size: 13px;
+	gap: 8px;
+	justify-content: space-between;
+}
+
+.owh-settings-content .owh-colors input {
+	width: 100%;
+}
+
+/* The real button and list of the site, standing still. */
+.owh-preview__button {
+	cursor: default !important;
+	margin: 0 !important;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.owh-preview__button:hover {
+	background: var(--ocwahello-hover) !important;
+}
+
+.owh-preview [hidden] {
+	display: none !important;
+}
+
+.owh-buttons__look .owh-preview__button > span:last-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.owh-preview--full .owh-preview__button {
+	display: flex !important;
+	justify-content: center;
+	text-align: center;
+	width: 100% !important;
+}
+
+.owh-preview__list .ocwahello-agents-popup {
+	display: inline-block;
 	margin-block-start: 12px;
+	max-width: 292px;
+	min-width: 0;
+	position: static;
+	vertical-align: top;
+	width: 100%;
+}
+
+.owh-preview__list.owh-preview--full .ocwahello-agents-popup {
+	max-width: none;
+}
+
+.owh-preview__list .ocwahello-agents-list {
+	max-height: 196px; /* Three agents. More scroll, so that the shortcode stays on the screen. */
+}
+
+.owh-preview__list .ocwahello-popup-close {
+	cursor: default;
+}
+
+.owh-preview__consent {
+	margin-block-start: 14px;
+}
+
+/* One column: the preview comes first and the Save button last. */
+@container (max-width: 880px) {
+	.owh-builder__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.owh-builder__side {
+		display: contents;
+	}
+
+	.owh-builder .owh-settings-card {
+		margin-block-end: 0;
+	}
+
+	.owh-builder__fields {
+		display: grid;
+		gap: 24px;
+	}
+
+	.owh-builder__side > :first-child {
+		order: -1;
+	}
 }
 
 /* Agents: one box per person ----------------------------------------------- */
@@ -2267,12 +2555,6 @@ form + [data-owh-section="settings"] {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 10px 20px;
-}
-
-@media screen and (max-width: 960px) {
-	.ocwahello-sc-builder {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }
 
 @media screen and (max-width: 782px) {

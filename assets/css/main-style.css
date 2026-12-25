@@ -24,10 +24,12 @@
 	max-width: 100%;
 	box-sizing: border-box;
 	border: none !important;
+	font-family: inherit;
 	font-size: 16px !important;
 	font-weight: bold !important;
 	line-height: normal !important;
 	text-align: start;
+	text-transform: none;
 	text-decoration: none !important;
 	cursor: pointer !important;
 	transition: all 0.3s ease-in-out !important;
@@ -39,14 +41,50 @@
 }
 
 :where(.ocwahello-shortcode-wrap) > a:hover:where(:not([aria-disabled])),
+:where(.ocwahello-shortcode-wrap) .ocwahello-agents-trigger:hover:where(:not([aria-disabled])),
 .ocwahello-share-button:hover {
 	transform: translateY(-3px);
 }
 
 /* Waiting for the visitor's consent */
-:where(.ocwahello-shortcode-wrap) a[aria-disabled] {
+:where(.ocwahello-shortcode-wrap) [aria-disabled] {
 	opacity: 0.5 !important;
 	cursor: not-allowed !important;
+}
+
+/* A saved button with a list of agents: the list hangs under the button. */
+.ocwahello-pick {
+	position: relative;
+	display: inline-block;
+	max-width: 100%;
+	margin: 20px 0;
+	vertical-align: middle;
+}
+.ocwahello-pick .ocwahello-agents-trigger {
+	margin: 0;
+	vertical-align: middle;
+}
+
+/* As wide as the text around it, with the same space above and below as the others. */
+.ocwahello-shortcode-wrap--full {
+	display: flow-root;
+}
+.ocwahello-shortcode-wrap--full .ocwahello-pick {
+	display: block;
+}
+.ocwahello-shortcode-wrap--full > a,
+.ocwahello-shortcode-wrap--full .ocwahello-agents-trigger {
+	display: flex !important;
+	justify-content: center;
+	width: 100% !important;
+	text-align: center;
+}
+
+/* When nobody is there */
+.ocwahello-offline-note {
+	display: block;
+	font-size: 14px;
+	line-height: 1.5;
 }
 
 .ocwahello-btn-icon svg {
@@ -189,7 +227,8 @@
    Everywhere
    --------------------------------------------------------------------------- */
 
-:where(.ocwahello-shortcode-wrap, .ocwahello-share-wrap) a:focus-visible,
+:where(.ocwahello-shortcode-wrap, .ocwahello-share-wrap) a:where(:not(.ocwahello-agent-link)):focus-visible,
+:where(.ocwahello-shortcode-wrap) .ocwahello-agents-trigger:focus-visible,
 :where(.ocwahello-floating-wrap) .floating_button:focus-visible {
 	outline: 3px solid #1a1a1a !important;
 	outline-offset: 2px !important;

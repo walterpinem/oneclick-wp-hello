@@ -10,7 +10,7 @@
 	var changed = false;
 
 	function mark( e ) {
-		// The Shortcode Builder is outside the forms: nothing there is saved.
+		// Only what is in a form gets saved.
 		if ( e.target.closest( 'form' ) ) { changed = true; }
 	}
 

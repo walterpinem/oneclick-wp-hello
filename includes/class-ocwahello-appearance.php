@@ -56,6 +56,9 @@ class OCWAHELLO_Appearance {
 		'square'  => '3px',
 	);
 
+	/** The shadow under a button. */
+	const SHADOW = '0 8px 25px -5px rgba(45,62,79,.3)';
+
 	/**
 	 * Constructor.
 	 *
@@ -65,6 +68,7 @@ class OCWAHELLO_Appearance {
 		$this->settings = $settings;
 		add_action( 'wp_head', array( $this, 'output_styles' ), 20 );
 		add_action( 'enqueue_block_assets', array( $this, 'add_editor_styles' ), 20 );
+		add_action( 'admin_enqueue_scripts', array( $this, 'add_builder_styles' ), 20 );
 	}
 
 	/** The same rules for the blocks in the editor. */
@@ -72,6 +76,41 @@ class OCWAHELLO_Appearance {
 		if ( is_admin() ) {
 			wp_add_inline_style( 'ocwahello-main', $this->get_css() );
 		}
+	}
+
+	/**
+	 * And for the previews in the Shortcode Builder.
+	 *
+	 * @param string $hook_suffix Admin page.
+	 */
+	public function add_builder_styles( $hook_suffix ) {
+		if ( false !== strpos( $hook_suffix, 'whatsapp-hello' ) ) {
+			wp_add_inline_style( 'ocwahello-main', $this->get_css() );
+		}
+	}
+
+	/**
+	 * The look of one saved button, as custom properties for its wrapper. The rules in get_css() use them.
+	 *
+	 * @param  array<string,string> $button See OCWAHELLO_Buttons::blank().
+	 * @return string
+	 */
+	public static function custom_properties( array $button ) {
+		$size = self::SIZE_MAP[ $button['size'] ] ?? self::SIZE_MAP['medium'];
+		$list = array(
+			'bg'       => $button['bg_color'],
+			'color'    => $button['text_color'],
+			'hover'    => $button['hover_color'],
+			'radius'   => self::RADIUS_MAP[ $button['border_radius'] ] ?? self::RADIUS_MAP['pill'],
+			'shadow'   => 'yes' === $button['shadow'] ? self::SHADOW : 'none',
+			'pad'      => $size['pad'],
+			'icon-pad' => $size['icon_pad'],
+		);
+		$css  = '';
+		foreach ( $list as $name => $value ) {
+			$css .= '--ocwahello-' . $name . ':' . $value . ';';
+		}
+		return $css;
 	}
 
 	/**
@@ -98,7 +137,7 @@ class OCWAHELLO_Appearance {
 
 		$sc_sv  = self::SIZE_MAP[ $sc_size ]     ?? self::SIZE_MAP['medium'];
 		$sc_rv  = self::RADIUS_MAP[ $sc_radius ] ?? self::RADIUS_MAP['pill'];
-		$sc_shv = ( 'yes' === $sc_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+		$sc_shv = ( 'yes' === $sc_shadow ) ? self::SHADOW : 'none';
 
 		// ── Floating button ──────────────────────────────────────────────────
 		$fl_bg     = $this->sanitize_color( $this->settings->get( 'btn_bg_color',     '#25d366' ) );
@@ -111,7 +150,7 @@ class OCWAHELLO_Appearance {
 		$tt_text   = $this->sanitize_color( $this->settings->get( 'tooltip_text_color', '#ffffff' ) );
 
 		$fl_sv  = self::SIZE_MAP[ $fl_size ] ?? self::SIZE_MAP['medium'];
-		$fl_shv = ( 'yes' === $fl_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+		$fl_shv = ( 'yes' === $fl_shadow ) ? self::SHADOW : 'none';
 
 		// ── Share button ─────────────────────────────────────────────────────
 		$sh_bg     = $this->sanitize_color( $this->settings->get( 'share_bg_color',      '#25d366' ) );
@@ -123,7 +162,7 @@ class OCWAHELLO_Appearance {
 
 		$sh_sv  = self::SIZE_MAP[ $sh_size ]     ?? self::SIZE_MAP['medium'];
 		$sh_rv  = self::RADIUS_MAP[ $sh_radius ] ?? self::RADIUS_MAP['pill'];
-		$sh_shv = ( 'yes' === $sh_shadow ) ? '0 8px 25px -5px rgba(45,62,79,.3)' : 'none';
+		$sh_shv = ( 'yes' === $sh_shadow ) ? self::SHADOW : 'none';
 
 		// OneClick Chat to Order styles the same class names, partly in the page footer, so next to it these rules need more weight.
 		$beside = wp_style_is( 'wa_order_style' );
@@ -133,20 +172,20 @@ class OCWAHELLO_Appearance {
 		$css = "
 :root { --ocwahello-size: {$fl_sv['btn']}; }
 
-/* Shortcode button */
+/* Shortcode button. A saved button can have a look of its own, see custom_properties(). */
 {$sc} .gdpr_wa_button_input,{$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
-	background: {$sc_bg} !important;
-	color: {$sc_text} !important;
-	border-radius: {$sc_rv} !important;
-	box-shadow: {$sc_shv} !important;
-	padding: {$sc_sv['pad']} !important;
+	background: var(--ocwahello-bg, {$sc_bg}) !important;
+	color: var(--ocwahello-color, {$sc_text}) !important;
+	border-radius: var(--ocwahello-radius, {$sc_rv}) !important;
+	box-shadow: var(--ocwahello-shadow, {$sc_shv}) !important;
+	padding: var(--ocwahello-pad, {$sc_sv['pad']}) !important;
 }
 /* Icon only: equal padding makes it a circle */
 {$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
-	padding: {$sc_sv['icon_pad']} !important;
+	padding: var(--ocwahello-icon-pad, {$sc_sv['icon_pad']}) !important;
 }
-{$sc} > a:hover:where(:not([aria-disabled])) {
-	background: {$sc_hover} !important;
+{$sc} > a:hover:where(:not([aria-disabled])),{$sc} .ocwahello-agents-trigger:hover:where(:not([aria-disabled])) {
+	background: var(--ocwahello-hover, {$sc_hover}) !important;
 }
 
 /* Floating button */
@@ -196,6 +235,8 @@ class OCWAHELLO_Appearance {
 /* Agent list. The Minimal and Dark styles have colours of their own. */
 .ocwahello-popup-header,.ocwahello-agent-avatar { background: {$fl_bg}; color: {$fl_text}; }
 .ocwahello-agent-arrow { color: {$fl_bg}; }
+{$sc} .ocwahello-popup-header,{$sc} .ocwahello-agent-avatar { background: var(--ocwahello-bg, {$sc_bg}); color: var(--ocwahello-color, {$sc_text}); }
+{$sc} .ocwahello-agent-arrow { color: var(--ocwahello-bg, {$sc_bg}); }
 ";
 
 		// On a layer of its own, because the shadow of the button itself is fixed.
@@ -222,12 +263,12 @@ class OCWAHELLO_Appearance {
 			$side = $left ? 'left' : 'right';
 			$off  = $left ? 'right' : 'left';
 			$css .= "
-{$fl} .floating_button::before,.ocwahello-shortcode-wrap a::before { content: none !important; }
+{$fl} .floating_button::before,.ocwahello-shortcode-wrap a::before,.ocwahello-shortcode-wrap button::before { content: none !important; }
 {$fl} .floating_button { {$off}: auto !important; {$side}: 20px !important; bottom: 20px !important; margin: 0 !important; padding: 0 !important; }
 {$fl} .label-container { {$off}: auto !important; bottom: 20px !important; display: flex !important; }
 {$fl} .label-text { display: block !important; padding: 7px 12px !important; border-radius: 6px !important; font-size: 13px !important; }
 @media (max-width: 768px) { {$fl} .floating_button,{$fl} .label-container { bottom: 10px !important; } }
-.ocwahello-shortcode-wrap a { min-height: 0 !important; letter-spacing: normal !important; }
+.ocwahello-shortcode-wrap a,.ocwahello-shortcode-wrap .ocwahello-agents-trigger { min-height: 0 !important; letter-spacing: normal !important; }
 .ocwahello-shortcode-wrap .shortcode_wa_button_nt { margin: 0 !important; }
 ";
 		}

@@ -105,11 +105,28 @@ class OCWAHELLO_Frontend {
 	/**
 	 * Render the [wa-hello] shortcode. The contact block uses it too.
 	 *
+	 * With button="3" the saved button with that number fills in what the shortcode itself leaves out.
+	 *
 	 * @param  array       $atts    Shortcode attributes.
 	 * @param  string|null $content Inner content (unused).
 	 * @return string               HTML output.
 	 */
 	public function render_shortcode( $atts, $content = null ) {
+		$atts   = (array) $atts;
+		$saved  = null;
+		$people = array();
+		if ( ! empty( $atts['button'] ) ) {
+			$saved = OCWAHELLO_Buttons::get( absint( $atts['button'] ) );
+			if ( ! $saved ) {
+				return $this->admin_note( __( 'This saved button was deleted, so nothing shows here. Only administrators see this note.', 'oneclick-whatsapp-hello' ), 'builder', __( 'Open the Shortcode Builder', 'oneclick-whatsapp-hello' ) );
+			}
+			if ( ! empty( $atts['agent'] ) ) {
+				$people = OCWAHELLO_Buttons::people( array( 'who' => 'agents', 'agents' => array( absint( $atts['agent'] ) ) ) );
+			} elseif ( empty( $atts['phone'] ) ) {
+				$people = OCWAHELLO_Buttons::people( $saved );
+			}
+			$atts += OCWAHELLO_Buttons::atts( $saved );
+		}
 		$atts = shortcode_atts(
 			array(
 				'agent'   => '',     // Agent number, counting from 1.
@@ -118,13 +135,17 @@ class OCWAHELLO_Frontend {
 				'message' => '',
 				'icon'    => '',
 				'target'  => '',
-				'align'   => '',     // 'left' | 'center' | 'right' | '' (inherit global default)
+				'align'   => '',     // 'left' | 'center' | 'right' | 'full' | '' (inherit global default)
 			),
 			$atts,
 			'wa-hello'
 		);
 
 		$agent = '' !== $atts['agent'] ? OCWAHELLO_Agents::get_by_id( absint( $atts['agent'] ) ) : null;
+		$list  = count( $people ) > 1;
+		if ( $people ) {
+			$agent = reset( $people );
+		}
 		$phone = $this->settings->get( 'whatsapp_number' );
 		if ( $agent ) {
 			$phone = $agent['phone'];
@@ -132,7 +153,7 @@ class OCWAHELLO_Frontend {
 			$phone = $atts['phone'];
 		}
 		if ( '' === ocwahello_sanitize_phone_number( $phone ) ) {
-			return $this->missing_number_note();
+			return $this->admin_note( __( 'The WhatsApp button needs a number before it can show here. Only administrators see this note.', 'oneclick-whatsapp-hello' ), '', __( 'Add the number', 'oneclick-whatsapp-hello' ) );
 		}
 
 		$message = $atts['message'];
@@ -149,9 +170,14 @@ class OCWAHELLO_Frontend {
 			$label = $agent ? '' : $this->settings->get( 'shortcode_text_button' );
 		}
 
-		// A button with a number of its own shows no consent notice.
-		$consent = 'yes' === $this->settings->get( 'gdpr_status_enable' ) && ! $agent && '' === $atts['phone'];
-		$align   = in_array( $atts['align'], array( 'left', 'center', 'right' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
+		// A saved button says itself whether it asks. Of the others, one with a number of its own shows no consent notice.
+		$consent = 'yes' === $this->settings->get( 'gdpr_status_enable' ) && ( $saved ? 'yes' === $saved['consent'] : ! $agent && '' === $atts['phone'] );
+		$align   = in_array( $atts['align'], array( 'left', 'center', 'right', 'full' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
+		$style   = $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::custom_properties( $saved ) : '';
+		if ( $align && 'full' !== $align ) {
+			$style .= 'text-align:' . $align;
+		}
+		$target  = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
 		$url     = self::build_wa_url( $phone, $message );
 		$class   = $consent ? 'shortcode_gdpr_nt' : 'shortcode_wa_button_nt';
 		if ( '' !== $label ) {
@@ -160,21 +186,50 @@ class OCWAHELLO_Frontend {
 		if ( $consent ) {
 			wp_enqueue_script( 'ocwahello-consent', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-consent.js', array(), OCWAHELLO_VERSION, true );
 		}
+		$hours = $saved && 'yes' === $this->settings->get( 'availability_enable' );
+		if ( $hours ) {
+			ocwahello_enqueue_availability_script();
+		}
+		if ( $list ) {
+			ocwahello_enqueue_agents_list();
+			$list_id = wp_unique_id( 'ocwahello-agents-' );
+			foreach ( $people as $i => $person ) {
+				$people[ $i ]['message'] = $atts['message'] ?: ( ! empty( $person['message'] ) ? $person['message'] : $this->settings->get( 'shortcode_message' ) );
+			}
+		}
 
 		ob_start();
 		?>
-		<div class="ocwahello-shortcode-wrap"<?php echo $align ? ' style="text-align:' . esc_attr( $align ) . '"' : ''; ?>>
+		<div class="ocwahello-shortcode-wrap<?php echo 'full' === $align ? ' ocwahello-shortcode-wrap--full' : ''; ?>"<?php echo $style ? ' style="' . esc_attr( $style ) . '"' : ''; ?>
+			<?php if ( $saved ) : ?>
+			data-ocwahello-button="<?php echo esc_attr( $saved['id'] ); ?>"
+			<?php endif; ?>
+			<?php if ( $hours ) : ?>
+			data-ocwahello-offline="<?php echo esc_attr( $saved['offline'] ); ?>"
+			<?php endif; ?>
+		>
+			<?php if ( $list ) : ?>
+			<div class="ocwahello-pick">
+			<button type="button" class="<?php echo esc_attr( $class ); ?> ocwahello-agents-trigger" aria-expanded="false" aria-controls="<?php echo esc_attr( $list_id ); ?>"
+				<?php if ( $consent ) : ?>
+				aria-disabled="true"
+				<?php endif; ?>
+			<?php else : ?>
 			<a class="<?php echo esc_attr( $class ); ?>"
 				<?php if ( $consent ) : ?>
 				role="link" aria-disabled="true" data-ocwahello-href="<?php echo esc_attr( $url ); ?>"
 				<?php else : ?>
 				href="<?php echo esc_attr( $url ); ?>"
 				<?php endif; ?>
-				<?php echo ocwahello_target_attr( '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
+				<?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 				<?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				<?php if ( $agent ) : ?>
 				data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
 				<?php endif; ?>
+				<?php if ( $people ) : ?>
+				data-agent-index="<?php echo esc_attr( key( $people ) ); ?>"
+				<?php endif; ?>
+			<?php endif; ?>
 				<?php if ( '' === $label ) : ?>
 				aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
 				<?php endif; ?>
@@ -183,12 +238,18 @@ class OCWAHELLO_Frontend {
 				echo ocwahello_svg_whatsapp(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
 			}
 			echo esc_html( $label );
-			?></a>
+			echo $list ? '</button>' : '</a>';
+			?>
+
+			<?php if ( $list ) : ?>
+				<?php OCWAHELLO_Agents::render_list( $people, $list_id, 'ocwahello-agents-popup--inline', $target ); ?>
+			</div>
+			<?php endif; ?>
 			<?php if ( $consent ) : ?>
 			<div class="wa-hello-gdprchk">
 				<label>
 					<input type="checkbox" name="ocwahello_gdpr_agree" class="ocwahello-gdpr-checkbox" autocomplete="off">
-					<p><?php echo wp_kses_post( do_shortcode( str_replace( '[gdpr]', '[ocwahello-gdpr]', stripslashes( $this->settings->get( 'gdpr_message' ) ) ) ) ); ?></p>
+					<p><?php echo self::consent_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned there. ?></p>
 				</label>
 			</div>
 			<?php endif; ?>
@@ -198,19 +259,31 @@ class OCWAHELLO_Frontend {
 	}
 
 	/**
-	 * What stands in place of a button that has no number: a note for administrators, nothing for visitors.
+	 * The text next to the consent box, with the link to the privacy policy page.
 	 *
+	 * @return string Safe HTML.
+	 */
+	public static function consent_text() {
+		return wp_kses_post( do_shortcode( str_replace( '[gdpr]', '[ocwahello-gdpr]', stripslashes( OCWAHELLO_Settings::get_instance()->get( 'gdpr_message' ) ) ) ) );
+	}
+
+	/**
+	 * What stands in place of a button that can't show: a note for administrators, nothing for visitors.
+	 *
+	 * @param  string $text    What is wrong.
+	 * @param  string $section Section of Button & Shortcode to link to.
+	 * @param  string $link    Text of the link.
 	 * @return string
 	 */
-	private function missing_number_note() {
+	private function admin_note( $text, $section, $link ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return '';
 		}
 		return sprintf(
 			'<p class="ocwahello-admin-note">%s <a href="%s">%s</a></p>',
-			esc_html__( 'The WhatsApp button needs a number before it can show here. Only administrators see this note.', 'oneclick-whatsapp-hello' ),
-			esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=button_config' ) ),
-			esc_html__( 'Add the number', 'oneclick-whatsapp-hello' )
+			esc_html( $text ),
+			esc_url( admin_url( 'admin.php?page=whatsapp-hello&tab=button_config' . ( $section ? '&section=' . $section : '' ) ) ),
+			esc_html( $link )
 		);
 	}
 

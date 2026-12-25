@@ -365,6 +365,12 @@ class OCWAHELLO_Report {
 	 * @param int                  $total Clicks in the period, more than 0.
 	 */
 	private function render_lists( $data, $types, $total ) {
+		foreach ( array_diff_key( $data['types'], $types ) as $type => $count ) { // Saved buttons with clicks.
+			$button             = OCWAHELLO_Buttons::get( (int) substr( $type, 10 ) );
+			$types['shortcode'] = __( 'Other shortcode buttons', 'oneclick-whatsapp-hello' );
+			/* translators: %d: number of the button */
+			$types[ $type ]     = $button ? OCWAHELLO_Buttons::label( $button ) : sprintf( __( 'Deleted button (%d)', 'oneclick-whatsapp-hello' ), substr( $type, 10 ) );
+		}
 		$rows = array();
 		foreach ( $types as $type => $label ) {
 			$rows[] = array( esc_html( $label ), $data['types'][ $type ] ?? 0 );

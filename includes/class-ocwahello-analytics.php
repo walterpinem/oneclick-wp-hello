@@ -118,7 +118,7 @@ class OCWAHELLO_Analytics {
 	/**
 	 * Add one click to the table.
 	 *
-	 * @param  string $type    Kind of button.
+	 * @param  string $type    Kind of button. A saved button has its number behind it: shortcode-3.
 	 * @param  string $agent   Name of the agent, or empty.
 	 * @param  int    $post_id The post or page with the button, or 0.
 	 * @return bool Whether it was counted.
@@ -196,6 +196,11 @@ class OCWAHELLO_Analytics {
 						'default'           => 0,
 						'sanitize_callback' => 'absint',
 					),
+					'button' => array(
+						'required'          => false,
+						'default'           => 0,
+						'sanitize_callback' => 'absint',
+					),
 				),
 			)
 		);
@@ -224,6 +229,7 @@ class OCWAHELLO_Analytics {
 		$type  = $request->get_param( 'type' );
 		$agent = (string) $request->get_param( 'agent' );
 		$post  = $request->get_param( 'post' );
+		$saved = 'shortcode' === $type ? OCWAHELLO_Buttons::get( $request->get_param( 'button' ) ) : null;
 
 		// Only names and pages that exist, so that nobody can fill the counts with made-up ones.
 		if ( 'share' === $type || ! in_array( $agent, array_column( OCWAHELLO_Agents::get_all(), 'name' ), true ) ) {
@@ -233,9 +239,12 @@ class OCWAHELLO_Analytics {
 			$post = 0;
 		}
 
-		if ( ! self::store( $type, $agent, $post ) ) {
+		if ( ! self::store( $saved ? 'shortcode-' . $saved['id'] : $type, $agent, $post ) ) {
 			$stats = self::undated();
 			$stats[ $type ]++;
+			if ( $saved ) {
+				$stats['buttons'][ $saved['id'] ] = ( $stats['buttons'][ $saved['id'] ] ?? 0 ) + 1;
+			}
 			if ( '' !== $agent ) {
 				$stats['agents'][ $agent ] = ( $stats['agents'][ $agent ] ?? 0 ) + 1;
 			}
@@ -252,7 +261,7 @@ class OCWAHELLO_Analytics {
 	/**
 	 * Totals without a date: from before the table, or counted while there is none.
 	 *
-	 * @return array{ shortcode: int, floating: int, agent: int, share: int, agents: array<string,int>, contact: int }
+	 * @return array{ shortcode: int, floating: int, agent: int, share: int, agents: array<string,int>, buttons: array<int,int>, contact: int }
 	 */
 	private static function undated() {
 		$stats = get_option( self::STATS_KEY, array() );
@@ -264,6 +273,7 @@ class OCWAHELLO_Analytics {
 				'agent'     => 0,
 				'share'     => 0,
 				'agents'    => array(),
+				'buttons'   => array(),
 				// Legacy key — kept so pre-upgrade counts are not lost.
 				'contact'   => 0,
 			)
@@ -271,14 +281,18 @@ class OCWAHELLO_Analytics {
 	}
 
 	/**
-	 * All clicks ever counted, per kind of button and per agent.
+	 * All clicks ever counted, per kind of button, per agent and per saved button. The saved ones are in "shortcode" too.
 	 *
-	 * @return array{ shortcode: int, floating: int, agent: int, share: int, agents: array<string,int>, contact: int }
+	 * @return array{ shortcode: int, floating: int, agent: int, share: int, agents: array<string,int>, buttons: array<int,int>, contact: int }
 	 */
 	public static function get_stats() {
 		$stats = self::undated();
 		foreach ( self::sums( array( 'type', 'agent' ) ) as $row ) {
-			$stats[ $row['type'] ] += (int) $row['total'];
+			list( $type, $button ) = explode( '-', $row['type'] . '-' );
+			$stats[ $type ]       += (int) $row['total'];
+			if ( $button ) {
+				$stats['buttons'][ $button ] = ( $stats['buttons'][ $button ] ?? 0 ) + (int) $row['total'];
+			}
 			if ( '' !== $row['agent'] ) {
 				$stats['agents'][ $row['agent'] ] = ( $stats['agents'][ $row['agent'] ] ?? 0 ) + (int) $row['total'];
 			}

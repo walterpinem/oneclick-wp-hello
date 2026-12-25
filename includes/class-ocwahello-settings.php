@@ -363,6 +363,7 @@ class OCWAHELLO_Settings {
 		delete_option( self::MIGRATED_KEY );
 		delete_option( self::MIGRATED_KEY2 );
 		OCWAHELLO_Agents::delete_all();
+		OCWAHELLO_Buttons::delete_all();
 		OCWAHELLO_Analytics::delete_all();
 		OCWAHELLO_Availability::delete_all();
 		foreach ( array_keys( self::LEGACY_MAP ) as $legacy_key ) {
