@@ -194,6 +194,7 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * The icon on small and medium contact and share buttons was as big as on large ones. It now follows the size of the button, and you can set its size yourself.
 * Export and import bring back every setting, also on sites that started with version 0.1.0.
 * Reset and uninstall clear everything they should, also on every site of a network.
+* An agent added in another window is no longer lost when you save an Agents tab that was already open.
 * The privacy tick box works for every button on a page.
 * Opening hours past midnight, and time zones such as +07:00.
 * `{current_date}` and `{current_time}` are right on cached pages. Page titles with `$` or quotes arrive whole.

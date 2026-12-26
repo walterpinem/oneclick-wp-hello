@@ -480,7 +480,17 @@ class OCWAHELLO_Admin {
 				$clean[] = $agent;
 			}
 		}
-		OCWAHELLO_Agents::save_all( $clean, max( array( 0, ...array_column( OCWAHELLO_Agents::get_all(), 'id' ) ) ) );
+		$now = OCWAHELLO_Agents::get_all();
+		// Keep who was added in another window after this one was opened.
+		if ( isset( $_POST['ocwahello_agents_known'] ) ) {
+			$known = array_merge( wp_parse_id_list( sanitize_text_field( wp_unslash( $_POST['ocwahello_agents_known'] ) ) ), array_column( $clean, 'id' ) );
+			foreach ( $now as $agent ) {
+				if ( ! in_array( $agent['id'], $known, true ) ) {
+					$clean[] = $agent;
+				}
+			}
+		}
+		OCWAHELLO_Agents::save_all( $clean, max( array( 0, ...array_column( $now, 'id' ) ) ) );
 		// A page opened before the update to 1.1.0 posts the agents in a form of their own.
 		if ( ! isset( $_POST['ocwahello_tab_nonce'] ) ) {
 			$this->redirect( 'agents' );
@@ -2085,6 +2095,7 @@ class OCWAHELLO_Admin {
 		);
 		$this->form_open( 'availability' );
 		wp_nonce_field( 'ocwahello_save_agents', 'ocwahello_agents_nonce', false );
+		echo '<input type="hidden" name="ocwahello_agents_known" value="' . esc_attr( implode( ',', array_column( $agents, 'id' ) ) ) . '">';
 
 		$this->section_open( 'agents' );
 		$this->card_open( 'groups', __( 'Agents', 'oneclick-whatsapp-hello' ), __( 'With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly. Drag to change the order, or use the arrow keys. A shortcode for one agent: <code>[wa-hello agent="1"]</code>, with the number in front of the name. It stays the same when you change the order.', 'oneclick-whatsapp-hello' ) );
