@@ -141,21 +141,16 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 
 == Screenshots ==
 
-1. Buttons settings panel
-2. Floating Button & Chat Teaser settings panel
-3. Share Button settings panel
-4. Agents settings panel
-5. Availability (Business Hours) settings panel
-6. Display Rules settings panel
-7. Appearance settings panel
-8. Analytics settings panel
-9. Advanced (Import/Export) settings panel
-10. Frontend: shortcode button
-11. Frontend: floating button with tooltip
-12. Frontend: multi-agent selection popup
-13. Frontend: share button
-14. Frontend: chat teaser bubble
-15. Gutenberg block inserter
+1. The floating button opens a list of your team, with names, roles and photos.
+2. Chat buttons in your pages, each with its own text, colors, icon and person to answer.
+3. A share button on a post, above or below the text.
+4. The Buttons tab: all your saved buttons in one list.
+5. The icon of a button, with a preview next to it: WhatsApp, chat, phone, send, support, your own image, or none.
+6. The Agents tab: the people who answer, each with a role, a photo, a number and a message.
+7. Your opening hours, and the message visitors see on a phone when you are closed.
+8. The chat teaser, a short greeting above the floating button, and how it looks on a phone.
+9. The Rules tab: the pages where the floating button shows.
+10. The Analytics tab: clicks per day, button, agent and page.
 
 == Changelog ==
 
