@@ -171,7 +171,7 @@
 @media only screen and (max-width: 768px) {
 	.ocwahello-agents-popup:not(.ocwahello-agents-popup--inline) {
 		width: calc(100vw - 40px);
-		bottom: calc(20px + var(--ocwahello-size, 60px));
+		bottom: calc(10px + var(--ocwahello-bottom, 10px) + var(--ocwahello-size, 60px));
 	}
 }
 

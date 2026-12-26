@@ -2503,7 +2503,7 @@ class OCWAHELLO_Admin {
 			OCWAHELLO_PLUGIN_NAME,
 			wp_kses_post(
 				'<p>' . __( 'The WhatsApp buttons on this site are plain links. Nothing is sent to WhatsApp until you click one. Then WhatsApp opens with a message ready to send, and the privacy policy of WhatsApp applies.', 'oneclick-whatsapp-hello' ) . '</p>'
-				. '<p>' . __( 'If clicks are counted: I count how often each button is clicked, per page and hour, without your name or IP address. To stop abuse, a scrambled form of your IP address is kept for up to a day.', 'oneclick-whatsapp-hello' ) . '</p>'
+				. '<p>' . __( 'If clicks are counted: this site counts how often each button is clicked, per page and hour, without your name or IP address. To stop abuse, a scrambled form of your IP address is kept for up to a day. If Google Analytics or Facebook Pixel is switched on for these buttons, the click is also sent there.', 'oneclick-whatsapp-hello' ) . '</p>'
 				. '<p>' . __( 'If the chat teaser is on: when you close it, a cookie named ocwahello_teaser_dismissed remembers that, so that it stays closed for the number of days in the settings.', 'oneclick-whatsapp-hello' ) . '</p>'
 			)
 		);
