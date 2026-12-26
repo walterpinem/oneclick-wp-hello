@@ -742,6 +742,26 @@ form + [data-owh-section="settings"] {
 	outline: 2px solid transparent;
 }
 
+/* Windows high contrast takes away the backgrounds that make the switch. */
+@media (forced-colors: active) {
+	.owh-settings-content input.owh-switch[type="checkbox"] {
+		border: 1px solid CanvasText;
+	}
+
+	.owh-settings-content input.owh-switch[type="checkbox"]::before {
+		background: CanvasText;
+		inset-block-start: 1px;
+	}
+
+	.owh-settings-content input.owh-switch[type="checkbox"]:checked {
+		background: Highlight;
+	}
+
+	.owh-settings-content input.owh-switch[type="checkbox"]:checked::before {
+		background: HighlightText;
+	}
+}
+
 /* One look for a radio on every settings screen: gold ring and dot on white. WordPress 7.x fills a checked
    radio with the admin colour and draws a white dot in it, earlier versions draw only the dot in that colour. */
 
@@ -1405,7 +1425,8 @@ form + [data-owh-section="settings"] {
 	color: var(--owh-text);
 }
 
-.owh-report__period:focus-visible {
+.owh-report__period:focus-visible,
+.owh-report__period[aria-current]:focus-visible {
 	box-shadow: 0 0 0 2px var(--owh-brand-deep);
 	outline: 2px solid transparent;
 }
@@ -1942,7 +1963,7 @@ form + [data-owh-section="settings"] {
 }
 
 .ocwahello-style-card:has(input:focus-visible) {
-	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	box-shadow: 0 0 0 3px var(--owh-brand-deep);
 }
 
 .ocwahello-style-label {
@@ -2115,11 +2136,12 @@ form + [data-owh-section="settings"] {
 }
 
 .owh-copy code {
-	flex: 1 0 auto;
+	flex: 1 1 auto;
+	overflow-wrap: anywhere;
 	font-size: 13px;
 	line-height: 34px;
 	margin: 0;
-	min-width: 23ch;
+	min-width: 0;
 	padding: 0 12px;
 }
 
@@ -2324,7 +2346,7 @@ form + [data-owh-section="settings"] {
 }
 
 .owh-settings-content .owh-icons label:has(:focus-visible) {
-	box-shadow: 0 0 0 3px var(--owh-brand-ring);
+	box-shadow: 0 0 0 3px var(--owh-brand-deep);
 }
 
 /* The tile stands for its radio button. */
@@ -2708,8 +2730,12 @@ form + [data-owh-section="settings"] {
 	gap: 8px 10px;
 }
 
-.owh-number:not(:empty) {
+.owh-number:has(:nth-child(2), span:not(:empty)) {
 	margin-block-start: 8px;
+}
+
+.owh-number > [role="status"]:empty {
+	position: absolute;
 }
 
 .owh-number--wrong {

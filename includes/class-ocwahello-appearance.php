@@ -2,7 +2,7 @@
 /**
  * Appearance / style customization for OneClick WP Hello.
  *
- * Outputs a single <style> block in wp_head with CSS custom properties
+ * Outputs a single <style> block in the head with CSS custom properties
  * derived from the user's appearance settings.  All button elements
  * reference these variables, so one block controls everything.
  *
@@ -36,16 +36,20 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class OCWAHELLO_Appearance {
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
 	 * Size map: setting value → pixel dimensions.
 	 *
-	 * btn      — floating button width/height
-	 * icon     — floating button SVG icon width/height
-	 * pad      — shortcode text-button padding (asymmetric — pill/rectangular shape)
-	 * icon_pad — shortcode icon-only button padding (equal on all sides → square → circle)
+	 * - btn      — floating button width/height
+	 * - icon     — floating button SVG icon width/height
+	 * - pad      — shortcode text-button padding (asymmetric — pill/rectangular shape)
+	 * - icon_pad — shortcode icon-only button padding (equal on all sides → square → circle)
 	 */
 	const SIZE_MAP = array(
 		'small'  => array(
@@ -97,7 +101,7 @@ class OCWAHELLO_Appearance {
 	 */
 	public function __construct( OCWAHELLO_Settings $settings ) {
 		$this->settings = $settings;
-		add_action( 'wp_head', array( $this, 'output_styles' ), 20 );
+		add_action( 'wp_enqueue_scripts', array( $this, 'output_styles' ), 100 );
 		add_action( 'enqueue_block_assets', array( $this, 'add_editor_styles' ), 20 );
 		add_action( 'admin_enqueue_scripts', array( $this, 'add_builder_styles' ), 20 );
 	}
@@ -130,7 +134,7 @@ class OCWAHELLO_Appearance {
 	 * @return string
 	 */
 	public static function button_icon( $size, $own, $icon, $image ) {
-		$px  = (int) $own ?: ( self::SIZE_MAP[ $size ] ?? self::SIZE_MAP['medium'] )['sc_icon'];
+		$px  = (int) $own > 0 ? (int) $own : ( self::SIZE_MAP[ $size ] ?? self::SIZE_MAP['medium'] )['sc_icon'];
 		$url = 'image' === $icon ? wp_get_attachment_image_url( $image, 'medium' ) : ''; // Not "thumbnail", which is cropped.
 		return ocwahello_icon_box(
 			$url ? '<img src="' . esc_url( $url ) . '" alt="" width="' . $px . '" height="' . $px . '">' : ocwahello_svg( in_array( $icon, array( 'no', 'image' ), true ) ? 'yes' : $icon ),
@@ -164,11 +168,12 @@ class OCWAHELLO_Appearance {
 	}
 
 	/**
-	 * Output the dynamic <style> block.
-	 * Runs at priority 20 so it lands after enqueued stylesheets (printed at ~8).
+	 * Add the rules on a handle without a file, and late, so that they come after the stylesheets.
 	 */
 	public function output_styles() {
-		echo '<style id="ocwahello-appearance">' . $this->get_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- colours are checked, the rest is fixed text.
+		wp_register_style( 'ocwahello-appearance', false, array( 'ocwahello-main' ), OCWAHELLO_VERSION );
+		wp_add_inline_style( 'ocwahello-appearance', $this->get_css() );
+		wp_enqueue_style( 'ocwahello-appearance' );
 	}
 
 	/**
@@ -201,6 +206,8 @@ class OCWAHELLO_Appearance {
 
 		$fl_sv  = self::SIZE_MAP[ $fl_size ] ?? self::SIZE_MAP['medium'];
 		$fl_shv = ( 'yes' === $fl_shadow ) ? self::SHADOW : 'none';
+		$bottom = (int) $this->settings->get( 'btn_bottom' );
+		$fl_up  = $bottom > 0 ? " --ocwahello-bottom: {$bottom}px;" : '';
 
 		// ── Share button ─────────────────────────────────────────────────────
 		$sh_bg     = $this->sanitize_color( $this->settings->get( 'share_bg_color', '#25d366' ) );
@@ -220,7 +227,7 @@ class OCWAHELLO_Appearance {
 		$fl     = $beside ? '.ocwahello-floating-wrap' : ':where(.ocwahello-floating-wrap)';
 
 		$css = "
-:root { --ocwahello-size: {$fl_sv['btn']}; }
+:root { --ocwahello-size: {$fl_sv['btn']};{$fl_up} }
 
 /* Shortcode button. A saved button can have a look of its own, see custom_properties(). */
 {$sc} .gdpr_wa_button_input,{$sc} .shortcode_gdpr_nt,{$sc} .shortcode_wa_button_nt {
@@ -291,7 +298,7 @@ class OCWAHELLO_Appearance {
 
 		// On a layer of its own, because the shadow of the button itself is fixed.
 		if ( 'always' === $pulse || 'timed' === $pulse ) {
-			$times = 'always' === $pulse ? 'infinite' : max( 1, round( $this->settings->get( 'btn_pulse_seconds' ) / 1.8 ) );
+			$times = 'always' === $pulse ? 'infinite' : max( 1, round( (int) $this->settings->get( 'btn_pulse_seconds' ) / 1.8 ) );
 			$css  .= "
 @keyframes ocwahello-pulse {
 	from    { box-shadow: 0 0 0 0 {$fl_bg}; opacity: .5; }
@@ -314,10 +321,10 @@ class OCWAHELLO_Appearance {
 			$off  = $left ? 'right' : 'left';
 			$css .= "
 {$fl} .floating_button::before,.ocwahello-shortcode-wrap a::before,.ocwahello-shortcode-wrap button::before { content: none !important; }
-{$fl} .floating_button { {$off}: auto !important; {$side}: 20px !important; bottom: 20px !important; margin: 0 !important; padding: 0 !important; }
-{$fl} .label-container { {$off}: auto !important; bottom: 20px !important; display: flex !important; }
+{$fl} .floating_button { {$off}: auto !important; {$side}: 20px !important; bottom: var(--ocwahello-bottom, 20px) !important; margin: 0 !important; padding: 0 !important; }
+{$fl} .label-container { {$off}: auto !important; bottom: var(--ocwahello-bottom, 20px) !important; display: flex !important; }
 {$fl} .label-text { display: block !important; padding: 7px 12px !important; border-radius: 6px !important; font-size: 13px !important; }
-@media (max-width: 768px) { {$fl} .floating_button,{$fl} .label-container { bottom: 10px !important; } }
+@media (max-width: 768px) { {$fl} .floating_button,{$fl} .label-container { bottom: var(--ocwahello-bottom, 10px) !important; } }
 .ocwahello-shortcode-wrap a,.ocwahello-shortcode-wrap .ocwahello-agents-trigger { min-height: 0 !important; letter-spacing: normal !important; }
 .ocwahello-shortcode-wrap .shortcode_wa_button_nt { margin: 0 !important; }
 ";
@@ -334,6 +341,6 @@ class OCWAHELLO_Appearance {
 	 */
 	private function sanitize_color( $color ) {
 		$color = sanitize_hex_color( $color );
-		return $color ?: '#25d366';
+		return $color ? $color : '#25d366';
 	}
 }

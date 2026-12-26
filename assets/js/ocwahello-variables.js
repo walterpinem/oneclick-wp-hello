@@ -73,12 +73,13 @@
 				if ( 'month' === p.type && ! /\d/.test( p.value ) ) { full = p.value; }
 			} );
 		}
+		var meridiem = vars.meridiem || { am: 'am', pm: 'pm', AM: 'AM', PM: 'PM' };
 		var hour = d.getUTCHours(), day = d.getUTCDate(), month = d.getUTCMonth() + 1, year = d.getUTCFullYear();
 		var out = {
 			d: pad( day ), j: day, m: pad( month ), n: month, Y: year, y: pad( year % 100 ),
 			D: name( { weekday: 'short' } ), l: name( { weekday: 'long' } ), M: name( { month: 'short' } ), F: full,
 			S: ( day > 10 && day < 14 ) ? 'th' : ( [ 'th', 'st', 'nd', 'rd' ][ day % 10 ] || 'th' ),
-			G: hour, H: pad( hour ), g: hour % 12 || 12, h: pad( hour % 12 || 12 ), a: hour < 12 ? 'am' : 'pm', A: hour < 12 ? 'AM' : 'PM',
+			G: hour, H: pad( hour ), g: hour % 12 || 12, h: pad( hour % 12 || 12 ), a: meridiem[ hour < 12 ? 'am' : 'pm' ], A: meridiem[ hour < 12 ? 'AM' : 'PM' ],
 			i: pad( d.getUTCMinutes() ), s: pad( d.getUTCSeconds() )
 		};
 		return pattern.replace( /\\(.)|[a-zA-Z]/g, function ( token, escaped ) {
@@ -136,6 +137,14 @@
 				update( link );
 			}
 		}, true );
+	} );
+
+	// This script is always there with the floating button: Escape takes away the text beside it.
+	document.addEventListener( 'keydown', function ( e ) {
+		var label = 'Escape' === e.key && document.querySelector( '.ocwahello-floating-wrap .label-container' );
+		if ( label && 'visible' === window.getComputedStyle( label ).visibility ) {
+			label.hidden = true;
+		}
 	} );
 
 	if ( 'loading' === document.readyState ) {

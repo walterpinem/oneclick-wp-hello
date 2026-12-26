@@ -48,7 +48,7 @@
 /* ---- Offline message bubble ---- */
 .ocwahello-offline-message {
 	position: fixed;
-	bottom: calc(30px + var(--ocwahello-size, 60px));
+	bottom: calc(10px + var(--ocwahello-bottom, 20px) + var(--ocwahello-size, 60px));
 	right: 20px;
 	box-sizing: border-box;
 	background: #fff;
@@ -84,7 +84,7 @@
 
 @media (max-width: 768px) {
 	.ocwahello-offline-message {
-		bottom: calc(20px + var(--ocwahello-size, 60px));
+		bottom: calc(10px + var(--ocwahello-bottom, 10px) + var(--ocwahello-size, 60px));
 	}
 }
 

@@ -5,7 +5,7 @@
 /* Popup container — hidden by default */
 .ocwahello-agents-popup {
 	position: fixed;
-	bottom: calc(30px + var(--ocwahello-size, 60px));
+	bottom: calc(10px + var(--ocwahello-bottom, 20px) + var(--ocwahello-size, 60px));
 	box-sizing: border-box;
 	width: 280px;
 	background: #ffffff;
@@ -79,7 +79,7 @@
 	list-style: none;
 	margin: 0;
 	padding: 0;
-	max-height: min(60vh, 360px);
+	max-height: min(60vh, 360px, calc(100vh - 80px - var(--ocwahello-bottom, 20px) - var(--ocwahello-size, 60px))); /* In a low window, the header stays in sight. */
 	overflow-y: auto;
 	overscroll-behavior: contain;
 }

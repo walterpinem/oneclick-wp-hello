@@ -127,8 +127,7 @@
 	margin: 2px 0 0;
 }
 
-.wa-hello-gdprchk p {
-	margin: 0;
+.wa-hello-gdprchk label > span {
 	font-size: 13px;
 	line-height: 1.5;
 }
@@ -150,7 +149,7 @@
 
 :where(.ocwahello-floating-wrap) .floating_button {
 	position: fixed !important;
-	bottom: 20px !important;
+	bottom: var(--ocwahello-bottom, 20px) !important;
 	display: flex !important;
 	align-items: center !important;
 	justify-content: center !important;
@@ -191,7 +190,7 @@
 /* Text beside the button. As tall as the button, so that the text sits in the middle. */
 :where(.ocwahello-floating-wrap) .label-container {
 	position: fixed !important;
-	bottom: 20px !important;
+	bottom: var(--ocwahello-bottom, 20px) !important;
 	display: flex !important;
 	align-items: center !important;
 	height: var(--ocwahello-size, 60px);
@@ -199,8 +198,10 @@
 	visibility: hidden;
 	opacity: 0;
 	z-index: 9999999 !important;
-	transition: opacity 0.25s ease;
-	pointer-events: none;
+	transition: opacity 0.25s ease, visibility 0.25s; /* Long enough to move the mouse onto the text. */
+}
+:where(.ocwahello-floating-wrap) .label-container[hidden] {
+	display: none !important;
 }
 
 :where(.ocwahello-floating-wrap) .label-text {
@@ -232,7 +233,8 @@
 .label-arrow-right { border-left: 7px solid; }
 
 :where(.ocwahello-floating-wrap) .floating_button:hover + .label-container,
-:where(.ocwahello-floating-wrap) .floating_button:focus-visible + .label-container {
+:where(.ocwahello-floating-wrap) .floating_button:focus-visible + .label-container,
+:where(.ocwahello-floating-wrap) .label-container:hover {
 	visibility: visible !important;
 	opacity: 1;
 }
@@ -252,7 +254,7 @@
 @media only screen and (max-width: 768px) {
 	:where(.ocwahello-floating-wrap) .floating_button,
 	:where(.ocwahello-floating-wrap) .label-container {
-		bottom: 10px !important;
+		bottom: var(--ocwahello-bottom, 10px) !important;
 	}
 	.ocwahello-only-desktop {
 		display: none !important;
@@ -261,6 +263,13 @@
 
 @media only screen and (min-width: 769px) {
 	.ocwahello-only-mobile {
+		display: none !important;
+	}
+}
+
+@media print {
+	.ocwahello-floating-wrap,
+	.ocwahello-teaser-wrap {
 		display: none !important;
 	}
 }

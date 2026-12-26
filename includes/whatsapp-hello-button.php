@@ -21,15 +21,15 @@ if ( ! class_exists( 'OCWAHELLO_Frontend' ) ) {
 	require_once __DIR__ . '/class-ocwahello-frontend.php';
 }
 
-/**
- * Global helper: build a wa.me URL.
- * Delegates to OCWAHELLO_Frontend::build_wa_url() for a single source of truth.
- *
- * @param  string $phone   Digits-only phone number with country code.
- * @param  string $message Plain-text pre-filled message.
- * @return string          Full wa.me URL.
- */
 if ( ! function_exists( 'ocwahello_build_wa_url' ) ) {
+	/**
+	 * Global helper: build a wa.me URL.
+	 * Delegates to OCWAHELLO_Frontend::build_wa_url() for a single source of truth.
+	 *
+	 * @param  string $phone   Digits-only phone number with country code.
+	 * @param  string $message Plain-text pre-filled message.
+	 * @return string          Full wa.me URL.
+	 */
 	function ocwahello_build_wa_url( $phone, $message ) {
 		return OCWAHELLO_Frontend::build_wa_url( $phone, $message );
 	}

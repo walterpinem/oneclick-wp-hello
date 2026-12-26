@@ -28,7 +28,11 @@ class OCWAHELLO_Report {
 	/** How many pages are listed. */
 	const PAGES = 5;
 
-	/** @var OCWAHELLO_Admin */
+	/**
+	 * The settings screen, which prints the cards.
+	 *
+	 * @var OCWAHELLO_Admin
+	 */
 	private $admin;
 
 	/**
@@ -182,8 +186,8 @@ class OCWAHELLO_Report {
 		$dates = array_keys( $data['now'] );
 		if ( $data['before'] ) {
 			/* translators: 1: first day, 2: last day, 3: number of days */
-			$text = __( '<strong>%1$s to %2$s</strong>, compared with the %3$s days before', 'oneclick-whatsapp-hello' );
-			$last = $days;
+			$text = _n( '<strong>%1$s to %2$s</strong>, compared with the %3$s day before', '<strong>%1$s to %2$s</strong>, compared with the %3$s days before', $days, 'oneclick-whatsapp-hello' );
+			$last = number_format_i18n( $days );
 		} else {
 			/* translators: 1: first day, 2: last day, 3: date */
 			$text = __( '<strong>%1$s to %2$s</strong>. Counted per day since %3$s.', 'oneclick-whatsapp-hello' );
@@ -193,7 +197,7 @@ class OCWAHELLO_Report {
 		echo '<nav class="owh-report__periods" aria-label="' . esc_attr__( 'Period', 'oneclick-whatsapp-hello' ) . '">';
 		foreach ( self::PERIODS as $period ) {
 			/* translators: %s: number of days */
-			$label = 91 === $period ? __( '3 months', 'oneclick-whatsapp-hello' ) : sprintf( __( '%s days', 'oneclick-whatsapp-hello' ), $period );
+			$label = 91 === $period ? __( '3 months', 'oneclick-whatsapp-hello' ) : sprintf( _n( '%s day', '%s days', $period, 'oneclick-whatsapp-hello' ), number_format_i18n( $period ) );
 			echo '<a class="owh-report__period" href="' . $this->admin->tab_url( 'analytics', 'report' ) . '&#038;days=' . (int) $period . '"' . ( $days === $period ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tab_url() escapes
 		}
 		echo '</nav></div>';
@@ -219,7 +223,7 @@ class OCWAHELLO_Report {
 			$each = sprintf( __( '%s before', 'oneclick-whatsapp-hello' ), number_format_i18n( $before / count( $data['before'] ), 1 ) );
 			if ( ! $before ) {
 				/* translators: %s: number, of the period before */
-				$note = sprintf( __( '%s before', 'oneclick-whatsapp-hello' ), 0 );
+				$note = sprintf( __( '%s before', 'oneclick-whatsapp-hello' ), number_format_i18n( 0 ) );
 			} elseif ( ! $change ) {
 				/* translators: %s: number of clicks */
 				$note = sprintf( __( 'About as many as before (%s)', 'oneclick-whatsapp-hello' ), number_format_i18n( $before ) );
@@ -301,7 +305,7 @@ class OCWAHELLO_Report {
 		$best   = array_search( max( $now ), $now, true );
 		$title  = $weekly ? __( 'Clicks per week', 'oneclick-whatsapp-hello' ) : __( 'Clicks per day', 'oneclick-whatsapp-hello' );
 		/* translators: %s: number of days */
-		$old = sprintf( __( 'The %s days before', 'oneclick-whatsapp-hello' ), $days );
+		$old = sprintf( _n( 'The %s day before', 'The %s days before', $days, 'oneclick-whatsapp-hello' ), number_format_i18n( $days ) );
 
 		// Steps of 1, 2 or 5, 10, 20 or 50 and so on, at most five lines.
 		for ( $size = 1, $step = 1; $most / $step > 4; $size *= 10 ) {
@@ -406,7 +410,8 @@ class OCWAHELLO_Report {
 		foreach ( array_slice( $data['posts'], 0, self::PAGES, true ) as $id => $count ) {
 			$post = $id ? get_post( $id ) : null;
 			if ( $post ) {
-				$name = '<a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( wp_strip_all_tags( get_the_title( $post ) ) ?: __( '(no title)', 'oneclick-whatsapp-hello' ) ) . '</a>';
+				$name = wp_strip_all_tags( get_the_title( $post ) );
+				$name = '<a href="' . esc_url( get_permalink( $post ) ) . '">' . esc_html( '' !== $name ? $name : __( '(no title)', 'oneclick-whatsapp-hello' ) ) . '</a>';
 			} else {
 				/* translators: %d: ID of a post or page */
 				$name = $id ? esc_html( sprintf( __( 'Deleted page (%d)', 'oneclick-whatsapp-hello' ), $id ) ) : esc_html__( 'Other pages, such as archives and search', 'oneclick-whatsapp-hello' );
@@ -430,7 +435,9 @@ class OCWAHELLO_Report {
 		echo '<ul class="owh-bars">';
 		foreach ( $rows as list( $name, $count ) ) {
 			$share = (int) round( $count / $total * 100 );
-			echo '<li><span class="owh-bars__name">' . $name . '</span><span class="owh-bars__n">' . esc_html( number_format_i18n( $count ) ) . '</span><span class="owh-bars__share">' . ( $count && ! $share ? '&lt;1' : (int) $share ) . '%</span><span class="owh-bars__track" aria-hidden="true"><i style="width:' . self::number( $count / $most * 100 ) . '%"></i></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+			/* translators: %s: share of the clicks, a whole number or "<1" */
+			$share = sprintf( __( '%s%%', 'oneclick-whatsapp-hello' ), $count && ! $share ? '<1' : number_format_i18n( $share ) );
+			echo '<li><span class="owh-bars__name">' . $name . '</span><span class="owh-bars__n">' . esc_html( number_format_i18n( $count ) ) . '</span><span class="owh-bars__share">' . esc_html( $share ) . '</span><span class="owh-bars__track" aria-hidden="true"><i style="width:' . self::number( $count / $most * 100 ) . '%"></i></span></li>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 		}
 		echo '</ul>';
 		$this->admin->card_close();
@@ -451,8 +458,9 @@ class OCWAHELLO_Report {
 
 		$this->admin->card_open( 'clock', __( 'Busiest times', 'oneclick-whatsapp-hello' ) );
 		echo '<table class="owh-heat"><thead><tr><td></td>';
+		$short = false === stripos( $format, 'a' ) ? 'H' : 'ga';
 		for ( $slot = 0; $slot < 12; $slot++ ) {
-			echo '<th scope="col">' . esc_html( $time( $slot, false === stripos( $format, 'a' ) ? 'H' : 'ga' ) ) . '</th>';
+			echo '<th scope="col">' . esc_html( $time( $slot, $short ) ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
 		$busiest = '';
@@ -464,18 +472,18 @@ class OCWAHELLO_Report {
 				$count = $hours[ $weekday ][ $slot ] ?? 0;
 				/* translators: 1: weekday, 2: start time, 3: end time */
 				$when = sprintf( __( '%1$s, %2$s to %3$s', 'oneclick-whatsapp-hello' ), $name, $time( $slot, $format ), $time( $slot + 1, $format ) );
-				if ( $count === $most && ! $busiest ) {
+				if ( ! $busiest && $most === $count ) {
 					$busiest = $when;
 				}
 				echo '<td class="owh-heat__level-' . (int) ceil( $count / $most * 5 ) . '" title="' . esc_attr( $when . ': ' . self::clicks( $count ) ) . '"><span class="screen-reader-text">' . esc_html( number_format_i18n( $count ) ) . '</span></td>';
 			}
 			echo '</tr>';
 		}
-		echo '</tbody></table><div class="owh-heat__foot"><p>' . esc_html__( 'Most clicks:', 'oneclick-whatsapp-hello' ) . ' <strong>' . esc_html( $busiest ) . '</strong></p><span class="owh-heat__scale" aria-hidden="true">' . esc_html__( 'Fewer', 'oneclick-whatsapp-hello' );
+		echo '</tbody></table><div class="owh-heat__foot"><p>' . sprintf( /* translators: %s: weekday and times */ esc_html__( 'Most clicks: %s', 'oneclick-whatsapp-hello' ), '<strong>' . esc_html( $busiest ) . '</strong>' ) . '</p><span class="owh-heat__scale" aria-hidden="true">' . esc_html_x( 'Fewer', 'clicks, at the light end of a color scale', 'oneclick-whatsapp-hello' );
 		for ( $level = 0; $level <= 5; $level++ ) {
 			echo '<i class="owh-heat__level-' . (int) $level . '"></i>';
 		}
-		echo esc_html__( 'More', 'oneclick-whatsapp-hello' ) . '</span></div>';
+		echo esc_html_x( 'More', 'clicks, at the dark end of a color scale', 'oneclick-whatsapp-hello' ) . '</span></div>';
 		$this->admin->card_close();
 	}
 
@@ -502,8 +510,11 @@ class OCWAHELLO_Report {
 	 * @return string
 	 */
 	private static function day( $day, $format = '' ) {
-		/* translators: short date in a chart, see https://www.php.net/manual/datetime.format.php */
-		return wp_date( $format ?: __( 'M j', 'oneclick-whatsapp-hello' ), strtotime( $day . ' 12:00 UTC' ), new DateTimeZone( 'UTC' ) );
+		if ( ! $format ) {
+			/* translators: short date in a chart, see https://www.php.net/manual/datetime.format.php */
+			$format = __( 'M j', 'oneclick-whatsapp-hello' );
+		}
+		return wp_date( $format, strtotime( $day . ' 12:00 UTC' ), new DateTimeZone( 'UTC' ) );
 	}
 
 	/**

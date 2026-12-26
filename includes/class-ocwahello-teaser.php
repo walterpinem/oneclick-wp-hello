@@ -18,12 +18,26 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class OCWAHELLO_Teaser {
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
-	/** @var OCWAHELLO_Visibility */
+	/**
+	 * Visibility engine instance.
+	 *
+	 * @var OCWAHELLO_Visibility
+	 */
 	private $visibility;
 
+	/**
+	 * Constructor.
+	 *
+	 * @param OCWAHELLO_Settings   $settings   Settings instance.
+	 * @param OCWAHELLO_Visibility $visibility Display rules.
+	 */
 	public function __construct( OCWAHELLO_Settings $settings, OCWAHELLO_Visibility $visibility ) {
 		$this->settings   = $settings;
 		$this->visibility = $visibility;

@@ -136,6 +136,11 @@
 		var teaser = document.getElementById( 'ocwahello-teaser' );
 		if ( teaser ) { teaser.remove(); }
 
+		// Its label hides the dot and the badge from screen readers.
+		if ( cfg.statusDot || 'badge' === cfg.offlineBehavior ) {
+			button.setAttribute( 'aria-label', button.getAttribute( 'aria-label' ) + ', ' + cfg.offlineLabel );
+		}
+
 		if ( 'hide' === cfg.offlineBehavior ) {
 			wrap.style.display = 'none';
 		} else if ( 'badge' === cfg.offlineBehavior ) {

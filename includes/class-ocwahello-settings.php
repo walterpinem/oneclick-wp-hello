@@ -172,6 +172,7 @@ class OCWAHELLO_Settings {
 		'btn_border_radius'               => 'pill',
 		'btn_pulse'                       => '',
 		'btn_pulse_seconds'               => 5,
+		'btn_bottom'                      => 0, // The usual place.
 		'btn_shadow'                      => 'yes',
 		'tooltip_bg_color'                => '#1a1a1a',
 		'tooltip_text_color'              => '#ffffff',
@@ -257,6 +258,14 @@ class OCWAHELLO_Settings {
 		$this->maybe_migrate();
 		$this->maybe_migrate_v2();
 		$this->load();
+		add_action( 'switch_blog', array( $this, 'forget' ) );
+	}
+
+	/**
+	 * On a network, another site has other settings. They are read when someone asks for one.
+	 */
+	public function forget() {
+		$this->data = array();
 	}
 
 	/**
@@ -301,7 +310,10 @@ class OCWAHELLO_Settings {
 
 		// Overlay legacy individual options (wa_hello_* keys) so that
 		// the original 15 settings are always current regardless of
-		// whether the migration has run.
+		// whether the migration has run. One query for all, since WordPress 6.4.
+		if ( function_exists( 'wp_prime_option_caches' ) ) {
+			wp_prime_option_caches( array_keys( self::LEGACY_MAP ) );
+		}
 		foreach ( self::LEGACY_MAP as $legacy_key => $data_key ) {
 			$value = get_option( $legacy_key, null );
 			if ( null !== $value ) {
@@ -313,16 +325,19 @@ class OCWAHELLO_Settings {
 	/**
 	 * Get a single setting value.
 	 *
-	 * @param  string $key     Setting key (new-style, e.g. 'whatsapp_number').
-	 * @param  mixed  $default Optional override default (falls back to DEFAULTS).
+	 * @param  string $key      Setting key (new-style, e.g. 'whatsapp_number').
+	 * @param  mixed  $fallback Optional override default (falls back to DEFAULTS).
 	 * @return mixed
 	 */
-	public function get( $key, $default = null ) {
+	public function get( $key, $fallback = null ) {
+		if ( ! $this->data ) {
+			$this->load();
+		}
 		if ( array_key_exists( $key, $this->data ) ) {
 			return $this->data[ $key ];
 		}
-		if ( null !== $default ) {
-			return $default;
+		if ( null !== $fallback ) {
+			return $fallback;
 		}
 		return isset( self::DEFAULTS[ $key ] ) ? self::DEFAULTS[ $key ] : '';
 	}
@@ -334,6 +349,9 @@ class OCWAHELLO_Settings {
 	 * @param mixed  $value New value.
 	 */
 	public function set( $key, $value ) {
+		if ( ! $this->data ) {
+			$this->load();
+		}
 		$this->data[ $key ] = $value;
 		update_option( self::OPTION_KEY, $this->data );
 	}
@@ -382,7 +400,14 @@ class OCWAHELLO_Settings {
 		}
 		// Remove rate-limit transients (analytics endpoint, keyed by IP hash).
 		global $wpdb;
-		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_ocwahello_rl_%' OR option_name LIKE '_transient_timeout_ocwahello_rl_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- WordPress has no function for this.
+			$wpdb->prepare(
+				'DELETE FROM %i WHERE option_name LIKE %s OR option_name LIKE %s',
+				$wpdb->options,
+				$wpdb->esc_like( '_transient_ocwahello_rl_' ) . '%',
+				$wpdb->esc_like( '_transient_timeout_ocwahello_rl_' ) . '%'
+			)
+		);
 	}
 
 	// -----------------------------------------------------------------------

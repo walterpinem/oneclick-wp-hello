@@ -50,7 +50,11 @@ class OCWAHELLO_Agents {
 	/** Valid short day keys. */
 	const VALID_DAYS = array( 'mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun' );
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
@@ -77,9 +81,9 @@ class OCWAHELLO_Agents {
 	}
 
 	/**
-	 * Give each agent without a number the next one. Agents from 1.0.0 get 1, 2, 3 in their order, as in their shortcodes.
+	 * Give each agent without a number the next one. Those from 1.0.0 get 1, 2, 3 in their order, as in their shortcodes.
 	 *
-	 * shortcut: the number of a removed last agent is given out again; keep a counter if that turns out to matter.
+	 * A shortcut: the number of a removed last agent is given out again; keep a counter if that turns out to matter.
 	 *
 	 * @param  array<int,array<string,mixed>> $agents Agents.
 	 * @param  int                            $last   Highest number in use so far.
@@ -123,7 +127,7 @@ class OCWAHELLO_Agents {
 	 */
 	private static function with_number( $agent ) {
 		if ( empty( $agent['phone'] ) ) {
-			$agent['phone'] = preg_replace( '/[^0-9]/', '', OCWAHELLO_Settings::get_instance()->get( 'whatsapp_number' ) ); // Version 0.x kept it as typed.
+			$agent['phone'] = ocwahello_sanitize_phone_number( OCWAHELLO_Settings::get_instance()->get( 'whatsapp_number' ) ); // Version 0.x kept it as typed.
 		}
 		return $agent;
 	}
@@ -140,11 +144,24 @@ class OCWAHELLO_Agents {
 				$name      = implode( ', ', array_filter( array( $agent['name'] ?? '', $agent['role'] ?? '' ) ) );
 				$choices[] = array(
 					'value' => (string) $agent['id'],
-					'label' => $name ?: (string) $agent['id'],
+					'label' => '' !== $name ? $name : (string) $agent['id'],
 				);
 			}
 		}
 		return $choices;
+	}
+
+	/**
+	 * What to call an agent: the name, or else the WhatsApp number, with the plus sign in front in Arabic and Hebrew too.
+	 *
+	 * @param  array<string,mixed> $agent Agent.
+	 * @return string Empty without both.
+	 */
+	public static function name( array $agent ) {
+		if ( ! empty( $agent['name'] ) ) {
+			return $agent['name'];
+		}
+		return empty( $agent['phone'] ) ? '' : "\u{200E}+" . $agent['phone'];
 	}
 
 	/**
@@ -183,7 +200,7 @@ class OCWAHELLO_Agents {
 			'id'           => absint( $raw['id'] ?? 0 ),
 			'name'         => sanitize_text_field( $raw['name'] ?? '' ),
 			'role'         => sanitize_text_field( $raw['role'] ?? '' ),
-			'phone'        => preg_replace( '/[^0-9]/', '', (string) ( $raw['phone'] ?? '' ) ),
+			'phone'        => ocwahello_sanitize_phone_number( is_scalar( $raw['phone'] ?? '' ) ? $raw['phone'] ?? '' : '' ),
 			'message'      => sanitize_textarea_field( $raw['message'] ?? '' ),
 			'avatar'       => absint( $raw['avatar'] ?? 0 ),
 			'active'       => ( isset( $raw['active'] ) && 'yes' === $raw['active'] ) ? 'yes' : '',
@@ -292,7 +309,7 @@ class OCWAHELLO_Agents {
 
 		// Style templates.
 		$btn_style       = ocwahello_sanitize_floating_btn_style( $settings->get( 'floating_button_style', 'circle' ) );
-		$btn_label       = $settings->get( 'floating_button_label', '' );
+		$btn_label       = ocwahello_pill_text();
 		$btn_extra_class = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
 
 		// Tooltip — disabled for pill style (label text serves the same purpose).
@@ -309,7 +326,7 @@ class OCWAHELLO_Agents {
 					aria-expanded="false"
 					aria-controls="ocwahello-agents-popup"
 					style="<?php echo esc_attr( $position_css ); ?>">
-				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
 				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
 					<span class="ocwahello-float-label"><?php echo esc_html( $btn_label ); ?></span>
 				<?php endif; ?>
@@ -329,21 +346,21 @@ class OCWAHELLO_Agents {
 	/**
 	 * Render the list to pick an agent from. Its button stands right before it.
 	 *
-	 * @param array<int,array<string,mixed>> $agents Place among the active agents => agent, with the message to use.
-	 * @param string                         $id     Id of the list.
-	 * @param string                         $class  Class for its place on the page.
-	 * @param string                         $target '_blank' or '_self'.
-	 * @param string                         $style  Optional inline styles.
+	 * @param array<int,array<string,mixed>> $agents  Place among the active agents => agent, with the message to use.
+	 * @param string                         $id      Id of the list.
+	 * @param string                         $classes Class for its place on the page.
+	 * @param string                         $target  '_blank' or '_self'.
+	 * @param string                         $style   Optional inline styles.
 	 */
-	public static function render_list( array $agents, $id, $class, $target, $style = '' ) {
+	public static function render_list( array $agents, $id, $classes, $target, $style = '' ) {
 		$settings    = OCWAHELLO_Settings::get_instance();
 		$target_attr = ocwahello_target_attr( $target );
 		$look        = ocwahello_sanitize_popup_style( $settings->get( 'popup_style', 'classic' ) );
 		if ( 'classic' !== $look ) {
-			$class .= ' ocwahello-popup--style-' . $look;
+			$classes .= ' ocwahello-popup--style-' . $look;
 		}
 		?>
-			<div class="ocwahello-agents-popup <?php echo esc_attr( $class ); ?>"
+			<div class="ocwahello-agents-popup <?php echo esc_attr( $classes ); ?>"
 				id="<?php echo esc_attr( $id ); ?>"
 				role="dialog"
 				aria-label="<?php esc_attr_e( 'Select a contact', 'oneclick-whatsapp-hello' ); ?>"
@@ -360,20 +377,15 @@ class OCWAHELLO_Agents {
 				<ul class="ocwahello-agents-list" role="list">
 					<?php
 					foreach ( $agents as $i => $agent ) :
-						$message = $agent['message'];
-						$name    = $agent['name'] ?: '+' . $agent['phone'];
+						$name = self::name( $agent );
 						?>
 						<li class="ocwahello-agent-item"
 							role="listitem"
 							data-agent-index="<?php echo esc_attr( $i ); ?>">
 							<a class="ocwahello-agent-link"
-								href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( $agent['phone'], $message ) ); ?>"
-								<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								<?php echo OCWAHELLO_Frontend::link_attrs( $agent['phone'], $agent['message'], 'yes' === $settings->get( 'variables_enable' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+								<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 								data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
-								<?php if ( 'yes' === $settings->get( 'variables_enable' ) ) : ?>
-								data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
-								data-ocwahello-phone="<?php echo esc_attr( $agent['phone'] ); ?>"
-								<?php endif; ?>
 								aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), implode( ', ', array_filter( array( $name, $agent['role'] ?? '' ) ) ) ) ); ?>">
 								<div class="ocwahello-agent-avatar" aria-hidden="true">
 									<?php
@@ -382,7 +394,7 @@ class OCWAHELLO_Agents {
 									if ( $avatar_url ) {
 										echo '<img src="' . esc_url( $avatar_url ) . '" alt="" width="48" height="48" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block">';
 									} else {
-										echo ocwahello_svg_whatsapp( 'ocwahello-agent-avatar-icon', '22px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+										echo ocwahello_svg_whatsapp( 'ocwahello-agent-avatar-icon', '22px' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup.
 									}
 									?>
 								</div>

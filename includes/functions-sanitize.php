@@ -17,13 +17,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Sanitize a WhatsApp phone number — digits only.
+ * Sanitize a WhatsApp phone number — digits only. Arabic and Persian digits become 0 to 9.
  *
  * @param  mixed $value Raw input.
  * @return string       Digits-only string.
  */
 function ocwahello_sanitize_phone_number( $value ) {
-	return preg_replace( '/[^0-9]/', '', (string) $value );
+	$value = str_replace( array( '٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩' ), range( 0, 9 ), (string) $value );
+	$value = str_replace( array( '۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹' ), range( 0, 9 ), $value );
+	return preg_replace( '/[^0-9]/', '', $value );
 }
 
 /**
@@ -227,11 +229,15 @@ function ocwahello_sanitize_setting( $key, $value ) {
 	if ( 'sc_icon_image' === $key || 'share_icon_image' === $key ) {
 		return absint( $value );
 	}
+	if ( 'btn_bottom' === $key ) {
+		return min( 500, absint( $value ) );
+	}
 	if ( is_int( $default ) ) {
 		return ocwahello_sanitize_positive_int( $value );
 	}
 	if ( '#' === substr( $default, 0, 1 ) ) {
-		return sanitize_hex_color( $value ) ?: $default;
+		$color = sanitize_hex_color( $value );
+		return $color ? $color : $default;
 	}
 
 	switch ( $key ) {

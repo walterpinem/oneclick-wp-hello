@@ -35,7 +35,11 @@ class OCWAHELLO_Visibility {
 	/** Meta key for per-post override. */
 	const META_KEY = '_ocwahello_floating_override';
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
@@ -64,7 +68,7 @@ class OCWAHELLO_Visibility {
 		if ( 'yes' !== $this->settings->get( 'floating_button' ) ) {
 			return false;
 		}
-		if ( '' === $this->settings->get( 'whatsapp_number' ) && ! OCWAHELLO_Agents::get_active() ) {
+		if ( '' === ocwahello_sanitize_phone_number( $this->settings->get( 'whatsapp_number' ) ) && ! OCWAHELLO_Agents::get_active() ) {
 			return false;
 		}
 
@@ -190,9 +194,9 @@ class OCWAHELLO_Visibility {
 			$current = '';
 		}
 		$options = array(
-			''     => esc_html__( 'Use global setting', 'oneclick-whatsapp-hello' ),
-			'show' => esc_html__( 'Always show floating button', 'oneclick-whatsapp-hello' ),
-			'hide' => esc_html__( 'Always hide floating button', 'oneclick-whatsapp-hello' ),
+			''     => __( 'Use global setting', 'oneclick-whatsapp-hello' ),
+			'show' => __( 'Always show floating button', 'oneclick-whatsapp-hello' ),
+			'hide' => __( 'Always hide floating button', 'oneclick-whatsapp-hello' ),
 		);
 		echo '<p style="margin-top:0"><label for="' . esc_attr( self::META_KEY ) . '"><strong>' . esc_html__( 'Floating Button Override', 'oneclick-whatsapp-hello' ) . '</strong></label></p>';
 		echo '<select name="' . esc_attr( self::META_KEY ) . '" id="' . esc_attr( self::META_KEY ) . '" style="width:100%">';

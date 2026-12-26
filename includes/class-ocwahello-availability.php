@@ -37,7 +37,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class OCWAHELLO_Availability {
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
@@ -74,9 +78,11 @@ class OCWAHELLO_Availability {
 	 * @return array
 	 */
 	public function get_schedule_for_js() {
+		$zone    = $this->settings->get( 'availability_timezone' );
+		$message = $this->settings->get( 'availability_offline_message' );
 		return array(
 			'enable'          => 'yes' === $this->settings->get( 'availability_enable' ),
-			'timezone'        => $this->settings->get( 'availability_timezone' ) ?: wp_timezone_string(),
+			'timezone'        => $zone ? $zone : wp_timezone_string(),
 			'hours'           => array(
 				'enable' => 'yes' === $this->settings->get( 'availability_hours_enable' ),
 				'days'   => $this->settings->get( 'availability_days' ),
@@ -84,7 +90,7 @@ class OCWAHELLO_Availability {
 				'close'  => $this->settings->get( 'availability_close' ),
 			),
 			'offlineBehavior' => $this->settings->get( 'availability_offline_behavior', 'normal' ),
-			'offlineMessage'  => $this->settings->get( 'availability_offline_message', '' ),
+			'offlineMessage'  => $message ? $message : __( 'Away right now.', 'oneclick-whatsapp-hello' ),
 			'offlineLabel'    => __( 'offline', 'oneclick-whatsapp-hello' ),
 			'away'            => __( 'Away right now.', 'oneclick-whatsapp-hello' ),
 			/* translators: %s: weekday and time, such as Monday 9:00 AM */

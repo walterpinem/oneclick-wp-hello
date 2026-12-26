@@ -38,7 +38,11 @@ class OCWAHELLO_Analytics {
 	/** Option key for the day on which counting per day began. */
 	const SINCE_KEY = 'ocwahello_clicks_since';
 
-	/** @var OCWAHELLO_Settings */
+	/**
+	 * Settings instance.
+	 *
+	 * @var OCWAHELLO_Settings
+	 */
 	private $settings;
 
 	/**
@@ -80,7 +84,7 @@ class OCWAHELLO_Analytics {
 
 	/** Make the table on the first admin page after counting is switched on, never while a visitor waits. */
 	public function maybe_install() {
-		if ( 'yes' !== $this->settings->get( 'analytics_enable' ) || get_option( self::SINCE_KEY ) || wp_doing_ajax() ) {
+		if ( 'yes' !== $this->settings->get( 'analytics_enable' ) || get_option( self::SINCE_KEY ) || wp_doing_ajax() || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
 		global $wpdb;
@@ -133,8 +137,8 @@ class OCWAHELLO_Analytics {
 		$now      = current_datetime();
 		$suppress = $wpdb->suppress_errors();
 		// One statement, so that two clicks at the same moment both count.
-		$done = $wpdb->query(
-			$wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$done = $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- a table of this plugin.
+			$wpdb->prepare(
 				'INSERT INTO %i (click_date, click_hour, type, agent, post_id, clicks) VALUES (%s, %d, %s, %s, %d, 1) ON DUPLICATE KEY UPDATE clicks = clicks + 1',
 				self::table(),
 				$now->format( 'Y-m-d' ),
@@ -190,20 +194,20 @@ class OCWAHELLO_Analytics {
 							return in_array( $v, array( 'shortcode', 'floating', 'agent', 'share' ), true );
 						},
 					),
+					// Without a callback of their own, WordPress checks these against their type.
 					'agent'  => array(
-						'required'          => false,
-						'default'           => '',
-						'sanitize_callback' => 'sanitize_text_field',
+						'type'    => 'string',
+						'default' => '',
 					),
 					'post'   => array(
-						'required'          => false,
-						'default'           => 0,
-						'sanitize_callback' => 'absint',
+						'type'    => 'integer',
+						'minimum' => 0,
+						'default' => 0,
 					),
 					'button' => array(
-						'required'          => false,
-						'default'           => 0,
-						'sanitize_callback' => 'absint',
+						'type'    => 'integer',
+						'minimum' => 0,
+						'default' => 0,
 					),
 				),
 			)
@@ -223,7 +227,7 @@ class OCWAHELLO_Analytics {
 
 		// Rate limit: max 30 tracking calls per IP per hour to prevent click inflation.
 		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$ip_key = 'ocwahello_rl_' . wp_hash( $ip ); // With the site's own salt, so that the address can't be looked up.
+		$ip_key = 'ocwahello_rl_' . wp_hash( $ip . gmdate( 'YmdH' ) ); // With the site's own salt, so that the address can't be looked up.
 		$count  = (int) get_transient( $ip_key );
 		if ( $count >= 30 ) {
 			return new WP_REST_Response(
@@ -348,16 +352,16 @@ class OCWAHELLO_Analytics {
 	public function render_dashboard_widget() {
 		$stats = self::get_stats();
 		$rows  = array(
-			esc_html__( 'Shortcode button', 'oneclick-whatsapp-hello' ) => $stats['shortcode'],
-			esc_html__( 'Floating button', 'oneclick-whatsapp-hello' ) => $stats['floating'],
-			esc_html__( 'Agent popup', 'oneclick-whatsapp-hello' ) => $stats['agent'],
-			esc_html__( 'Share button', 'oneclick-whatsapp-hello' ) => $stats['share'],
+			array( __( 'Shortcode button', 'oneclick-whatsapp-hello' ), $stats['shortcode'] ),
+			array( __( 'Floating button', 'oneclick-whatsapp-hello' ), $stats['floating'] ),
+			array( __( 'Agent popup', 'oneclick-whatsapp-hello' ), $stats['agent'] ),
+			array( __( 'Share button', 'oneclick-whatsapp-hello' ), $stats['share'] ),
 		);
 		?>
 		<table style="width:100%;border-collapse:collapse">
-			<?php foreach ( $rows as $label => $count ) : ?>
+			<?php foreach ( $rows as list( $label, $count ) ) : ?>
 			<tr>
-				<td style="padding:5px 0;font-weight:600"><?php echo $label; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- already escaped above ?></td>
+				<td style="padding:5px 0;font-weight:600"><?php echo esc_html( $label ); ?></td>
 				<td style="padding:5px 0;text-align:end;font-size:18px;font-weight:700"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>
 			</tr>
 			<?php endforeach; ?>

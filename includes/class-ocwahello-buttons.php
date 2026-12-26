@@ -32,12 +32,13 @@ class OCWAHELLO_Buttons {
 	 */
 	public static function blank() {
 		$settings = OCWAHELLO_Settings::get_instance();
+		$text     = $settings->get( 'shortcode_text_button' );
 		return array(
 			'id'            => 0,
 			'name'          => '',
-			'text'          => $settings->get( 'shortcode_text_button' ) ?: __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ),
+			'text'          => $text ? $text : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ),
 			'message'       => '',   // Empty: the message of the agent, or else the default one.
-			'who'           => 'main', // Or "number" or "agents".
+			'who'           => 'main', // The others are "number" and "agents".
 			'phone'         => '',
 			'agents'        => array(),
 			'icon'          => $settings->get( 'sc_icon' ), // The icon is its own, whatever the look.
@@ -54,7 +55,7 @@ class OCWAHELLO_Buttons {
 			'shadow'        => $settings->get( 'sc_shadow' ),
 			'target'        => $settings->get( 'shortcode_target' ),
 			'consent'       => 'yes', // Only when the privacy notice is on.
-			'offline'       => 'show', // When nobody is there. Or "message" or "hide".
+			'offline'       => 'show', // When nobody is there. The others are "message" and "hide".
 		);
 	}
 
@@ -68,7 +69,7 @@ class OCWAHELLO_Buttons {
 		$list  = array();
 		foreach ( get_option( self::OPTION_KEY, array() )['items'] ?? array() as $id => $button ) {
 			// Before there was a choice, "icon" was a switch: empty for off.
-			$button['icon'] = $button['icon'] ?: 'no';
+			$button['icon'] = $button['icon'] ? $button['icon'] : 'no';
 			$list[ $id ]    = array_merge( $blank, array( 'icon_position' => 'before' ), $button, array( 'id' => $id ) );
 		}
 		return $list;
@@ -92,7 +93,7 @@ class OCWAHELLO_Buttons {
 	 */
 	public static function save( array $button ) {
 		$list        = self::get_all();
-		$id          = $button['id'] ?: self::last() + 1;
+		$id          = $button['id'] ? $button['id'] : self::last() + 1;
 		$list[ $id ] = $button;
 		self::store( $list );
 		return $id;
@@ -110,10 +111,10 @@ class OCWAHELLO_Buttons {
 	/**
 	 * Put these buttons in place of the saved ones.
 	 *
-	 * @param array<int,array<string,mixed>> $list Clean buttons, in any order.
+	 * @param array<int,array<string,mixed>> $buttons Clean buttons, in any order.
 	 */
-	public static function replace( array $list ) {
-		self::store( array_column( $list, null, 'id' ) );
+	public static function replace( array $buttons ) {
+		self::store( array_column( $buttons, null, 'id' ) );
 	}
 
 	/** Highest number ever given out. */
@@ -124,15 +125,15 @@ class OCWAHELLO_Buttons {
 	/**
 	 * Write the option.
 	 *
-	 * @param array<int,array<string,mixed>> $list Number => button.
+	 * @param array<int,array<string,mixed>> $buttons Number => button.
 	 */
-	private static function store( array $list ) {
-		unset( $list[0] );
+	private static function store( array $buttons ) {
+		unset( $buttons[0] );
 		update_option(
 			self::OPTION_KEY,
 			array(
-				'last'  => max( self::last(), 0, ...array_keys( $list ) ),
-				'items' => $list,
+				'last'  => max( self::last(), 0, ...array_keys( $buttons ) ),
+				'items' => $buttons,
 			)
 		);
 	}
@@ -174,7 +175,7 @@ class OCWAHELLO_Buttons {
 			'consent' => ocwahello_sanitize_checkbox( $raw['consent'] ?? '' ),
 			'offline' => $one_of( 'offline', array( 'show', 'message', 'hide' ) ),
 		);
-		$raw['icon'] = ( $raw['icon'] ?? '' ) ?: 'no'; // Empty: the switch it was before, off.
+		$raw['icon'] = empty( $raw['icon'] ) ? 'no' : $raw['icon']; // Empty: the switch it was before, off.
 		foreach ( array( 'icon', 'icon_image', 'icon_position', 'icon_size', 'bg_color', 'text_color', 'hover_color', 'size', 'border_radius', 'shadow' ) as $key ) {
 			$button[ $key ] = ocwahello_sanitize_setting( 'sc_' . $key, $raw[ $key ] ?? '' );
 		}
@@ -188,8 +189,11 @@ class OCWAHELLO_Buttons {
 	 * @return string
 	 */
 	public static function label( array $button ) {
+		if ( '' !== $button['name'] ) {
+			return $button['name'];
+		}
 		/* translators: %d: number of the button */
-		return $button['name'] ?: ( $button['text'] ?: sprintf( __( 'Button %d', 'oneclick-whatsapp-hello' ), $button['id'] ) );
+		return '' !== $button['text'] ? $button['text'] : sprintf( __( 'Button %d', 'oneclick-whatsapp-hello' ), $button['id'] );
 	}
 
 	/**
@@ -249,9 +253,10 @@ class OCWAHELLO_Buttons {
 	public static function icon( array $button ) {
 		$settings = OCWAHELLO_Settings::get_instance();
 		$own      = 'own' === $button['look'];
+		$default  = $own ? 0 : $settings->get( 'sc_icon_size' );
 		return OCWAHELLO_Appearance::button_icon(
 			$own ? $button['size'] : $settings->get( 'sc_size' ),
-			$button['icon_size'] ?: ( $own ? 0 : $settings->get( 'sc_icon_size' ) ),
+			$button['icon_size'] ? $button['icon_size'] : $default,
 			$button['icon'],
 			$button['icon_image']
 		);
@@ -270,7 +275,7 @@ class OCWAHELLO_Buttons {
 			'text'    => $button['text'],
 			'message' => $button['message'],
 			'icon'    => $button['icon'],
-			'target'  => $button['target'] ?: '_self',
+			'target'  => $button['target'] ? $button['target'] : '_self',
 			'align'   => $button['align'],
 		);
 	}

@@ -4,7 +4,7 @@
 
 .ocwahello-teaser-wrap {
 	position: fixed;
-	bottom: calc(30px + var(--ocwahello-size, 60px));
+	bottom: calc(10px + var(--ocwahello-bottom, 20px) + var(--ocwahello-size, 60px));
 	z-index: 9999997;
 	box-sizing: border-box;
 	max-width: 240px;
@@ -109,7 +109,7 @@
 
 @media only screen and (max-width: 768px) {
 	.ocwahello-teaser-wrap {
-		bottom: calc(20px + var(--ocwahello-size, 60px));
+		bottom: calc(10px + var(--ocwahello-bottom, 10px) + var(--ocwahello-size, 60px));
 		max-width: calc(100vw - 80px);
 	}
 }

@@ -65,30 +65,30 @@ const OCWAHELLO_SVG_ICONS = array(
  */
 function ocwahello_svg( $name ) {
 	$other = OCWAHELLO_SVG_ICONS[ $name ] ?? '';
-	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . ( $other ? '16 16' : '24 24' ) . '" fill="currentColor" role="img" focusable="false">' . ( $other ?: OCWAHELLO_SVG_PATHS ) . '</svg>';
+	return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' . ( $other ? '16 16' : '24 24' ) . '" fill="currentColor" aria-hidden="true" focusable="false">' . ( $other ? $other : OCWAHELLO_SVG_PATHS ) . '</svg>';
 }
 
 /**
  * Put an icon in the box that gives it its size.
  *
- * @param  string $icon  Safe HTML: the svg or img.
- * @param  string $class CSS class of the box.
- * @param  string $size  Width and height, e.g. '22px'.
- * @return string        Safe HTML.
+ * @param  string $icon      Safe HTML: the svg or img.
+ * @param  string $css_class CSS class of the box.
+ * @param  string $size      Width and height, e.g. '22px'.
+ * @return string            Safe HTML.
  */
-function ocwahello_icon_box( $icon, $class, $size ) {
-	return '<span class="' . esc_attr( $class ) . '" style="width:' . esc_attr( $size ) . ';height:' . esc_attr( $size ) . ';display:inline-flex;align-items:center;flex-shrink:0" aria-hidden="true">' . $icon . '</span>';
+function ocwahello_icon_box( $icon, $css_class, $size ) {
+	return '<span class="' . esc_attr( $css_class ) . '" style="width:' . esc_attr( $size ) . ';height:' . esc_attr( $size ) . ';display:inline-flex;align-items:center;flex-shrink:0" aria-hidden="true">' . $icon . '</span>';
 }
 
 /**
  * Return the WhatsApp SVG icon markup for inline/shortcode buttons.
  *
- * @param  string $class  CSS class on the wrapper span.
- * @param  string $size   Width and height, e.g. '22px'.
- * @return string         Safe HTML — already escaped.
+ * @param  string $css_class CSS class on the wrapper span.
+ * @param  string $size      Width and height, e.g. '22px'.
+ * @return string            Safe HTML — already escaped.
  */
-function ocwahello_svg_whatsapp( $class = 'ocwahello-btn-icon', $size = '22px' ) {
-	return ocwahello_icon_box( ocwahello_svg( 'yes' ), $class, $size );
+function ocwahello_svg_whatsapp( $css_class = 'ocwahello-btn-icon', $size = '22px' ) {
+	return ocwahello_icon_box( ocwahello_svg( 'yes' ), $css_class, $size );
 }
 
 /**
@@ -98,7 +98,7 @@ function ocwahello_svg_whatsapp( $class = 'ocwahello-btn-icon', $size = '22px' )
  */
 function ocwahello_svg_whatsapp_float() {
 	return '<span class="ocwahello-float-icon" aria-hidden="true">'
-		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" role="img" focusable="false">'
+		. '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">'
 		. OCWAHELLO_SVG_PATHS
 		. '</svg>'
 		. '</span>';

@@ -49,7 +49,7 @@ class OCWAHELLO_Frontend {
 
 		add_shortcode( 'wa-hello', array( $this, 'render_shortcode' ) );
 		add_action( 'wp_footer', array( $this, 'render_floating_button' ) );
-		add_action( 'wp_head', array( $this, 'output_visibility_css' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'output_visibility_css' ), 20 );
 		// Late, so that a [gdpr] of another plugin is there first.
 		add_action( 'init', array( $this, 'register_gdpr_shortcode' ), 99 );
 	}
@@ -70,7 +70,7 @@ class OCWAHELLO_Frontend {
 	public static function build_wa_url( $phone, $message ) {
 		$url = 'https://wa.me/' . ocwahello_sanitize_phone_number( $phone );
 		// Shortcodes and saved texts can hold entities such as &quot; and &lt;.
-		$message = html_entity_decode( (string) $message, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$message = html_entity_decode( str_replace( "\r", '', (string) $message ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		if ( '' !== trim( $message ) ) {
 			$url .= '?text=' . rawurlencode( $message );
 		}
@@ -78,24 +78,33 @@ class OCWAHELLO_Frontend {
 	}
 
 	/**
-	 * Build data-ocwahello-template / data-ocwahello-phone attribute string
-	 * for variable substitution.  Returns '' when variables are disabled,
-	 * or when phone or message is missing.
+	 * Build the attributes for the address of a button. With {variables} in the message, they have what
+	 * ocwahello-variables.js needs to fill them in, and the address already works where no script runs.
 	 *
-	 * @param  string $phone   Phone number (sanitized to digits internally).
-	 * @param  string $message Raw message template (may contain {tokens}).
-	 * @return string          HTML attribute string, already escaped.
+	 * @param  string $phone     Phone number. Empty lets the visitor pick a contact.
+	 * @param  string $message   Message, may contain {variables}.
+	 * @param  bool   $variables Whether to fill those in.
+	 * @param  string $name      Attribute for the address.
+	 * @return string            HTML attributes, already escaped.
 	 */
-	private function build_var_attrs( $phone, $message ) {
-		if ( 'yes' !== $this->settings->get( 'variables_enable' ) ) {
-			return '';
+	public static function link_attrs( $phone, $message, $variables, $name = 'href' ) {
+		if ( ! $variables || false === strpos( $message, '{' ) ) {
+			return $name . '="' . esc_attr( self::build_wa_url( $phone, $message ) ) . '"';
 		}
-		$phone = ocwahello_sanitize_phone_number( $phone );
-		if ( '' === $phone || '' === trim( $message ) ) {
-			return '';
-		}
-		return ' data-ocwahello-template="' . esc_attr( $message ) . '"'
-			. ' data-ocwahello-phone="' . esc_attr( $phone ) . '"';
+		return $name . '="' . esc_attr( self::build_wa_url( $phone, ocwahello_fill_variables( $message ) ) ) . '"'
+			. ' data-ocwahello-template="' . str_replace( array( "\r", "\n" ), array( '', '&#10;' ), esc_attr( $message ) ) . '"'
+			. ' data-ocwahello-phone="' . esc_attr( ocwahello_sanitize_phone_number( $phone ) ) . '"';
+	}
+
+	/**
+	 * Put the HTML of a button on one line. WordPress turns line breaks into <br> in the templates of block themes,
+	 * and in feeds it makes pictures of the emoji in a tag that goes over more lines.
+	 *
+	 * @param  string $html HTML.
+	 * @return string
+	 */
+	public static function one_line( $html ) {
+		return trim( preg_replace( '/[\r\n]\t*/', ' ', $html ) );
 	}
 
 	// -----------------------------------------------------------------------
@@ -107,11 +116,10 @@ class OCWAHELLO_Frontend {
 	 *
 	 * With button="3" the saved button with that number fills in what the shortcode itself leaves out.
 	 *
-	 * @param  array       $atts    Shortcode attributes.
-	 * @param  string|null $content Inner content (unused).
-	 * @return string               HTML output.
+	 * @param  array $atts Shortcode attributes.
+	 * @return string      HTML output.
 	 */
-	public function render_shortcode( $atts, $content = null ) {
+	public function render_shortcode( $atts ) {
 		$atts   = (array) $atts;
 		$saved  = null;
 		$people = array();
@@ -136,11 +144,11 @@ class OCWAHELLO_Frontend {
 			array(
 				'agent'   => '',     // Agent number, counting from 1.
 				'phone'   => '',
-				'text'    => null,   // null = not specified; '' = explicitly empty (icon-only)
+				'text'    => null,   // Null: not specified. Empty: only the icon.
 				'message' => '',
 				'icon'    => '',
 				'target'  => '',
-				'align'   => '',     // 'left' | 'center' | 'right' | 'full' | '' (inherit global default)
+				'align'   => '',     // Left, center, right or full. Empty: as in the settings.
 			),
 			$atts,
 			'wa-hello'
@@ -177,13 +185,15 @@ class OCWAHELLO_Frontend {
 
 		// A saved button says itself whether it asks. Of the others, one with a number of its own shows no consent notice.
 		$consent = 'yes' === $this->settings->get( 'gdpr_status_enable' ) && ( $saved ? 'yes' === $saved['consent'] : ! $agent && '' === $atts['phone'] );
-		$align   = in_array( $atts['align'], array( 'left', 'center', 'right', 'full' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
-		$style   = $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::custom_properties( $saved ) : '';
+		if ( $consent && is_feed() ) {
+			return ''; // Nothing there to agree with.
+		}
+		$align = in_array( $atts['align'], array( 'left', 'center', 'right', 'full' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
+		$style = $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::custom_properties( $saved ) : '';
 		if ( $align && 'full' !== $align ) {
 			$style .= 'text-align:' . $align;
 		}
 		$target = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
-		$url    = self::build_wa_url( $phone, $message );
 		$class  = $consent ? 'shortcode_gdpr_nt' : 'shortcode_wa_button_nt';
 		if ( '' !== $label ) {
 			$class = 'gdpr_wa_button_input';
@@ -199,13 +209,22 @@ class OCWAHELLO_Frontend {
 			ocwahello_enqueue_agents_list();
 			$list_id = wp_unique_id( 'ocwahello-agents-' );
 			foreach ( $people as $i => $person ) {
-				$people[ $i ]['message'] = $atts['message'] ?: ( ! empty( $person['message'] ) ? $person['message'] : $this->settings->get( 'shortcode_message' ) );
+				if ( '' !== $atts['message'] ) {
+					$people[ $i ]['message'] = $atts['message'];
+				} elseif ( empty( $person['message'] ) ) {
+					$people[ $i ]['message'] = $this->settings->get( 'shortcode_message' );
+				}
 			}
 		}
 
-		$made = $saved ?: OCWAHELLO_Buttons::blank();
-		$icon = $atts['icon'] ?: $made['icon'];
+		$made = $saved ? $saved : OCWAHELLO_Buttons::blank();
+		$icon = $atts['icon'] ? $atts['icon'] : $made['icon'];
 		$icon = '' === $label || 'no' !== $icon ? OCWAHELLO_Buttons::icon( array( 'icon' => $icon ) + $made ) : '';
+		if ( is_feed() ) {
+			// Without the styles, the icon would be as wide as the page.
+			$icon  = '';
+			$label = '' !== $label ? $label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' );
+		}
 
 		ob_start();
 		?>
@@ -226,12 +245,10 @@ class OCWAHELLO_Frontend {
 			<?php else : ?>
 			<a class="<?php echo esc_attr( $class ); ?>"
 				<?php if ( $consent ) : ?>
-				role="link" aria-disabled="true" data-ocwahello-href="<?php echo esc_attr( $url ); ?>"
-				<?php else : ?>
-				href="<?php echo esc_attr( $url ); ?>"
+				role="link" tabindex="0" aria-disabled="true"
 				<?php endif; ?>
+				<?php echo self::link_attrs( $phone, $message, 'yes' === $this->settings->get( 'variables_enable' ), $consent ? 'data-ocwahello-href' : 'href' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				<?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
-				<?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				<?php if ( $agent ) : ?>
 				data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
 				<?php endif; ?>
@@ -256,13 +273,13 @@ class OCWAHELLO_Frontend {
 			<div class="wa-hello-gdprchk">
 				<label>
 					<input type="checkbox" name="ocwahello_gdpr_agree" class="ocwahello-gdpr-checkbox" autocomplete="off">
-					<p><?php echo self::consent_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned there. ?></p>
+					<span><?php echo self::consent_text(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- cleaned there. ?></span>
 				</label>
 			</div>
 			<?php endif; ?>
 		</div>
 		<?php
-		return ob_get_clean();
+		return self::one_line( ob_get_clean() );
 	}
 
 	/**
@@ -271,7 +288,12 @@ class OCWAHELLO_Frontend {
 	 * @return string Safe HTML.
 	 */
 	public static function consent_text() {
-		return wp_kses_post( do_shortcode( str_replace( '[gdpr]', '[ocwahello-gdpr]', stripslashes( OCWAHELLO_Settings::get_instance()->get( 'gdpr_message' ) ) ) ) );
+		$text = OCWAHELLO_Settings::get_instance()->get( 'gdpr_message' );
+		if ( '' === trim( $text ) ) {
+			/* translators: [ocwahello-gdpr] prints a link to the privacy policy page; leave it as it is */
+			$text = __( 'I have read the [ocwahello-gdpr].', 'oneclick-whatsapp-hello' );
+		}
+		return wp_kses_post( do_shortcode( str_replace( '[gdpr]', '[ocwahello-gdpr]', stripslashes( $text ) ) ) );
 	}
 
 	/**
@@ -324,7 +346,7 @@ class OCWAHELLO_Frontend {
 
 		// Style template.
 		$btn_style       = ocwahello_sanitize_floating_btn_style( $this->settings->get( 'floating_button_style', 'circle' ) );
-		$btn_label       = $this->settings->get( 'floating_button_label', '' );
+		$btn_label       = ocwahello_pill_text();
 		$btn_extra_class = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
 
 		// Tooltip — disabled for pill style (label text serves the same purpose).
@@ -334,7 +356,7 @@ class OCWAHELLO_Frontend {
 		?>
 		<div class="ocwahello-floating-wrap">
 			<a class="floating_button<?php echo esc_attr( $btn_extra_class ); ?>"
-				href="<?php echo esc_attr( self::build_wa_url( $phone, $message ) ); ?>"
+				<?php echo self::link_attrs( $phone, $message, 'yes' === $this->settings->get( 'variables_enable' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
 				style="<?php echo esc_attr( 'left' === $position ? 'left:20px;' : 'right:20px;' ); ?>"
 				<?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
@@ -342,7 +364,6 @@ class OCWAHELLO_Frontend {
 				data-agent-index="0"
 				data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
 				<?php endif; ?>
-				<?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 			>
 				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
 				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
@@ -394,7 +415,7 @@ class OCWAHELLO_Frontend {
 			$css .= '@media (max-width:768px){.ocwahello-floating-wrap,.ocwahello-teaser-wrap{display:none!important}}';
 		}
 		if ( '' !== $css ) {
-			echo '<style id="ocwahello-visibility-css">' . $css . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text.
+			wp_add_inline_style( 'ocwahello-main', $css );
 		}
 	}
 
@@ -416,30 +437,32 @@ class OCWAHELLO_Frontend {
 	}
 
 	/**
-	 * Render the [gdpr] shortcode — a link to the Privacy Policy page.
+	 * Render the [gdpr] shortcode — a link to the chosen page, or else to the privacy policy page of WordPress itself.
 	 *
-	 * @return string HTML anchor or empty string.
+	 * @return string HTML anchor. Without any page, only the words.
 	 */
 	public function render_gdpr_link() {
 		$page_slug = $this->settings->get( 'gdpr_privacy_page' );
-		if ( '' === $page_slug ) {
-			return '';
-		}
-
+		$page      = '' !== $page_slug ? get_page_by_path( $page_slug ) : null;
 		// The setting has no parent page in it. shortcut: of two pages with the same slug the top one wins; save the ID when someone has that.
-		$page = get_page_by_path( $page_slug ) ?: current(
-			get_posts(
+		if ( '' !== $page_slug && ( ! $page || 'publish' !== $page->post_status ) ) {
+			$pages = get_posts(
 				array(
 					'post_type'   => 'page',
 					'name'        => $page_slug,
 					'numberposts' => 1,
 				)
-			)
-		);
-		if ( ! $page ) {
-			return '';
+			);
+			$page  = $pages ? $pages[0] : null;
 		}
-		$page = apply_filters( 'wpml_object_id', $page->ID, 'page', true ); // Its translation, with WPML or Polylang.
+		if ( ! $page ) {
+			$page = get_post( (int) get_option( 'wp_page_for_privacy_policy' ) );
+			if ( ! $page || 'publish' !== $page->post_status ) {
+				return esc_html__( 'privacy policy', 'oneclick-whatsapp-hello' );
+			}
+		}
+		// Its translation, with WPML or Polylang.
+		$page = apply_filters( 'wpml_object_id', $page->ID, 'page', true ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the hook is WPML's.
 
 		return sprintf(
 			'<a href="%s" target="_blank" rel="noopener noreferrer"><strong>%s</strong></a>',

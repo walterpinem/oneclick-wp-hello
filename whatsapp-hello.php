@@ -17,6 +17,8 @@
  * Copyright: © 2019–2026 Walter Pinem.
  * License: GNU General Public License v3.0
  * License URI: https://www.gnu.org/licenses/gpl-3.0.html
+ *
+ * @package OneClick_WP_Hello
  */
 
 // Prevent direct access.
@@ -66,8 +68,7 @@ require_once OCWAHELLO_PLUGIN_PATH . 'includes/functions-utility.php';
 // ---------------------------------------------------------------------------
 
 /**
- * Initialise the plugin after all plugins are loaded.
- * Using plugins_loaded ensures translations are available.
+ * Start the plugin after all plugins are loaded. No texts yet: the translations come at init.
  */
 function ocwahello_init() {
 	$settings   = OCWAHELLO_Settings::get_instance();
@@ -131,7 +132,8 @@ function ocwahello_enqueue_block_editor_assets() {
 				'buttons'   => OCWAHELLO_Buttons::get_choices(),
 				'agents'    => OCWAHELLO_Agents::get_choices(),
 				'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ),
-			)
+			),
+			JSON_HEX_TAG
 		) . ';',
 		'before'
 	);
@@ -142,6 +144,9 @@ add_action( 'enqueue_block_editor_assets', 'ocwahello_enqueue_block_editor_asset
 // Translations
 // ---------------------------------------------------------------------------
 
+/**
+ * Load the translations that come with the plugin. At init, as WordPress asks since 6.7, and before the blocks.
+ */
 function ocwahello_load_textdomain() {
 	load_plugin_textdomain(
 		'oneclick-whatsapp-hello',
@@ -149,14 +154,16 @@ function ocwahello_load_textdomain() {
 		dirname( plugin_basename( __FILE__ ) ) . '/languages'
 	);
 }
-add_action( 'plugins_loaded', 'ocwahello_load_textdomain' );
+add_action( 'init', 'ocwahello_load_textdomain', 0 );
 
 // ---------------------------------------------------------------------------
 // Assets
 // ---------------------------------------------------------------------------
 
+/**
+ * Enqueue the styles for visitors.
+ */
 function ocwahello_enqueue_frontend_styles() {
-	// FA CSS removed — icons are now inline SVG.
 	wp_enqueue_style( 'ocwahello-main', OCWAHELLO_PLUGIN_URL . 'assets/css/main-style.css', array(), OCWAHELLO_VERSION );
 
 	// Agent list CSS: when the floating button or a saved button has one. In the head, or a list would show open at first.
@@ -249,46 +256,111 @@ function ocwahello_enqueue_frontend_scripts() {
 		wp_enqueue_script( 'ocwahello-variables' );
 	}
 
-	// Resolve post-context values server-side and pass them to JS.
-	// Post-specific fields are empty strings on non-singular pages.
-	$is_singular   = is_singular();
-	$post_id       = $is_singular ? get_queried_object_id() : 0;
-	$post_author   = '';
-	$post_excerpt  = '';
-	$post_category = '';
-	if ( $is_singular && $post_id ) {
-		$author_id   = (int) get_post_field( 'post_author', $post_id );
-		$post_author = get_the_author_meta( 'display_name', $author_id );
-		// Not get_the_excerpt(): it runs every plugin's content filters while the head is still being made.
-		$post          = get_post( $post_id );
-		$post_excerpt  = post_password_required( $post ) ? '' : wp_trim_words( $post->post_excerpt ?: strip_shortcodes( $post->post_content ), 20, '...' );
-		$cats          = get_the_category( $post_id );
-		$post_category = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
-	}
-
 	wp_localize_script(
 		'ocwahello-variables',
 		'ocwahelloVars',
-		array(
-			'pageTitle'    => $is_singular ? wp_strip_all_tags( get_the_title( $post_id ) ) : ( trim( wp_strip_all_tags( wp_title( '', false ) ) ) ?: get_bloginfo( 'name' ) ),
-			'pageUrl'      => $is_singular ? get_permalink( $post_id ) : home_url( add_query_arg( array() ) ),
-			'siteName'     => get_bloginfo( 'name' ),
-			'siteUrl'      => home_url(),
-			'siteTagline'  => get_bloginfo( 'description' ),
+		ocwahello_variables() + array(
 			// The browser makes the date and time itself, so a cached page has the right ones.
-			'dateFormat'   => get_option( 'date_format' ),
-			'timeFormat'   => get_option( 'time_format' ),
-			'timezone'     => wp_timezone_string(),
-			'locale'       => get_bloginfo( 'language' ),
-			'postAuthor'   => $post_author,
-			'postDate'     => $is_singular ? get_the_date( '', $post_id ) : '',
-			'postExcerpt'  => $post_excerpt,
-			'postCategory' => $post_category,
+			'dateFormat' => get_option( 'date_format' ),
+			'timeFormat' => get_option( 'time_format' ),
+			'timezone'   => wp_timezone_string(),
+			'locale'     => get_bloginfo( 'language' ),
+			'meridiem'   => array(
+				'am' => $GLOBALS['wp_locale']->get_meridiem( 'am' ),
+				'pm' => $GLOBALS['wp_locale']->get_meridiem( 'pm' ),
+				'AM' => $GLOBALS['wp_locale']->get_meridiem( 'AM' ),
+				'PM' => $GLOBALS['wp_locale']->get_meridiem( 'PM' ),
+			),
 		)
 	);
 }
 add_action( 'wp_enqueue_scripts', 'ocwahello_enqueue_frontend_scripts' );
 
+/**
+ * What the {variables} of a message stand for on this page. In a feed and in the REST API, that is the post in the loop.
+ *
+ * @return array<string,string> Those of a post are empty elsewhere.
+ */
+function ocwahello_variables() {
+	$post = null;
+	if ( is_singular() ) {
+		$post = get_queried_object();
+	} elseif ( is_feed() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		$post = get_post();
+	}
+
+	$values = array(
+		'pageTitle'    => '',
+		'pageUrl'      => home_url( user_trailingslashit( $GLOBALS['wp']->request ?? '' ) ),
+		'siteName'     => get_bloginfo( 'name' ),
+		'siteUrl'      => home_url(),
+		'siteTagline'  => get_bloginfo( 'description' ),
+		'postAuthor'   => '',
+		'postDate'     => '',
+		'postExcerpt'  => '',
+		'postCategory' => '',
+	);
+	if ( $post instanceof WP_Post ) {
+		$cats = get_the_category( $post->ID );
+		$text = '' !== $post->post_excerpt ? $post->post_excerpt : strip_shortcodes( $post->post_content );
+
+		$values['pageTitle']  = wp_strip_all_tags( get_the_title( $post ) );
+		$values['pageUrl']    = get_permalink( $post );
+		$values['postAuthor'] = get_the_author_meta( 'display_name', (int) $post->post_author );
+		$values['postDate']   = get_the_date( '', $post );
+		// Not get_the_excerpt(): it runs every plugin's content filters while the head is still being made.
+		$values['postExcerpt']  = post_password_required( $post ) ? '' : wp_trim_words( $text, 20, '...' );
+		$values['postCategory'] = $cats ? $cats[0]->name : '';
+	} else {
+		$values['pageTitle'] = trim( wp_strip_all_tags( wp_title( '', false ) ) );
+		if ( '' === $values['pageTitle'] ) {
+			$values['pageTitle'] = $values['siteName'];
+		}
+	}
+	return $values;
+}
+
+/**
+ * Fill in the {variables} of a message. ocwahello-variables.js does it again in the browser, at the moment of the click;
+ * this is for where no script runs, such as a feed reader.
+ *
+ * @param  string $message Message.
+ * @return string
+ */
+function ocwahello_fill_variables( $message ) {
+	if ( false === strpos( $message, '{' ) ) {
+		return $message;
+	}
+	// Titles and names hold codes such as &#8217;. For the script, wp_localize_script() turns them into characters.
+	$values = array_map(
+		static function ( $value ) {
+			return html_entity_decode( $value, ENT_QUOTES, 'UTF-8' );
+		},
+		ocwahello_variables()
+	);
+	return strtr(
+		$message,
+		array(
+			'{page_title}'    => $values['pageTitle'],
+			'{page_url}'      => $values['pageUrl'],
+			'{site_name}'     => $values['siteName'],
+			'{site_url}'      => $values['siteUrl'],
+			'{site_tagline}'  => $values['siteTagline'],
+			'{current_date}'  => wp_date( get_option( 'date_format' ) ),
+			'{current_time}'  => wp_date( get_option( 'time_format' ) ),
+			'{post_author}'   => $values['postAuthor'],
+			'{post_date}'     => $values['postDate'],
+			'{post_excerpt}'  => $values['postExcerpt'],
+			'{post_category}' => $values['postCategory'],
+		)
+	);
+}
+
+/**
+ * Enqueue the styles of the settings screens.
+ *
+ * @param string $hook_suffix Admin page.
+ */
 function ocwahello_enqueue_admin_styles( $hook_suffix ) {
 	if ( false === strpos( $hook_suffix, 'whatsapp-hello' ) ) {
 		return;
@@ -307,13 +379,13 @@ function ocwahello_output_teaser_config() {
 	if ( 'yes' !== $settings->get( 'floating_button' ) || 'yes' !== $settings->get( 'teaser_enable' ) ) {
 		return;
 	}
-	echo '<script id="ocwahello-teaser-cfg">window.ocwahelloTeaser={trigger:' .
-		wp_json_encode( $settings->get( 'teaser_trigger', 'time' ) ) . ',delay:' .
-		(int) $settings->get( 'teaser_delay', 5 ) . ',cookieDays:' .
-		(int) $settings->get( 'teaser_cookie_days', 1 ) . ',showMobile:' .
-		( 'yes' === $settings->get( 'teaser_mobile', 'yes' ) ? 'true' : 'false' ) . ',hasTyping:' .
-		( 'yes' === $settings->get( 'teaser_typing', '' ) ? 'true' : 'false' ) .
-		'};</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	$config = array(
+		'trigger'    => $settings->get( 'teaser_trigger' ),
+		'delay'      => (int) $settings->get( 'teaser_delay' ),
+		'cookieDays' => (int) $settings->get( 'teaser_cookie_days' ),
+		'showMobile' => 'yes' === $settings->get( 'teaser_mobile' ),
+	);
+	wp_print_inline_script_tag( 'window.ocwahelloTeaser=' . wp_json_encode( $config, JSON_HEX_TAG ) . ';', array( 'id' => 'ocwahello-teaser-cfg' ) );
 }
 add_action( 'wp_head', 'ocwahello_output_teaser_config', 1 );
 
@@ -327,9 +399,7 @@ function ocwahello_output_availability_config() {
 		return;
 	}
 	$availability = new OCWAHELLO_Availability( $settings );
-	$config       = $availability->get_schedule_for_js();
-	echo '<script id="ocwahello-availability-cfg">window.ocwahelloAvailability=' .
-		wp_json_encode( $config ) . ';</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+	wp_print_inline_script_tag( 'window.ocwahelloAvailability=' . wp_json_encode( $availability->get_schedule_for_js(), JSON_HEX_TAG ) . ';', array( 'id' => 'ocwahello-availability-cfg' ) );
 }
 add_action( 'wp_head', 'ocwahello_output_availability_config', 1 );
 
@@ -337,33 +407,40 @@ add_action( 'wp_head', 'ocwahello_output_availability_config', 1 );
 // Plugin action links
 // ---------------------------------------------------------------------------
 
-function ocwahello_plugin_action_links( $links, $plugin_file ) {
-	if ( false !== strpos( $plugin_file, basename( __FILE__ ) ) ) {
-		array_unshift(
-			$links,
-			sprintf(
-				'<a href="%s">%s</a>',
-				esc_url( admin_url( 'admin.php?page=whatsapp-hello' ) ),
-				esc_html__( 'Settings', 'oneclick-whatsapp-hello' )
-			)
-		);
-	}
+/**
+ * Add a link to the settings on the Plugins screen.
+ *
+ * @param  string[] $links Links of this plugin.
+ * @return string[]
+ */
+function ocwahello_plugin_action_links( $links ) {
+	array_unshift(
+		$links,
+		sprintf(
+			'<a href="%s">%s</a>',
+			esc_url( admin_url( 'admin.php?page=whatsapp-hello' ) ),
+			esc_html__( 'Settings', 'oneclick-whatsapp-hello' )
+		)
+	);
 	return $links;
 }
-add_filter( 'plugin_action_links', 'ocwahello_plugin_action_links', 10, 2 );
+add_filter( 'plugin_action_links_' . plugin_basename( __FILE__ ), 'ocwahello_plugin_action_links' );
 
 // ---------------------------------------------------------------------------
 // Lifecycle hooks  (must live in the main plugin file)
 // ---------------------------------------------------------------------------
 
+/**
+ * Do nothing: the settings are still there when the plugin is activated again. Only uninstall.php removes them.
+ */
 function ocwahello_on_deactivation() {
-	// Intentionally keep options on deactivation so settings survive
-	// a deactivate → reactivate cycle. Options are only removed on uninstall.
 }
 register_deactivation_hook( __FILE__, 'ocwahello_on_deactivation' );
 
+/**
+ * Store the installed version for future upgrade routines.
+ */
 function ocwahello_on_activation() {
-	// Store the installed version for future upgrade routines.
 	update_option( 'ocwahello_version', OCWAHELLO_VERSION );
 }
 register_activation_hook( __FILE__, 'ocwahello_on_activation' );

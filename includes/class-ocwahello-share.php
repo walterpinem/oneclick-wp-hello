@@ -60,17 +60,16 @@ class OCWAHELLO_Share {
 	 *   template — share message template (supports {page_title}, {page_url})
 	 *   class    — extra CSS class(es) on the wrapper
 	 *
-	 * @param  array  $atts    Shortcode attributes.
-	 * @param  string $content Unused inner content.
-	 * @return string          HTML output.
+	 * @param  array $atts Shortcode attributes.
+	 * @return string      HTML output.
 	 */
-	public function render_shortcode( $atts, $content = null ) {
+	public function render_shortcode( $atts ) {
 		$atts = shortcode_atts(
 			array(
 				'text'     => '',
 				'template' => '',
 				'class'    => '',
-				'align'    => '', // 'left' | 'center' | 'right' | '' (inherit global default)
+				'align'    => '', // Left, center or right. Empty: as in the settings.
 			),
 			$atts,
 			'wa-hello-share'
@@ -140,8 +139,8 @@ class OCWAHELLO_Share {
 			return false;
 		}
 
-		// Only in the page's own content: not in an excerpt, nor in other posts shown on the page.
-		if ( ! is_singular() || get_the_ID() !== get_queried_object_id() || doing_filter( 'get_the_excerpt' ) ) {
+		// Only in the page's own content: not in an excerpt, nor in other posts shown on the page, nor in a feed, nor under the form for a password.
+		if ( ! is_singular() || is_feed() || get_the_ID() !== get_queried_object_id() || doing_filter( 'get_the_excerpt' ) || post_password_required() ) {
 			return false;
 		}
 
@@ -167,6 +166,7 @@ class OCWAHELLO_Share {
 	 * @param  string $override_text     Optional button label override.
 	 * @param  string $override_template Optional message template override.
 	 * @param  string $extra_class       Optional extra CSS class.
+	 * @param  string $align             'left', 'center', 'right' or empty.
 	 * @return string                    HTML output.
 	 */
 	private function render_button( $override_text, $override_template, $extra_class, $align = '' ) {
@@ -181,12 +181,11 @@ class OCWAHELLO_Share {
 
 		// Default template if nothing is configured.
 		if ( '' === $template ) {
-			/* translators: default WhatsApp share message template — {page_title} and {page_url} are replaced by JS */
-			$template = esc_html__( '{page_title} - {page_url}', 'oneclick-whatsapp-hello' );
+			$template = '{page_title} - {page_url}';
 		}
 
 		if ( '' === $button_text ) {
-			$button_text = esc_html__( 'Share on WhatsApp', 'oneclick-whatsapp-hello' );
+			$button_text = __( 'Share on WhatsApp', 'oneclick-whatsapp-hello' );
 		}
 
 		// Also when no other button on the site needs it.
@@ -202,21 +201,19 @@ class OCWAHELLO_Share {
 		}
 		$wrap_style = '' !== $align ? ' style="text-align:' . esc_attr( $align ) . '"' : '';
 		$icon       = $this->settings->get( 'share_icon' );
-		$icon       = 'no' === $icon ? '' : OCWAHELLO_Appearance::button_icon( $this->settings->get( 'share_size' ), $this->settings->get( 'share_icon_size' ), $icon, $this->settings->get( 'share_icon_image' ) );
+		$icon       = 'no' === $icon || is_feed() ? '' : OCWAHELLO_Appearance::button_icon( $this->settings->get( 'share_size' ), $this->settings->get( 'share_icon_size' ), $icon, $this->settings->get( 'share_icon_image' ) );
 
 		ob_start();
 		?>
 		<div class="<?php echo esc_attr( $wrapper_class ); ?>"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built via esc_attr() above ?>>
 			<a class="ocwahello-share-btn ocwahello-share-button"
-				href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( '', $template ) ); ?>"
-				data-ocwahello-template="<?php echo esc_attr( $template ); ?>"
-				data-ocwahello-phone=""
+				<?php echo OCWAHELLO_Frontend::link_attrs( '', $template, true ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 				<?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 			>
 				<?php echo 'after' === $this->settings->get( 'share_icon_position' ) ? esc_html( $button_text ) . $icon : $icon . esc_html( $button_text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button_icon(). ?>
 			</a>
 		</div>
 		<?php
-		return ob_get_clean();
+		return OCWAHELLO_Frontend::one_line( ob_get_clean() );
 	}
 }

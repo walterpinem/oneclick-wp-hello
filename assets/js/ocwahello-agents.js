@@ -118,6 +118,13 @@
 			}
 		} );
 
+		// Close when the keyboard moves on: the list would cover what comes next.
+		trigger.parentNode.addEventListener( 'focusout', function ( e ) {
+			if ( e.relatedTarget && ! trigger.parentNode.contains( e.relatedTarget ) && popup.classList.contains( 'is-open' ) ) {
+				closePopup();
+			}
+		} );
+
 		// Close on Escape key.
 		document.addEventListener( 'keydown', function ( e ) {
 			if ( ( e.key === 'Escape' || e.key === 'Esc' ) && popup.classList.contains( 'is-open' ) ) {

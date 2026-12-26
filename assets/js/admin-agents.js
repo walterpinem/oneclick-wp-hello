@@ -94,7 +94,7 @@
 	addBtn.addEventListener( 'click', function() {
 		var card = document.importNode( tpl.content, true ).querySelector( '.ocwahello-agent-card' );
 		added++;
-		[ 'id', 'for', 'data-target' ].forEach( function( attr ) {
+		[ 'id', 'for', 'data-target', 'aria-controls' ].forEach( function( attr ) {
 			card.querySelectorAll( '[' + attr + '*="INDEX"]' ).forEach( function( el ) {
 				el.setAttribute( attr, el.getAttribute( attr ).replace( 'INDEX', added ) );
 			} );
@@ -116,6 +116,8 @@
 		next.insertAdjacentElement( up ? 'beforebegin' : 'afterend', card );
 		reindex();
 		handle.focus();
+		var cards = Array.prototype.slice.call( list.querySelectorAll( '.ocwahello-agent-card' ) );
+		wp.a11y.speak( ocwahelloAgents.moved.replace( '%1$s', cards.indexOf( card ) + 1 ).replace( '%2$s', cards.length ) );
 	} );
 
 	jQuery( list ).sortable( {

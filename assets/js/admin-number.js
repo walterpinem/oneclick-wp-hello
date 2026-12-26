@@ -35,14 +35,23 @@
 		if ( ! box || ! box.classList.contains( 'owh-number' ) ) {
 			box = document.createElement( 'div' );
 			box.className = 'owh-number';
-			box.setAttribute( 'role', 'status' );
+			// Only what is wrong is read out, not the link and the QR code.
+			var said = document.createElement( 'span' );
+			said.id  = field.id + '-wrong';
+			said.setAttribute( 'role', 'status' );
+			box.appendChild( said );
 			field.insertAdjacentElement( 'afterend', box );
+			field.setAttribute( 'aria-describedby', ( ( field.getAttribute( 'aria-describedby' ) || '' ) + ' ' + said.id ).trim() );
 		}
-		var value  = field.value.trim();
+		var value  = field.value.trim().replace( /[٠-٩۰-۹]/g, function ( digit ) {
+			return digit.charCodeAt( 0 ) % 16; // Arabic and Persian digits end in 0 to 9 there.
+		} );
 		var digits = value.replace( /[^0-9]/g, '' );
 		var wrong  = value ? problem( value, digits ) : '';
 
-		box.textContent = wrong;
+		box.firstChild.textContent = wrong;
+		while ( box.lastChild !== box.firstChild ) { box.lastChild.remove(); }
+		field.setAttribute( 'aria-invalid', String( !! wrong ) );
 		box.classList.toggle( 'owh-number--wrong', !! wrong );
 		if ( ! value || wrong ) { return; }
 
