@@ -9,6 +9,7 @@
  */
 
 :root {
+
 	/* Brand ------------------------------------------------------------- */
 	--owh-brand: #ffd957;
 	--owh-brand-strong: #f7c531;
@@ -25,7 +26,7 @@
 	--owh-muted-strong: #5b626e;
 	--owh-line: #e7e4dc;
 	--owh-line-strong: #d5d1c6;
-	--owh-surface: #ffffff;
+	--owh-surface: #fff;
 	--owh-canvas: #faf8f4;
 	--owh-canvas-soft: #f4f1ea;
 

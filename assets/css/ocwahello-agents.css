@@ -8,7 +8,7 @@
 	bottom: calc(10px + var(--ocwahello-bottom, 20px) + var(--ocwahello-size, 60px));
 	box-sizing: border-box;
 	width: 280px;
-	background: #ffffff;
+	background: #fff;
 	border-radius: 12px;
 	box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18);
 	z-index: 9999998;
@@ -25,7 +25,7 @@
 	top: calc(100% + 8px);
 	bottom: auto;
 	left: 0;
-	min-width: 100%;
+	min-width: min(100%, 100vw - 20px);
 	max-width: calc(100vw - 20px);
 	text-align: start;
 }
@@ -64,13 +64,15 @@
 	margin: 0;
 	border-radius: 4px;
 }
+
 .ocwahello-popup-close:hover,
 .ocwahello-popup-close:focus {
 	background: transparent !important;
 	color: inherit;
 }
+
 .ocwahello-popup-close:focus-visible {
-	outline: 2px solid currentColor;
+	outline: 2px solid currentcolor;
 	outline-offset: 2px;
 }
 
@@ -89,9 +91,11 @@
 	margin: 0;
 	border-bottom: 1px solid #f0f0f0;
 }
+
 .ocwahello-agent-item[hidden] {
 	display: none !important;
 }
+
 .ocwahello-agent-item:last-child {
 	border-bottom: none;
 }
@@ -106,11 +110,13 @@
 	color: #1a1a1a;
 	transition: background 0.15s;
 }
+
 .ocwahello-agent-link:hover,
 .ocwahello-agent-link:focus {
 	background: #f7fdf9;
 	outline: none;
 }
+
 .ocwahello-agent-link:focus-visible {
 	outline: 2px solid #128c7e;
 	outline-offset: -2px;
@@ -131,7 +137,7 @@
 .ocwahello-agent-avatar-icon svg {
 	width: 22px !important;
 	height: 22px !important;
-	fill: currentColor !important;
+	fill: currentcolor !important;
 }
 
 /* Agent info */
@@ -139,6 +145,7 @@
 	flex: 1;
 	min-width: 0;
 }
+
 .ocwahello-agent-name {
 	display: block;
 	font-weight: 600;
@@ -147,10 +154,11 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
+
 .ocwahello-agent-role {
 	display: block;
 	font-size: 12px;
-	color: #666666;
+	color: #666;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -161,14 +169,16 @@
 .ocwahello-agent-arrow {
 	flex-shrink: 0;
 	font-size: 20px;
-	font-weight: bold;
+	font-weight: 700;
 }
+
 [dir="rtl"] .ocwahello-agent-arrow {
 	transform: scaleX(-1);
 }
 
 /* Mobile adjustments */
 @media only screen and (max-width: 768px) {
+
 	.ocwahello-agents-popup:not(.ocwahello-agents-popup--inline) {
 		width: calc(100vw - 40px);
 		bottom: calc(10px + var(--ocwahello-bottom, 10px) + var(--ocwahello-size, 60px));
@@ -186,35 +196,42 @@
 	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
 	border-radius: 8px;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-popup-header {
 	background: #f9f9f9;
-	color: #555555;
-	border-bottom: 1px solid #eeeeee;
+	color: #555;
+	border-bottom: 1px solid #eee;
 	padding: 9px 14px;
 	font-size: 11px;
 	font-weight: 600;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-popup-close {
 	font-size: 18px;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-agent-item {
 	border-bottom-color: #f3f3f3;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-agent-link:hover,
 .ocwahello-popup--style-minimal .ocwahello-agent-link:focus {
 	background: #fafafa;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-agent-avatar {
-	background: #eeeeee;
+	background: #eee;
 	color: #8a8a8a;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-agent-name {
 	color: #1a1a1a;
 }
+
 .ocwahello-popup--style-minimal .ocwahello-agent-arrow {
-	color: #cccccc;
+	color: #ccc;
 	font-size: 18px;
 }
 
@@ -226,27 +243,34 @@
 .ocwahello-popup--style-dark {
 	background: #1e1e2e;
 }
+
 .ocwahello-popup--style-dark .ocwahello-popup-header {
 	background: #16213e;
-	color: #ffffff;
+	color: #fff;
 	border-bottom: 1px solid rgba(255,255,255,0.08);
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-item {
 	border-bottom-color: rgba(255,255,255,0.08);
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-arrow {
 	color: inherit; /* The color of the button can be too dark here. */
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-link {
 	color: #e8e8e8;
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-link:hover,
 .ocwahello-popup--style-dark .ocwahello-agent-link:focus {
 	background: rgba(255,255,255,0.06);
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-link:focus-visible {
 	outline-color: #25d366;
 }
+
 .ocwahello-popup--style-dark .ocwahello-agent-role {
 	color: #a8a8b3;
 }

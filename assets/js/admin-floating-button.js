@@ -3,22 +3,27 @@
  *
  * @package OneClick_WP_Hello
  */
-( function() {
+( function () {
 	'use strict';
 
-	var labelRow = document.getElementById( 'ocwahello-btn-label-row' );
-	document.querySelectorAll( 'input[name="ocwahello_floating_button_style"]' ).forEach( function( input ) {
-		input.addEventListener( 'change', function() {
-			labelRow.style.display = 'pill' === input.value ? '' : 'none';
+	const labelRow = document.getElementById( 'ocwahello-btn-label-row' );
+	document
+		.querySelectorAll( 'input[name="ocwahello_floating_button_style"]' )
+		.forEach( function ( input ) {
+			input.addEventListener( 'change', function () {
+				labelRow.style.display = 'pill' === input.value ? '' : 'none';
+			} );
 		} );
-	} );
 
-	var cleared = document.getElementById( 'ocwahello-cookie-cleared' );
-	document.getElementById( 'ocwahello-clear-teaser-cookie' ).addEventListener( 'click', function() {
-		var forget = 'ocwahello_teaser_dismissed=; max-age=0; path=/; SameSite=Lax';
-		document.cookie = forget;
-		document.cookie = forget + '; domain=' + window.location.hostname;
-		document.cookie = forget + '; domain=.' + window.location.hostname;
-		cleared.textContent = cleared.getAttribute( 'data-text' );
-	} );
+	const cleared = document.getElementById( 'ocwahello-cookie-cleared' );
+	document
+		.getElementById( 'ocwahello-clear-teaser-cookie' )
+		.addEventListener( 'click', function () {
+			const forget =
+				'ocwahello_teaser_dismissed=; max-age=0; path=/; SameSite=Lax';
+			document.cookie = forget;
+			document.cookie = forget + '; domain=' + window.location.hostname;
+			document.cookie = forget + '; domain=.' + window.location.hostname;
+			cleared.textContent = cleared.getAttribute( 'data-text' );
+		} );
 } )();

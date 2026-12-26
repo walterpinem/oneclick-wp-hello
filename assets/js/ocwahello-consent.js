@@ -11,7 +11,9 @@ document.addEventListener( 'change', function ( e ) {
 	if ( ! e.target.classList.contains( 'ocwahello-gdpr-checkbox' ) ) {
 		return;
 	}
-	var link = e.target.closest( '.ocwahello-shortcode-wrap' ).querySelector( '.ocwahello-agents-trigger, a' );
+	const link = e.target
+		.closest( '.ocwahello-shortcode-wrap' )
+		.querySelector( '.ocwahello-agents-trigger, a' );
 	if ( e.target.checked ) {
 		if ( link.hasAttribute( 'data-ocwahello-href' ) ) {
 			link.href = link.getAttribute( 'data-ocwahello-href' );

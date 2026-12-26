@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: OneClick WP Hello 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/oneclick-whatsapp-hello\n"
-"POT-Creation-Date: 2026-12-26T02:18:12+00:00\n"
+"POT-Creation-Date: 2026-12-26T02:21:38+00:00\n"
 "PO-Revision-Date: 2026-12-25 12:00+0700\n"
 "Last-Translator: Walter Pinem\n"
 "Language-Team: Indonesian\n"
@@ -215,8 +215,8 @@ msgstr "Plugin Lainnya"
 
 #: includes/class-ocwahello-admin.php:579
 #: includes/class-ocwahello-admin.php:586
-#: includes/class-ocwahello-admin.php:1283 blocks/wa-hello-contact/index.js:57
-#: blocks/wa-hello-share/index.js:30
+#: includes/class-ocwahello-admin.php:1283 blocks/wa-hello-contact/index.js:100
+#: blocks/wa-hello-share/index.js:41
 msgid "Button"
 msgstr "Tombol"
 
@@ -574,7 +574,7 @@ msgstr "Ini adalah pengaturan bawaan untuk shortcode <code>[wa-hello]</code> dan
 
 #: includes/class-ocwahello-admin.php:1285
 #: includes/class-ocwahello-admin.php:1513
-#: includes/class-ocwahello-admin.php:2173 blocks/wa-hello-contact/index.js:64
+#: includes/class-ocwahello-admin.php:2173 blocks/wa-hello-contact/index.js:140
 msgid "WhatsApp number"
 msgstr "Nomor WhatsApp"
 
@@ -584,8 +584,8 @@ msgstr "Dengan kode negara, tanpa tanda + atau 0 di depan. Tombol mengambang jug
 
 #: includes/class-ocwahello-admin.php:1291
 #: includes/class-ocwahello-admin.php:1494
-#: includes/class-ocwahello-admin.php:2033 blocks/wa-hello-contact/index.js:65
-#: blocks/wa-hello-share/index.js:32
+#: includes/class-ocwahello-admin.php:2033 blocks/wa-hello-contact/index.js:153
+#: blocks/wa-hello-share/index.js:43
 msgid "Button text"
 msgstr "Teks tombol"
 
@@ -604,8 +604,8 @@ msgstr "Kosongkan untuk tombol dengan ikon saja."
 #: includes/class-ocwahello-admin.php:1731
 #: includes/class-ocwahello-admin.php:2034
 #: includes/class-ocwahello-admin.php:2180
-#: includes/class-ocwahello-admin.php:2256 blocks/wa-hello-contact/index.js:66
-#: blocks/wa-hello-share/index.js:40
+#: includes/class-ocwahello-admin.php:2256 blocks/wa-hello-contact/index.js:168
+#: blocks/wa-hello-share/index.js:59
 msgid "Message"
 msgstr "Pesan"
 
@@ -2161,43 +2161,43 @@ msgstr "Dibuat dengan ❤️ dan ☕ di Jakarta, Indonesia oleh %s"
 msgid "Insufficient permissions."
 msgstr "Izin tidak mencukupi."
 
-#: blocks/wa-hello-contact/index.js:40
+#: blocks/wa-hello-contact/index.js:50
 msgid "None, set it up here"
 msgstr "Tidak ada, atur di sini"
 
-#: blocks/wa-hello-contact/index.js:44
+#: blocks/wa-hello-contact/index.js:67
 msgid "None, use a number"
 msgstr "Tidak ada, gunakan nomor"
 
-#: blocks/wa-hello-contact/index.js:58
+#: blocks/wa-hello-contact/index.js:105
 msgid "Saved button"
 msgstr "Tombol tersimpan"
 
-#: blocks/wa-hello-contact/index.js:58
+#: blocks/wa-hello-contact/index.js:107
 msgid "Change it in WP Hello, under Buttons, Shortcode Builder."
 msgstr "Ubah di WP Hello, di Tombol, Pembuat Shortcode."
 
-#: blocks/wa-hello-contact/index.js:63
+#: blocks/wa-hello-contact/index.js:131
 msgid "Agent"
 msgstr "Agen"
 
-#: blocks/wa-hello-contact/index.js:64
+#: blocks/wa-hello-contact/index.js:144
 msgid "With the country code. Leave empty to use the number from the settings."
 msgstr "Dengan kode negara. Kosongkan untuk memakai nomor dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:65
+#: blocks/wa-hello-contact/index.js:155
 msgid "Leave empty to show only the icon."
 msgstr "Kosongkan untuk hanya menampilkan ikon."
 
-#: blocks/wa-hello-contact/index.js:65 blocks/wa-hello-share/index.js:33
+#: blocks/wa-hello-contact/index.js:159 blocks/wa-hello-share/index.js:47
 msgid "Leave empty to use the text from the settings."
 msgstr "Kosongkan untuk memakai teks dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:66 blocks/wa-hello-share/index.js:41
+#: blocks/wa-hello-contact/index.js:169 blocks/wa-hello-share/index.js:61
 msgid "Leave empty to use the message from the settings."
 msgstr "Kosongkan untuk memakai pesan dari pengaturan."
 
-#: blocks/wa-hello-contact/index.js:66 blocks/wa-hello-share/index.js:41
+#: blocks/wa-hello-contact/index.js:175 blocks/wa-hello-share/index.js:66
 msgid "Variables such as {page_title} work here too."
 msgstr "Variabel seperti {page_title} juga berfungsi di sini."
 

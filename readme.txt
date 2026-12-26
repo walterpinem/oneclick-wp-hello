@@ -187,6 +187,9 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * A choice of icons for contact and share buttons: WhatsApp, chat, phone, send, support or share, none, or your own image. Before or after the text, and in the size you like.
 * A question before you leave a tab with unsaved changes.
 * Agents can be moved with the arrow keys and with a finger.
+* Space below the button on the Floating tab, to raise it above a cookie bar or a menu.
+* Better for keyboards and screen readers: focus you can see, help texts tied to their fields, a tooltip that Escape closes, and a list that closes when you leave it.
+* A text about this plugin in the privacy policy guide of WordPress, and a question before an import replaces your settings.
 * Texts and numbers per language with WPML and Polylang.
 * A **More Plugins** tab with my other plugins.
 * A complete Indonesian translation.
@@ -208,10 +211,13 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 * An agent keeps its shortcode number when you move or remove others.
 * The choice in the editor also counts for the page of posts and the shop page.
 * `{page_title}` on lists of posts, and `{current_date}` in languages where the month changes next to a day.
-* The privacy link to a page below another page.
+* The privacy link to a page below another page. A consent text or page that was left empty no longer gives an empty line or a dead link.
 * Photos of agents are no longer mixed up when you import on another site.
 * Backslashes in front of quotes in agents. If you still see one from before, delete it once.
 * A blank page after saving on some servers.
+* Numbers typed with Arabic or Persian digits are kept.
+* Variables are also filled in for visitors without JavaScript, and in feeds. A feed gets plain links.
+* The share button no longer shows under the form for a password.
 
 = 1.0.0 - May 26, 2026 =
 * Rewritten from the ground up.

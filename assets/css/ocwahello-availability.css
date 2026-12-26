@@ -83,6 +83,7 @@
 }
 
 @media (max-width: 768px) {
+
 	.ocwahello-offline-message {
 		bottom: calc(10px + var(--ocwahello-bottom, 10px) + var(--ocwahello-size, 60px));
 	}

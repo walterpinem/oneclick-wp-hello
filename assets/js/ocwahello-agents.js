@@ -17,7 +17,10 @@
 		return;
 	}
 
-	Array.prototype.forEach.call( document.querySelectorAll( '.ocwahello-agents-trigger' ), setup );
+	Array.prototype.forEach.call(
+		document.querySelectorAll( '.ocwahello-agents-trigger' ),
+		setup
+	);
 
 	/**
 	 * Make one button open and close the list that stands beside it.
@@ -25,25 +28,42 @@
 	 * @param {HTMLElement} trigger
 	 */
 	function setup( trigger ) {
-		var popup    = trigger.parentNode.querySelector( '.ocwahello-agents-popup' );
+		const popup = trigger.parentNode.querySelector(
+			'.ocwahello-agents-popup'
+		);
 		if ( ! popup ) {
 			return;
 		}
-		var closeBtn = popup.querySelector( '.ocwahello-popup-close' );
-		var inPage   = popup.classList.contains( 'ocwahello-agents-popup--inline' );
+		const closeBtn = popup.querySelector( '.ocwahello-popup-close' );
+		const inPage = popup.classList.contains(
+			'ocwahello-agents-popup--inline'
+		);
 
 		/**
 		 * Line the list in the page up with its button, and keep it inside the screen.
 		 */
 		function place() {
-			var box    = trigger.parentNode.getBoundingClientRect();
-			var style  = window.getComputedStyle( trigger.parentNode.parentNode );
-			var rtl    = 'rtl' === style.direction;
-			var room   = box.width - popup.offsetWidth;
-			var page   = document.documentElement.clientWidth;
-			var left   = 'center' === style.textAlign ? room / 2 : ( 'right' === style.textAlign || ( rtl ? 'start' : 'end' ) === style.textAlign ? room : 0 );
+			const box = trigger.parentNode.getBoundingClientRect();
+			const style = window.getComputedStyle(
+				trigger.parentNode.parentNode
+			);
+			const rtl = 'rtl' === style.direction;
+			const room = box.width - popup.offsetWidth;
+			const page = document.documentElement.clientWidth;
+			let left = 0;
 
-			left = Math.max( 10, Math.min( box.left + left, page - popup.offsetWidth - 10 ) ) - box.left;
+			if ( 'center' === style.textAlign ) {
+				left = room / 2;
+			} else if (
+				[ 'right', rtl ? 'start' : 'end' ].includes( style.textAlign )
+			) {
+				left = room;
+			}
+			left =
+				Math.max(
+					10,
+					Math.min( box.left + left, page - popup.offsetWidth - 10 )
+				) - box.left;
 			popup.style.left = left + 'px';
 		}
 
@@ -51,7 +71,7 @@
 		 * Open the popup.
 		 */
 		function openPopup() {
-			var teaser = document.getElementById( 'ocwahello-teaser' );
+			const teaser = document.getElementById( 'ocwahello-teaser' );
 			if ( inPage ) {
 				place();
 			} else if ( teaser ) {
@@ -82,7 +102,9 @@
 		 * Toggle the popup. With one agent there now, open that agent's link instead.
 		 */
 		function togglePopup() {
-			var links = popup.querySelectorAll( '.ocwahello-agent-item:not([hidden]) a' );
+			const links = popup.querySelectorAll(
+				'.ocwahello-agent-item:not([hidden]) a'
+			);
 			if ( 1 === links.length ) {
 				links[ 0 ].click();
 				return;
@@ -111,23 +133,32 @@
 
 		// Close on outside click. The focus stays where the visitor clicked.
 		document.addEventListener( 'click', function ( e ) {
-			if ( popup.classList.contains( 'is-open' ) &&
-			     ! popup.contains( e.target ) &&
-			     ! trigger.contains( e.target ) ) {
+			if (
+				popup.classList.contains( 'is-open' ) &&
+				! popup.contains( e.target ) &&
+				! trigger.contains( e.target )
+			) {
 				closePopup();
 			}
 		} );
 
 		// Close when the keyboard moves on: the list would cover what comes next.
 		trigger.parentNode.addEventListener( 'focusout', function ( e ) {
-			if ( e.relatedTarget && ! trigger.parentNode.contains( e.relatedTarget ) && popup.classList.contains( 'is-open' ) ) {
+			if (
+				e.relatedTarget &&
+				! trigger.parentNode.contains( e.relatedTarget ) &&
+				popup.classList.contains( 'is-open' )
+			) {
 				closePopup();
 			}
 		} );
 
 		// Close on Escape key.
 		document.addEventListener( 'keydown', function ( e ) {
-			if ( ( e.key === 'Escape' || e.key === 'Esc' ) && popup.classList.contains( 'is-open' ) ) {
+			if (
+				( e.key === 'Escape' || e.key === 'Esc' ) &&
+				popup.classList.contains( 'is-open' )
+			) {
 				closePopup();
 				trigger.focus();
 			}

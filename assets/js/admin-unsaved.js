@@ -4,20 +4,26 @@
  * @package OneClick_WP_Hello
  * @since   1.1.0
  */
-( function() {
+( function () {
 	'use strict';
 
-	var changed = false;
+	let changed = false;
 
 	function mark( e ) {
 		// Only what is in a form gets saved.
-		if ( e.target.closest( 'form' ) ) { changed = true; }
+		if ( e.target.closest( 'form' ) ) {
+			changed = true;
+		}
 	}
 
 	document.addEventListener( 'input', mark );
 	document.addEventListener( 'change', mark );
-	document.addEventListener( 'submit', function() { changed = false; } );
-	window.addEventListener( 'beforeunload', function( e ) {
-		if ( changed ) { e.preventDefault(); }
+	document.addEventListener( 'submit', function () {
+		changed = false;
+	} );
+	window.addEventListener( 'beforeunload', function ( e ) {
+		if ( changed ) {
+			e.preventDefault();
+		}
 	} );
 } )();
