@@ -48,9 +48,27 @@ class OCWAHELLO_Appearance {
 	 * icon_pad — shortcode icon-only button padding (equal on all sides → square → circle)
 	 */
 	const SIZE_MAP = array(
-		'small'  => array( 'btn' => '48px', 'icon' => '24px', 'pad' => '4px 18px', 'icon_pad' => '8px', 'sc_icon' => 16 ),
-		'medium' => array( 'btn' => '60px', 'icon' => '30px', 'pad' => '5px 25px', 'icon_pad' => '10px', 'sc_icon' => 18 ),
-		'large'  => array( 'btn' => '72px', 'icon' => '36px', 'pad' => '7px 32px', 'icon_pad' => '10px', 'sc_icon' => 22 ),
+		'small'  => array(
+			'btn'      => '48px',
+			'icon'     => '24px',
+			'pad'      => '4px 18px',
+			'icon_pad' => '8px',
+			'sc_icon'  => 16,
+		),
+		'medium' => array(
+			'btn'      => '60px',
+			'icon'     => '30px',
+			'pad'      => '5px 25px',
+			'icon_pad' => '10px',
+			'sc_icon'  => 18,
+		),
+		'large'  => array(
+			'btn'      => '72px',
+			'icon'     => '36px',
+			'pad'      => '7px 32px',
+			'icon_pad' => '10px',
+			'sc_icon'  => 22,
+		),
 	);
 
 	/** Border-radius map. */
@@ -160,39 +178,39 @@ class OCWAHELLO_Appearance {
 	 */
 	private function get_css() {
 		// ── Shortcode button ─────────────────────────────────────────────────
-		$sc_bg     = $this->sanitize_color( $this->settings->get( 'sc_bg_color',      '#25d366' ) );
-		$sc_text   = $this->sanitize_color( $this->settings->get( 'sc_text_color',    '#ffffff' ) );
-		$sc_hover  = $this->sanitize_color( $this->settings->get( 'sc_hover_color',   '#21bd5b' ) );
-		$sc_size   = $this->settings->get( 'sc_size',          'medium' );
+		$sc_bg     = $this->sanitize_color( $this->settings->get( 'sc_bg_color', '#25d366' ) );
+		$sc_text   = $this->sanitize_color( $this->settings->get( 'sc_text_color', '#ffffff' ) );
+		$sc_hover  = $this->sanitize_color( $this->settings->get( 'sc_hover_color', '#21bd5b' ) );
+		$sc_size   = $this->settings->get( 'sc_size', 'medium' );
 		$sc_radius = $this->settings->get( 'sc_border_radius', 'pill' );
-		$sc_shadow = $this->settings->get( 'sc_shadow',        'yes' );
+		$sc_shadow = $this->settings->get( 'sc_shadow', 'yes' );
 
-		$sc_sv  = self::SIZE_MAP[ $sc_size ]     ?? self::SIZE_MAP['medium'];
+		$sc_sv  = self::SIZE_MAP[ $sc_size ] ?? self::SIZE_MAP['medium'];
 		$sc_rv  = self::RADIUS_MAP[ $sc_radius ] ?? self::RADIUS_MAP['pill'];
 		$sc_shv = ( 'yes' === $sc_shadow ) ? self::SHADOW : 'none';
 
 		// ── Floating button ──────────────────────────────────────────────────
-		$fl_bg     = $this->sanitize_color( $this->settings->get( 'btn_bg_color',     '#25d366' ) );
-		$fl_text   = $this->sanitize_color( $this->settings->get( 'btn_text_color',   '#ffffff' ) );
-		$fl_hover  = $this->sanitize_color( $this->settings->get( 'btn_hover_color',  '#21bd5b' ) );
-		$fl_size   = $this->settings->get( 'btn_size',   'medium' );
+		$fl_bg     = $this->sanitize_color( $this->settings->get( 'btn_bg_color', '#25d366' ) );
+		$fl_text   = $this->sanitize_color( $this->settings->get( 'btn_text_color', '#ffffff' ) );
+		$fl_hover  = $this->sanitize_color( $this->settings->get( 'btn_hover_color', '#21bd5b' ) );
+		$fl_size   = $this->settings->get( 'btn_size', 'medium' );
 		$fl_shadow = $this->settings->get( 'btn_shadow', 'yes' );
-		$pulse     = $this->settings->get( 'btn_pulse',  '' );
-		$tt_bg     = $this->sanitize_color( $this->settings->get( 'tooltip_bg_color',   '#1a1a1a' ) );
+		$pulse     = $this->settings->get( 'btn_pulse', '' );
+		$tt_bg     = $this->sanitize_color( $this->settings->get( 'tooltip_bg_color', '#1a1a1a' ) );
 		$tt_text   = $this->sanitize_color( $this->settings->get( 'tooltip_text_color', '#ffffff' ) );
 
 		$fl_sv  = self::SIZE_MAP[ $fl_size ] ?? self::SIZE_MAP['medium'];
 		$fl_shv = ( 'yes' === $fl_shadow ) ? self::SHADOW : 'none';
 
 		// ── Share button ─────────────────────────────────────────────────────
-		$sh_bg     = $this->sanitize_color( $this->settings->get( 'share_bg_color',      '#25d366' ) );
-		$sh_text   = $this->sanitize_color( $this->settings->get( 'share_text_color',    '#ffffff' ) );
-		$sh_hover  = $this->sanitize_color( $this->settings->get( 'share_hover_color',   '#21bd5b' ) );
-		$sh_size   = $this->settings->get( 'share_size',          'medium' );
+		$sh_bg     = $this->sanitize_color( $this->settings->get( 'share_bg_color', '#25d366' ) );
+		$sh_text   = $this->sanitize_color( $this->settings->get( 'share_text_color', '#ffffff' ) );
+		$sh_hover  = $this->sanitize_color( $this->settings->get( 'share_hover_color', '#21bd5b' ) );
+		$sh_size   = $this->settings->get( 'share_size', 'medium' );
 		$sh_radius = $this->settings->get( 'share_border_radius', 'pill' );
-		$sh_shadow = $this->settings->get( 'share_shadow',        'yes' );
+		$sh_shadow = $this->settings->get( 'share_shadow', 'yes' );
 
-		$sh_sv  = self::SIZE_MAP[ $sh_size ]     ?? self::SIZE_MAP['medium'];
+		$sh_sv  = self::SIZE_MAP[ $sh_size ] ?? self::SIZE_MAP['medium'];
 		$sh_rv  = self::RADIUS_MAP[ $sh_radius ] ?? self::RADIUS_MAP['pill'];
 		$sh_shv = ( 'yes' === $sh_shadow ) ? self::SHADOW : 'none';
 

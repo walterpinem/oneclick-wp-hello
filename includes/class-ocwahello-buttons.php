@@ -128,7 +128,13 @@ class OCWAHELLO_Buttons {
 	 */
 	private static function store( array $list ) {
 		unset( $list[0] );
-		update_option( self::OPTION_KEY, array( 'last' => max( self::last(), 0, ...array_keys( $list ) ), 'items' => $list ) );
+		update_option(
+			self::OPTION_KEY,
+			array(
+				'last'  => max( self::last(), 0, ...array_keys( $list ) ),
+				'items' => $list,
+			)
+		);
 	}
 
 	/** Delete all buttons and the count of numbers. Called on uninstall. */
@@ -143,14 +149,18 @@ class OCWAHELLO_Buttons {
 	 * @return array<string,mixed>
 	 */
 	public static function sanitize( array $raw ) {
-		$raw    = array_filter( $raw, static function ( $value, $key ) {
-			return is_scalar( $value ) || 'agents' === $key;
-		}, ARRAY_FILTER_USE_BOTH );
-		$one_of = static function ( $key, array $values ) use ( $raw ) {
+		$raw         = array_filter(
+			$raw,
+			static function ( $value, $key ) {
+				return is_scalar( $value ) || 'agents' === $key;
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
+		$one_of      = static function ( $key, array $values ) use ( $raw ) {
 			$value = $raw[ $key ] ?? '';
 			return in_array( $value, $values, true ) ? $value : $values[0];
 		};
-		$button = array(
+		$button      = array(
 			'id'      => min( absint( $raw['id'] ?? 0 ), 999999999 ), // "shortcode-" and the number must fit in the column for clicks.
 			'name'    => sanitize_text_field( $raw['name'] ?? '' ),
 			'text'    => sanitize_text_field( $raw['text'] ?? '' ),
@@ -188,9 +198,17 @@ class OCWAHELLO_Buttons {
 	 * @return array<int,array{value:string,label:string}>
 	 */
 	public static function get_choices() {
-		return array_values( array_map( static function ( $button ) {
-			return array( 'value' => (string) $button['id'], 'label' => self::label( $button ) );
-		}, self::get_all() ) );
+		return array_values(
+			array_map(
+				static function ( $button ) {
+					return array(
+						'value' => (string) $button['id'],
+						'label' => self::label( $button ),
+					);
+				},
+				self::get_all()
+			)
+		);
 	}
 
 	/**
@@ -200,9 +218,12 @@ class OCWAHELLO_Buttons {
 	 * @return array<int,array<string,mixed>> Place among the active agents, as the opening hours script knows them => agent.
 	 */
 	public static function people( array $button ) {
-		return 'agents' !== $button['who'] ? array() : array_filter( OCWAHELLO_Agents::get_active(), static function ( $agent ) use ( $button ) {
-			return in_array( $agent['id'], $button['agents'], true );
-		} );
+		return 'agents' !== $button['who'] ? array() : array_filter(
+			OCWAHELLO_Agents::get_active(),
+			static function ( $agent ) use ( $button ) {
+				return in_array( $agent['id'], $button['agents'], true );
+			}
+		);
 	}
 
 	/**

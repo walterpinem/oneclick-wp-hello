@@ -49,10 +49,10 @@ class OCWAHELLO_Analytics {
 	public function __construct( OCWAHELLO_Settings $settings ) {
 		$this->settings = $settings;
 
-		add_action( 'rest_api_init',      array( $this, 'register_rest_route' ) );
+		add_action( 'rest_api_init', array( $this, 'register_rest_route' ) );
 		add_action( 'wp_dashboard_setup', array( $this, 'register_dashboard_widget' ) );
-		add_action( 'admin_init',         array( $this, 'maybe_install' ) );
-		add_filter( 'wpmu_drop_tables',   array( $this, 'drop_with_site' ) );
+		add_action( 'admin_init', array( $this, 'maybe_install' ) );
+		add_filter( 'wpmu_drop_tables', array( $this, 'drop_with_site' ) );
 	}
 
 	// -----------------------------------------------------------------------
@@ -87,7 +87,8 @@ class OCWAHELLO_Analytics {
 		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 		$suppress = $wpdb->suppress_errors(); // The report says it when there is no table.
 		// shortcut: rows are kept for good, move old ones into the totals once a site reports a large table.
-		dbDelta( 'CREATE TABLE ' . self::table() . " (
+		dbDelta(
+			'CREATE TABLE ' . self::table() . " (
   click_date date NOT NULL,
   click_hour tinyint(3) unsigned NOT NULL,
   type varchar(20) NOT NULL,
@@ -95,7 +96,8 @@ class OCWAHELLO_Analytics {
   post_id bigint(20) unsigned NOT NULL,
   clicks int(10) unsigned NOT NULL,
   PRIMARY KEY  (click_date,click_hour,type,agent,post_id)
-) {$wpdb->get_charset_collate()};" );
+) {$wpdb->get_charset_collate()};"
+		);
 		if ( self::table_exists() ) {
 			// Rows from earlier are there when only the option got lost.
 			$first = $wpdb->get_var( $wpdb->prepare( 'SELECT MIN(click_date) FROM %i', self::table() ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -131,15 +133,17 @@ class OCWAHELLO_Analytics {
 		$now      = current_datetime();
 		$suppress = $wpdb->suppress_errors();
 		// One statement, so that two clicks at the same moment both count.
-		$done = $wpdb->query( $wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
-			'INSERT INTO %i (click_date, click_hour, type, agent, post_id, clicks) VALUES (%s, %d, %s, %s, %d, 1) ON DUPLICATE KEY UPDATE clicks = clicks + 1',
-			self::table(),
-			$now->format( 'Y-m-d' ),
-			$now->format( 'G' ),
-			$type,
-			mb_substr( $agent, 0, 100 ),
-			$post_id
-		) );
+		$done = $wpdb->query(
+			$wpdb->prepare( // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+				'INSERT INTO %i (click_date, click_hour, type, agent, post_id, clicks) VALUES (%s, %d, %s, %s, %d, 1) ON DUPLICATE KEY UPDATE clicks = clicks + 1',
+				self::table(),
+				$now->format( 'Y-m-d' ),
+				$now->format( 'G' ),
+				$type,
+				mb_substr( $agent, 0, 100 ),
+				$post_id
+			)
+		);
 		if ( false === $done && ! self::table_exists() ) {
 			delete_option( self::SINCE_KEY ); // Lost, for example in a move to another host. The next admin page makes it again.
 		}
@@ -179,19 +183,19 @@ class OCWAHELLO_Analytics {
 				'callback'            => array( $this, 'handle_track' ),
 				'permission_callback' => '__return_true',
 				'args'                => array(
-					'type'  => array(
+					'type'   => array(
 						'required'          => true,
 						'sanitize_callback' => 'sanitize_key',
 						'validate_callback' => static function ( $v ) {
 							return in_array( $v, array( 'shortcode', 'floating', 'agent', 'share' ), true );
 						},
 					),
-					'agent' => array(
+					'agent'  => array(
 						'required'          => false,
 						'default'           => '',
 						'sanitize_callback' => 'sanitize_text_field',
 					),
-					'post'  => array(
+					'post'   => array(
 						'required'          => false,
 						'default'           => 0,
 						'sanitize_callback' => 'absint',
@@ -218,11 +222,17 @@ class OCWAHELLO_Analytics {
 		}
 
 		// Rate limit: max 30 tracking calls per IP per hour to prevent click inflation.
-		$ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
-		$ip_key  = 'ocwahello_rl_' . wp_hash( $ip ); // With the site's own salt, so that the address can't be looked up.
-		$count   = (int) get_transient( $ip_key );
+		$ip     = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : 'unknown'; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$ip_key = 'ocwahello_rl_' . wp_hash( $ip ); // With the site's own salt, so that the address can't be looked up.
+		$count  = (int) get_transient( $ip_key );
 		if ( $count >= 30 ) {
-			return new WP_REST_Response( array( 'ok' => false, 'error' => 'rate_limited' ), 429 );
+			return new WP_REST_Response(
+				array(
+					'ok'    => false,
+					'error' => 'rate_limited',
+				),
+				429
+			);
 		}
 		set_transient( $ip_key, $count + 1, HOUR_IN_SECONDS );
 
@@ -241,7 +251,7 @@ class OCWAHELLO_Analytics {
 
 		if ( ! self::store( $saved ? 'shortcode-' . $saved['id'] : $type, $agent, $post ) ) {
 			$stats = self::undated();
-			$stats[ $type ]++;
+			++$stats[ $type ];
 			if ( $saved ) {
 				$stats['buttons'][ $saved['id'] ] = ( $stats['buttons'][ $saved['id'] ] ?? 0 ) + 1;
 			}
@@ -338,10 +348,10 @@ class OCWAHELLO_Analytics {
 	public function render_dashboard_widget() {
 		$stats = self::get_stats();
 		$rows  = array(
-			esc_html__( 'Shortcode button',   'oneclick-whatsapp-hello' ) => $stats['shortcode'],
-			esc_html__( 'Floating button',    'oneclick-whatsapp-hello' ) => $stats['floating'],
-			esc_html__( 'Agent popup',        'oneclick-whatsapp-hello' ) => $stats['agent'],
-			esc_html__( 'Share button',       'oneclick-whatsapp-hello' ) => $stats['share'],
+			esc_html__( 'Shortcode button', 'oneclick-whatsapp-hello' ) => $stats['shortcode'],
+			esc_html__( 'Floating button', 'oneclick-whatsapp-hello' ) => $stats['floating'],
+			esc_html__( 'Agent popup', 'oneclick-whatsapp-hello' ) => $stats['agent'],
+			esc_html__( 'Share button', 'oneclick-whatsapp-hello' ) => $stats['share'],
 		);
 		?>
 		<table style="width:100%;border-collapse:collapse">
@@ -362,7 +372,7 @@ class OCWAHELLO_Analytics {
 			<?php if ( ! empty( $stats['agents'] ) ) : ?>
 			<tr><td colspan="2"><hr style="margin:8px 0"></td></tr>
 			<tr><td colspan="2" style="font-weight:600;padding-bottom:4px"><?php esc_html_e( 'Per-agent clicks', 'oneclick-whatsapp-hello' ); ?></td></tr>
-			<?php foreach ( $stats['agents'] as $name => $count ) : ?>
+				<?php foreach ( $stats['agents'] as $name => $count ) : ?>
 			<tr>
 				<td style="padding:3px 0;padding-inline-start:12px"><?php echo esc_html( $name ); ?></td>
 				<td style="padding:3px 0;text-align:end;font-weight:600"><?php echo esc_html( number_format_i18n( $count ) ); ?></td>

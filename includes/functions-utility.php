@@ -70,7 +70,7 @@ if ( ! function_exists( 'ocwahello_url' ) ) {
 		if ( is_admin() ) {
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended
 			$page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : '';
-			$tab  = isset( $_GET['tab'] )  ? sanitize_key( wp_unslash( $_GET['tab'] ) )  : '';
+			$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
 			if ( $page ) {
 				$screen = $page . ( $tab ? '-' . $tab : '' );

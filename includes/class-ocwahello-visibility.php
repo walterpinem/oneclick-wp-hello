@@ -48,7 +48,7 @@ class OCWAHELLO_Visibility {
 
 		// Register meta box on post/page edit screens.
 		add_action( 'add_meta_boxes', array( $this, 'register_meta_box' ) );
-		add_action( 'save_post',      array( $this, 'save_meta_box' ), 10, 2 );
+		add_action( 'save_post', array( $this, 'save_meta_box' ), 10, 2 );
 	}
 
 	// -----------------------------------------------------------------------
@@ -217,7 +217,7 @@ class OCWAHELLO_Visibility {
 	public function save_meta_box( $post_id, $post ) {
 		// Verify nonce.
 		if ( ! isset( $_POST['ocwahello_visibility_nonce'] ) ||
-		     ! wp_verify_nonce( sanitize_key( $_POST['ocwahello_visibility_nonce'] ), 'ocwahello_visibility_meta' ) ) {
+			! wp_verify_nonce( sanitize_key( $_POST['ocwahello_visibility_nonce'] ), 'ocwahello_visibility_meta' ) ) {
 			return;
 		}
 

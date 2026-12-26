@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<ruleset name="OneClick WP Hello">
+	<description>WordPress coding standards, as this plugin uses them. Run: phpcs</description>
+
+	<file>.</file>
+	<arg name="extensions" value="php"/>
+	<arg name="basepath" value="."/>
+	<arg name="parallel" value="8"/>
+	<arg value="sp"/>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/_dev/*</exclude-pattern>
+
+	<config name="minimum_wp_version" value="6.2"/>
+
+	<rule ref="WordPress"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="oneclick-whatsapp-hello"/>
+			</property>
+		</properties>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="ocwahello"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- WordPress itself asks for this name next to a block's script. -->
+	<rule ref="WordPress.Files.FileName.NotHyphenatedLowercase">
+		<exclude-pattern>*/index\.asset\.php</exclude-pattern>
+	</rule>
+</ruleset>

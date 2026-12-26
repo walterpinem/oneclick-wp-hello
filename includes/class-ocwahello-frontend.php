@@ -49,9 +49,9 @@ class OCWAHELLO_Frontend {
 
 		add_shortcode( 'wa-hello', array( $this, 'render_shortcode' ) );
 		add_action( 'wp_footer', array( $this, 'render_floating_button' ) );
-		add_action( 'wp_head',   array( $this, 'output_visibility_css' ) );
+		add_action( 'wp_head', array( $this, 'output_visibility_css' ) );
 		// Late, so that a [gdpr] of another plugin is there first.
-		add_action( 'init',      array( $this, 'register_gdpr_shortcode' ), 99 );
+		add_action( 'init', array( $this, 'register_gdpr_shortcode' ), 99 );
 	}
 
 	// -----------------------------------------------------------------------
@@ -95,7 +95,7 @@ class OCWAHELLO_Frontend {
 			return '';
 		}
 		return ' data-ocwahello-template="' . esc_attr( $message ) . '"'
-		     . ' data-ocwahello-phone="' . esc_attr( $phone ) . '"';
+			. ' data-ocwahello-phone="' . esc_attr( $phone ) . '"';
 	}
 
 	// -----------------------------------------------------------------------
@@ -121,7 +121,12 @@ class OCWAHELLO_Frontend {
 				return $this->admin_note( __( 'This saved button was deleted, so nothing shows here. Only administrators see this note.', 'oneclick-whatsapp-hello' ), 'builder', __( 'Open the Shortcode Builder', 'oneclick-whatsapp-hello' ) );
 			}
 			if ( ! empty( $atts['agent'] ) ) {
-				$people = OCWAHELLO_Buttons::people( array( 'who' => 'agents', 'agents' => array( absint( $atts['agent'] ) ) ) );
+				$people = OCWAHELLO_Buttons::people(
+					array(
+						'who'    => 'agents',
+						'agents' => array( absint( $atts['agent'] ) ),
+					)
+				);
 			} elseif ( empty( $atts['phone'] ) ) {
 				$people = OCWAHELLO_Buttons::people( $saved );
 			}
@@ -177,9 +182,9 @@ class OCWAHELLO_Frontend {
 		if ( $align && 'full' !== $align ) {
 			$style .= 'text-align:' . $align;
 		}
-		$target  = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
-		$url     = self::build_wa_url( $phone, $message );
-		$class   = $consent ? 'shortcode_gdpr_nt' : 'shortcode_wa_button_nt';
+		$target = '' !== $atts['target'] ? $atts['target'] : $this->settings->get( 'shortcode_target' );
+		$url    = self::build_wa_url( $phone, $message );
+		$class  = $consent ? 'shortcode_gdpr_nt' : 'shortcode_wa_button_nt';
 		if ( '' !== $label ) {
 			$class = 'gdpr_wa_button_input';
 		}
@@ -237,7 +242,8 @@ class OCWAHELLO_Frontend {
 				<?php if ( '' === $label ) : ?>
 				aria-label="<?php esc_attr_e( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ); ?>"
 				<?php endif; ?>
-			><?php
+			>
+			<?php
 			echo 'after' === $made['icon_position'] ? esc_html( $label ) . $icon : $icon . esc_html( $label ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button_icon().
 			echo $list ? '</button>' : '</a>';
 			?>
@@ -328,15 +334,15 @@ class OCWAHELLO_Frontend {
 		?>
 		<div class="ocwahello-floating-wrap">
 			<a class="floating_button<?php echo esc_attr( $btn_extra_class ); ?>"
-			   href="<?php echo esc_attr( self::build_wa_url( $phone, $message ) ); ?>"
-			   aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
-			   style="<?php echo esc_attr( 'left' === $position ? 'left:20px;' : 'right:20px;' ); ?>"
-			   <?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
-			   <?php if ( $agent ) : ?>
-			   data-agent-index="0"
-			   data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
-			   <?php endif; ?>
-			   <?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
+				href="<?php echo esc_attr( self::build_wa_url( $phone, $message ) ); ?>"
+				aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
+				style="<?php echo esc_attr( 'left' === $position ? 'left:20px;' : 'right:20px;' ); ?>"
+				<?php echo ocwahello_target_attr( $target ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
+				<?php if ( $agent ) : ?>
+				data-agent-index="0"
+				data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
+				<?php endif; ?>
+				<?php echo $this->build_var_attrs( $phone, $message ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there. ?>
 			>
 				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed markup. ?>
 				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
@@ -421,7 +427,15 @@ class OCWAHELLO_Frontend {
 		}
 
 		// The setting has no parent page in it. shortcut: of two pages with the same slug the top one wins; save the ID when someone has that.
-		$page = get_page_by_path( $page_slug ) ?: current( get_posts( array( 'post_type' => 'page', 'name' => $page_slug, 'numberposts' => 1 ) ) );
+		$page = get_page_by_path( $page_slug ) ?: current(
+			get_posts(
+				array(
+					'post_type'   => 'page',
+					'name'        => $page_slug,
+					'numberposts' => 1,
+				)
+			)
+		);
 		if ( ! $page ) {
 			return '';
 		}

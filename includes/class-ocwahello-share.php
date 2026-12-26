@@ -208,10 +208,10 @@ class OCWAHELLO_Share {
 		?>
 		<div class="<?php echo esc_attr( $wrapper_class ); ?>"<?php echo $wrap_style; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built via esc_attr() above ?>>
 			<a class="ocwahello-share-btn ocwahello-share-button"
-			   href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( '', $template ) ); ?>"
-			   data-ocwahello-template="<?php echo esc_attr( $template ); ?>"
-			   data-ocwahello-phone=""
-			   <?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
+				href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( '', $template ) ); ?>"
+				data-ocwahello-template="<?php echo esc_attr( $template ); ?>"
+				data-ocwahello-phone=""
+				<?php echo ocwahello_target_attr( $this->settings->get( 'share_target' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed text. ?>
 			>
 				<?php echo 'after' === $this->settings->get( 'share_icon_position' ) ? esc_html( $button_text ) . $icon : $icon . esc_html( $button_text ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in button_icon(). ?>
 			</a>

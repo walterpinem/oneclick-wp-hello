@@ -71,8 +71,8 @@ class OCWAHELLO_Report {
 		foreach ( OCWAHELLO_Analytics::sums( array( 'click_date', 'click_hour' ), $dates[0], $to ) as $row ) {
 			$list[ $row['click_date'] ] += (int) $row['total'];
 			if ( $row['click_date'] >= $from ) {
-				$weekday = (int) gmdate( 'w', strtotime( $row['click_date'] . ' 12:00 UTC' ) );
-				$slot    = intdiv( (int) $row['click_hour'], 2 );
+				$weekday                    = (int) gmdate( 'w', strtotime( $row['click_date'] . ' 12:00 UTC' ) );
+				$slot                       = intdiv( (int) $row['click_hour'], 2 );
 				$hours[ $weekday ][ $slot ] = ( $hours[ $weekday ][ $slot ] ?? 0 ) + (int) $row['total'];
 			}
 		}
@@ -279,14 +279,20 @@ class OCWAHELLO_Report {
 		$before = $data['before'];
 		if ( $weekly ) {
 			$labels = array();
-			$names  = array_map( static function ( $week ) use ( &$labels ) {
-				$labels[] = $week[0];
-				/* translators: 1: first day, 2: last day */
-				return sprintf( __( '%1$s to %2$s', 'oneclick-whatsapp-hello' ), $week[0], $week[6] );
-			}, array_chunk( $names, 7 ) );
-			$now    = array_map( static function ( $week ) {
-				return is_int( $week[6] ) ? array_sum( $week ) : null;
-			}, array_chunk( $now, 7 ) );
+			$names  = array_map(
+				static function ( $week ) use ( &$labels ) {
+					$labels[] = $week[0];
+					/* translators: 1: first day, 2: last day */
+					return sprintf( __( '%1$s to %2$s', 'oneclick-whatsapp-hello' ), $week[0], $week[6] );
+				},
+				array_chunk( $names, 7 )
+			);
+			$now    = array_map(
+				static function ( $week ) {
+					return is_int( $week[6] ) ? array_sum( $week ) : null;
+				},
+				array_chunk( $now, 7 )
+			);
 			$before = array_map( 'array_sum', array_chunk( $before, 7 ) );
 		}
 		$points = count( $now );
@@ -369,15 +375,18 @@ class OCWAHELLO_Report {
 			$button             = OCWAHELLO_Buttons::get( (int) substr( $type, 10 ) );
 			$types['shortcode'] = __( 'Other shortcode buttons', 'oneclick-whatsapp-hello' );
 			/* translators: %d: number of the button */
-			$types[ $type ]     = $button ? OCWAHELLO_Buttons::label( $button ) : sprintf( __( 'Deleted button (%d)', 'oneclick-whatsapp-hello' ), substr( $type, 10 ) );
+			$types[ $type ] = $button ? OCWAHELLO_Buttons::label( $button ) : sprintf( __( 'Deleted button (%d)', 'oneclick-whatsapp-hello' ), substr( $type, 10 ) );
 		}
 		$rows = array();
 		foreach ( $types as $type => $label ) {
 			$rows[] = array( esc_html( $label ), $data['types'][ $type ] ?? 0 );
 		}
-		usort( $rows, static function ( $a, $b ) {
-			return $b[1] - $a[1];
-		} );
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return $b[1] - $a[1];
+			}
+		);
 		$this->bars( 'format-chat', __( 'By button', 'oneclick-whatsapp-hello' ), $rows, $total );
 
 		$rows = array();
@@ -438,7 +447,7 @@ class OCWAHELLO_Report {
 		$time   = static function ( $slot, $format ) {
 			return wp_date( $format, $slot * 2 * HOUR_IN_SECONDS, new DateTimeZone( 'UTC' ) );
 		};
-		$most = max( array_map( 'max', $hours ) );
+		$most   = max( array_map( 'max', $hours ) );
 
 		$this->admin->card_open( 'clock', __( 'Busiest times', 'oneclick-whatsapp-hello' ) );
 		echo '<table class="owh-heat"><thead><tr><td></td>';

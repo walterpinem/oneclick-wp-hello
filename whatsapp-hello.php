@@ -28,9 +28,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 // Constants
 // ---------------------------------------------------------------------------
 
-define( 'OCWAHELLO_VERSION',     '1.1.0' );
+define( 'OCWAHELLO_VERSION', '1.1.0' );
 define( 'OCWAHELLO_PLUGIN_NAME', 'OneClick WP Hello' );
-define( 'OCWAHELLO_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
+define( 'OCWAHELLO_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'OCWAHELLO_PLUGIN_PATH', plugin_dir_path( __FILE__ ) );
 define( 'OCWAHELLO_PLUGIN_FILE', __FILE__ );
 
@@ -126,7 +126,13 @@ add_action( 'enqueue_block_assets', 'ocwahello_enqueue_block_styles' );
 function ocwahello_enqueue_block_editor_assets() {
 	wp_add_inline_script(
 		generate_block_asset_handle( 'oneclick-wp-hello/wa-hello-contact', 'editorScript' ),
-		'window.ocwahelloBlocks = ' . wp_json_encode( array( 'buttons' => OCWAHELLO_Buttons::get_choices(), 'agents' => OCWAHELLO_Agents::get_choices(), 'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ) ) ) . ';',
+		'window.ocwahelloBlocks = ' . wp_json_encode(
+			array(
+				'buttons'   => OCWAHELLO_Buttons::get_choices(),
+				'agents'    => OCWAHELLO_Agents::get_choices(),
+				'variables' => 'yes' === OCWAHELLO_Settings::get_instance()->get( 'variables_enable' ),
+			)
+		) . ';',
 		'before'
 	);
 }
@@ -206,24 +212,28 @@ function ocwahello_enqueue_frontend_scripts() {
 	// Analytics JS.
 	if ( 'yes' === $settings->get( 'analytics_enable' ) ) {
 		wp_enqueue_script( 'ocwahello-analytics', OCWAHELLO_PLUGIN_URL . 'assets/js/ocwahello-analytics.js', array(), OCWAHELLO_VERSION, true );
-		wp_localize_script( 'ocwahello-analytics', 'ocwahelloAnalytics', array(
-			'restUrl'     => esc_url_raw( rest_url( 'ocwahello/v1/track' ) ),
-			'post'        => OCWAHELLO_Visibility::current_post_id(),
-			'ga4Enable'   => 'yes' === $settings->get( 'analytics_ga4_enable' ),
-			'ga4Events'   => array(
-				'shortcode' => sanitize_text_field( $settings->get( 'analytics_ga4_event_shortcode', 'whatsapp_shortcode_click' ) ),
-				'floating'  => sanitize_text_field( $settings->get( 'analytics_ga4_event_floating',  'whatsapp_floating_click' ) ),
-				'agent'     => sanitize_text_field( $settings->get( 'analytics_ga4_event_agent',     'whatsapp_agent_click' ) ),
-				'share'     => sanitize_text_field( $settings->get( 'analytics_ga4_event_share',     'whatsapp_share_click' ) ),
-			),
-			'pixelEnable' => 'yes' === $settings->get( 'analytics_pixel_enable' ),
-			'pixelEvents' => array(
-				'shortcode' => sanitize_text_field( $settings->get( 'analytics_pixel_event_shortcode', 'WhatsAppShortcodeClick' ) ),
-				'floating'  => sanitize_text_field( $settings->get( 'analytics_pixel_event_floating',  'WhatsAppFloatingClick' ) ),
-				'agent'     => sanitize_text_field( $settings->get( 'analytics_pixel_event_agent',     'WhatsAppAgentClick' ) ),
-				'share'     => sanitize_text_field( $settings->get( 'analytics_pixel_event_share',     'WhatsAppShareClick' ) ),
-			),
-		) );
+		wp_localize_script(
+			'ocwahello-analytics',
+			'ocwahelloAnalytics',
+			array(
+				'restUrl'     => esc_url_raw( rest_url( 'ocwahello/v1/track' ) ),
+				'post'        => OCWAHELLO_Visibility::current_post_id(),
+				'ga4Enable'   => 'yes' === $settings->get( 'analytics_ga4_enable' ),
+				'ga4Events'   => array(
+					'shortcode' => sanitize_text_field( $settings->get( 'analytics_ga4_event_shortcode', 'whatsapp_shortcode_click' ) ),
+					'floating'  => sanitize_text_field( $settings->get( 'analytics_ga4_event_floating', 'whatsapp_floating_click' ) ),
+					'agent'     => sanitize_text_field( $settings->get( 'analytics_ga4_event_agent', 'whatsapp_agent_click' ) ),
+					'share'     => sanitize_text_field( $settings->get( 'analytics_ga4_event_share', 'whatsapp_share_click' ) ),
+				),
+				'pixelEnable' => 'yes' === $settings->get( 'analytics_pixel_enable' ),
+				'pixelEvents' => array(
+					'shortcode' => sanitize_text_field( $settings->get( 'analytics_pixel_event_shortcode', 'WhatsAppShortcodeClick' ) ),
+					'floating'  => sanitize_text_field( $settings->get( 'analytics_pixel_event_floating', 'WhatsAppFloatingClick' ) ),
+					'agent'     => sanitize_text_field( $settings->get( 'analytics_pixel_event_agent', 'WhatsAppAgentClick' ) ),
+					'share'     => sanitize_text_field( $settings->get( 'analytics_pixel_event_share', 'WhatsAppShareClick' ) ),
+				),
+			)
+		);
 	}
 
 	wp_register_script(
@@ -241,18 +251,18 @@ function ocwahello_enqueue_frontend_scripts() {
 
 	// Resolve post-context values server-side and pass them to JS.
 	// Post-specific fields are empty strings on non-singular pages.
-	$is_singular  = is_singular();
-	$post_id      = $is_singular ? get_queried_object_id() : 0;
-	$post_author  = '';
-	$post_excerpt = '';
+	$is_singular   = is_singular();
+	$post_id       = $is_singular ? get_queried_object_id() : 0;
+	$post_author   = '';
+	$post_excerpt  = '';
 	$post_category = '';
 	if ( $is_singular && $post_id ) {
-		$author_id    = (int) get_post_field( 'post_author', $post_id );
-		$post_author  = get_the_author_meta( 'display_name', $author_id );
+		$author_id   = (int) get_post_field( 'post_author', $post_id );
+		$post_author = get_the_author_meta( 'display_name', $author_id );
 		// Not get_the_excerpt(): it runs every plugin's content filters while the head is still being made.
-		$post         = get_post( $post_id );
-		$post_excerpt = post_password_required( $post ) ? '' : wp_trim_words( $post->post_excerpt ?: strip_shortcodes( $post->post_content ), 20, '...' );
-		$cats         = get_the_category( $post_id );
+		$post          = get_post( $post_id );
+		$post_excerpt  = post_password_required( $post ) ? '' : wp_trim_words( $post->post_excerpt ?: strip_shortcodes( $post->post_content ), 20, '...' );
+		$cats          = get_the_category( $post_id );
 		$post_category = ( ! empty( $cats ) && ! is_wp_error( $cats ) ) ? $cats[0]->name : '';
 	}
 
@@ -329,11 +339,14 @@ add_action( 'wp_head', 'ocwahello_output_availability_config', 1 );
 
 function ocwahello_plugin_action_links( $links, $plugin_file ) {
 	if ( false !== strpos( $plugin_file, basename( __FILE__ ) ) ) {
-		array_unshift( $links, sprintf(
-			'<a href="%s">%s</a>',
-			esc_url( admin_url( 'admin.php?page=whatsapp-hello' ) ),
-			esc_html__( 'Settings', 'oneclick-whatsapp-hello' )
-		) );
+		array_unshift(
+			$links,
+			sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( admin_url( 'admin.php?page=whatsapp-hello' ) ),
+				esc_html__( 'Settings', 'oneclick-whatsapp-hello' )
+			)
+		);
 	}
 	return $links;
 }

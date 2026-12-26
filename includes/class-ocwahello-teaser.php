@@ -41,22 +41,22 @@ class OCWAHELLO_Teaser {
 			return;
 		}
 
-		$position    = $this->settings->get( 'floating_button_position', 'right' );
-		$typing      = 'yes' === $this->settings->get( 'teaser_typing', '' );
+		$position = $this->settings->get( 'floating_button_position', 'right' );
+		$typing   = 'yes' === $this->settings->get( 'teaser_typing', '' );
 
 		$side_class = ( 'left' === $position ) ? 'ocwahello-teaser--left' : 'ocwahello-teaser--right';
 		$side_css   = ( 'left' === $position ) ? 'left:20px;' : 'right:20px;';
 		?>
 		<div class="ocwahello-teaser-wrap <?php echo esc_attr( $side_class ); ?>"
-		     id="ocwahello-teaser"
-		     style="<?php echo esc_attr( $side_css ); ?>"
-		     aria-live="polite"
-		     aria-atomic="true"
-		     hidden>
+			id="ocwahello-teaser"
+			style="<?php echo esc_attr( $side_css ); ?>"
+			aria-live="polite"
+			aria-atomic="true"
+			hidden>
 
 			<button type="button"
-			        class="ocwahello-teaser-close"
-			        aria-label="<?php esc_attr_e( 'Dismiss', 'oneclick-whatsapp-hello' ); ?>">
+					class="ocwahello-teaser-close"
+					aria-label="<?php esc_attr_e( 'Dismiss', 'oneclick-whatsapp-hello' ); ?>">
 				&times;
 			</button>
 

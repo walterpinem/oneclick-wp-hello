@@ -138,7 +138,10 @@ class OCWAHELLO_Agents {
 		foreach ( self::get_all() as $agent ) {
 			if ( 'yes' === ( $agent['active'] ?? '' ) ) {
 				$name      = implode( ', ', array_filter( array( $agent['name'] ?? '', $agent['role'] ?? '' ) ) );
-				$choices[] = array( 'value' => (string) $agent['id'], 'label' => $name ?: (string) $agent['id'] );
+				$choices[] = array(
+					'value' => (string) $agent['id'],
+					'label' => $name ?: (string) $agent['id'],
+				);
 			}
 		}
 		return $choices;
@@ -248,8 +251,8 @@ class OCWAHELLO_Agents {
 			$result[] = array(
 				'index'       => $i,
 				'shiftEnable' => 'yes' === ( $agent['shift_enable'] ?? '' ),
-				'shiftDays'   => $agent['shift_days']  ?? array(),
-				'shiftOpen'   => $agent['shift_open']  ?? '09:00',
+				'shiftDays'   => $agent['shift_days'] ?? array(),
+				'shiftOpen'   => $agent['shift_open'] ?? '09:00',
 				'shiftClose'  => $agent['shift_close'] ?? '17:00',
 			);
 		}
@@ -288,24 +291,24 @@ class OCWAHELLO_Agents {
 		$popup_side_class = ( 'left' === $position ) ? 'ocwahello-popup--left' : 'ocwahello-popup--right';
 
 		// Style templates.
-		$btn_style        = ocwahello_sanitize_floating_btn_style( $settings->get( 'floating_button_style', 'circle' ) );
-		$btn_label        = $settings->get( 'floating_button_label', '' );
-		$btn_extra_class  = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
+		$btn_style       = ocwahello_sanitize_floating_btn_style( $settings->get( 'floating_button_style', 'circle' ) );
+		$btn_label       = $settings->get( 'floating_button_label', '' );
+		$btn_extra_class = ( 'circle' !== $btn_style ) ? ' floating_button--' . $btn_style : '';
 
 		// Tooltip — disabled for pill style (label text serves the same purpose).
-		$tooltip_enabled  = $settings->get( 'floating_tooltip_enable' );
-		$tooltip_text     = $settings->get( 'floating_tooltip' );
-		$show_tooltip     = ( 'yes' === $tooltip_enabled && '' !== $tooltip_text && 'pill' !== $btn_style );
+		$tooltip_enabled = $settings->get( 'floating_tooltip_enable' );
+		$tooltip_text    = $settings->get( 'floating_tooltip' );
+		$show_tooltip    = ( 'yes' === $tooltip_enabled && '' !== $tooltip_text && 'pill' !== $btn_style );
 		?>
 		<div class="ocwahello-floating-wrap" id="ocwahello-agents-wrap">
 
 			<?php /* Floating trigger button */ ?>
 			<button type="button"
-			        class="floating_button<?php echo esc_attr( $btn_extra_class ); ?> ocwahello-agents-trigger"
-			        aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
-			        aria-expanded="false"
-			        aria-controls="ocwahello-agents-popup"
-			        style="<?php echo esc_attr( $position_css ); ?>">
+					class="floating_button<?php echo esc_attr( $btn_extra_class ); ?> ocwahello-agents-trigger"
+					aria-label="<?php echo esc_attr( 'pill' === $btn_style && '' !== $btn_label ? $btn_label : __( 'Chat on WhatsApp', 'oneclick-whatsapp-hello' ) ); ?>"
+					aria-expanded="false"
+					aria-controls="ocwahello-agents-popup"
+					style="<?php echo esc_attr( $position_css ); ?>">
 				<?php echo ocwahello_svg_whatsapp_float(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<?php if ( 'pill' === $btn_style && '' !== $btn_label ) : ?>
 					<span class="ocwahello-float-label"><?php echo esc_html( $btn_label ); ?></span>
@@ -341,11 +344,11 @@ class OCWAHELLO_Agents {
 		}
 		?>
 			<div class="ocwahello-agents-popup <?php echo esc_attr( $class ); ?>"
-			     id="<?php echo esc_attr( $id ); ?>"
-			     role="dialog"
-			     aria-label="<?php esc_attr_e( 'Select a contact', 'oneclick-whatsapp-hello' ); ?>"
-			     aria-hidden="true"
-			     style="<?php echo esc_attr( $style ); ?>">
+				id="<?php echo esc_attr( $id ); ?>"
+				role="dialog"
+				aria-label="<?php esc_attr_e( 'Select a contact', 'oneclick-whatsapp-hello' ); ?>"
+				aria-hidden="true"
+				style="<?php echo esc_attr( $style ); ?>">
 
 				<div class="ocwahello-popup-header">
 					<span><?php esc_html_e( 'Chat with us', 'oneclick-whatsapp-hello' ); ?></span>
@@ -355,22 +358,23 @@ class OCWAHELLO_Agents {
 				</div>
 
 				<ul class="ocwahello-agents-list" role="list">
-					<?php foreach ( $agents as $i => $agent ) :
+					<?php
+					foreach ( $agents as $i => $agent ) :
 						$message = $agent['message'];
 						$name    = $agent['name'] ?: '+' . $agent['phone'];
 						?>
 						<li class="ocwahello-agent-item"
-						    role="listitem"
-						    data-agent-index="<?php echo esc_attr( $i ); ?>">
+							role="listitem"
+							data-agent-index="<?php echo esc_attr( $i ); ?>">
 							<a class="ocwahello-agent-link"
-							   href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( $agent['phone'], $message ) ); ?>"
-							   <?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-							   data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
-							   <?php if ( 'yes' === $settings->get( 'variables_enable' ) ) : ?>
-							   data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
-							   data-ocwahello-phone="<?php echo esc_attr( $agent['phone'] ); ?>"
-							   <?php endif; ?>
-							   aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), implode( ', ', array_filter( array( $name, $agent['role'] ?? '' ) ) ) ) ); ?>">
+								href="<?php echo esc_attr( OCWAHELLO_Frontend::build_wa_url( $agent['phone'], $message ) ); ?>"
+								<?php echo $target_attr; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								data-ocwahello-agent="<?php echo esc_attr( $agent['name'] ); ?>"
+								<?php if ( 'yes' === $settings->get( 'variables_enable' ) ) : ?>
+								data-ocwahello-template="<?php echo esc_attr( $message ); ?>"
+								data-ocwahello-phone="<?php echo esc_attr( $agent['phone'] ); ?>"
+								<?php endif; ?>
+								aria-label="<?php echo esc_attr( sprintf( /* translators: %s: agent name */ __( 'Chat with %s', 'oneclick-whatsapp-hello' ), implode( ', ', array_filter( array( $name, $agent['role'] ?? '' ) ) ) ) ); ?>">
 								<div class="ocwahello-agent-avatar" aria-hidden="true">
 									<?php
 									$avatar_id  = absint( $agent['avatar'] ?? 0 );
