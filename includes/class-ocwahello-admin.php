@@ -1885,17 +1885,27 @@ class OCWAHELLO_Admin {
 			),
 			'https://www.onlinestorekit.com/support/'
 		);
+		$forum = 'https://wordpress.org/support/plugin/oneclick-whatsapp-hello/';
 		$tiles = array(
 			array( 'book', __( 'Documentation', 'oneclick-whatsapp-hello' ), __( 'Every setting explained, step by step.', 'oneclick-whatsapp-hello' ), ocwahello_url( 'https://www.onlinestorekit.com/docs/ocwh/' ) ),
 			array( 'video-alt3', __( 'Overview video', 'oneclick-whatsapp-hello' ), __( 'See what the plugin does, in about two minutes.', 'oneclick-whatsapp-hello' ), 'https://www.youtube.com/watch?v=Hwcjt6v_X4g' ),
 			array( 'email-alt', __( 'Questions and feature requests', 'oneclick-whatsapp-hello' ), __( 'Ask a question, report a problem, or suggest a feature.', 'oneclick-whatsapp-hello' ), ocwahello_url( $form ) ),
-			array( 'groups', __( 'Support forum', 'oneclick-whatsapp-hello' ), __( 'Ask on WordPress.org, or read what others have asked.', 'oneclick-whatsapp-hello' ), 'https://wordpress.org/support/plugin/oneclick-whatsapp-hello/' ),
+			array( 'groups', __( 'Support forum', 'oneclick-whatsapp-hello' ), __( 'Ask on WordPress.org, or read what others have asked.', 'oneclick-whatsapp-hello' ), $forum ),
 			array( 'welcome-widgets-menus', __( 'Product page', 'oneclick-whatsapp-hello' ), __( 'Features, examples, and answers to common questions.', 'oneclick-whatsapp-hello' ), ocwahello_url( 'https://www.onlinestorekit.com/oneclick-wp-hello/' ) ),
 			array( 'update', __( 'What is new', 'oneclick-whatsapp-hello' ), __( 'The changes in each version.', 'oneclick-whatsapp-hello' ), ocwahello_url( 'https://www.onlinestorekit.com/changelog/oneclick-wp-hello/' ) ),
 			array( 'star-filled', __( 'Leave a review', 'oneclick-whatsapp-hello' ), __( 'A review on WordPress.org helps other people find the plugin.', 'oneclick-whatsapp-hello' ), 'https://wordpress.org/support/plugin/oneclick-whatsapp-hello/reviews/?rate=5#new-post' ),
 			array( 'store', 'Online Store Kit', __( 'My other plugins for WordPress and WooCommerce.', 'oneclick-whatsapp-hello' ), ocwahello_url( 'https://www.onlinestorekit.com/' ) ),
 		);
-		$this->card_open( 'sos', __( 'Help and links', 'oneclick-whatsapp-hello' ), __( 'Start with the documentation. If it does not answer your question, write to me.', 'oneclick-whatsapp-hello' ) );
+		$this->card_open( 'sos', __( 'Help and links', 'oneclick-whatsapp-hello' ) );
+		echo '<p class="owh-card-description">';
+		printf(
+			/* translators: 1: link with the text "support forum on WordPress.org", 2: link with the text "support form of Online Store Kit", 3: email address */
+			esc_html__( 'Start with the documentation. If you need more help with the plugin, post in the %1$s, use the %2$s, or send an email to %3$s.', 'oneclick-whatsapp-hello' ),
+			self::new_tab_link( $forum, __( 'support forum on WordPress.org', 'oneclick-whatsapp-hello' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+			self::new_tab_link( ocwahello_url( $form ), __( 'support form of Online Store Kit', 'oneclick-whatsapp-hello' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
+			'<a href="mailto:support@onlinestorekit.com">support@onlinestorekit.com</a>'
+		);
+		echo '</p>';
 		echo '<div class="owh-features">';
 		foreach ( $tiles as $tile ) {
 			$this->render_tile( $tile[0], self::new_tab_link( $tile[3], $tile[1] ), $tile[2] );
@@ -1906,11 +1916,10 @@ class OCWAHELLO_Admin {
 		$this->card_open( 'admin-users', __( 'Author', 'oneclick-whatsapp-hello' ) );
 		echo '<p class="owh-card-description">';
 		printf(
-			/* translators: 1: link to walterpinem.com, 2: link with the text "free online tools", 3: email address */
-			esc_html__( 'I am Walter Pinem, and I make OneClick WP Hello and the other plugins of Online Store Kit. You can read about my work on %1$s, try my %2$s, or write to %3$s.', 'oneclick-whatsapp-hello' ),
+			/* translators: 1: link to walterpinem.com, 2: link with the text "free online tools" */
+			esc_html__( 'I am Walter Pinem, and I make OneClick WP Hello and the other plugins of Online Store Kit. You can read about my work on %1$s or try my %2$s.', 'oneclick-whatsapp-hello' ),
 			self::new_tab_link( ocwahello_url( 'https://walterpinem.com/' ), 'walterpinem.com' ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
-			self::new_tab_link( ocwahello_url( 'https://walterpinem.me/projects/tools/' ), __( 'free online tools', 'oneclick-whatsapp-hello' ) ), // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
-			'<a href="mailto:hello@walterpinem.me">hello@walterpinem.me</a>'
+			self::new_tab_link( ocwahello_url( 'https://walterpinem.me/projects/tools/' ), __( 'free online tools', 'oneclick-whatsapp-hello' ) ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped there.
 		);
 		echo '</p>';
 		$this->card_close();

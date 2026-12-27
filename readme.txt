@@ -180,7 +180,7 @@ Your number, texts and other settings stay. Some buttons behave a little differe
 
 = Where can I get help? =
 
-Look in the [documentation](https://www.onlinestorekit.com/docs/ocwh/) first. For questions and ideas, write in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsapp-hello/) or through the [support page of Online Store Kit](https://www.onlinestorekit.com/support/).
+Look in the [documentation](https://www.onlinestorekit.com/docs/ocwh/) first. If you need more help with the plugin, post in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsapp-hello/), use the [support form of Online Store Kit](https://www.onlinestorekit.com/support/), or send an email to support@onlinestorekit.com.
 
 == Screenshots ==
 
