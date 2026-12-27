@@ -13,44 +13,56 @@ Let visitors start a WhatsApp chat with one click: contact buttons, a floating b
 
 == Description ==
 
-**OneClick WP Hello** lets visitors reach you on WhatsApp with one click. Put a button in any page, show a floating button on the whole site, let visitors pick the right person from your team, and let readers share your posts. Everything is set on one settings screen, without code.
+[**OneClick WP Hello**](https://www.onlinestorekit.com/oneclick-wp-hello/) adds WhatsApp chat to your WordPress site. Put a contact button in any page, show a floating button on the whole site, let visitors pick the right person from your team, and let readers share your posts. You set it all up on one settings screen, without code.
 
-It is free. There is no paid version.
+It is free, and there is no paid version. You only need a number that uses WhatsApp or WhatsApp Business. No API and no extra account.
 
-### Contact button
+Here is what OneClick WP Hello does, in about two minutes:
 
-* Add it with the shortcode `[wa-hello]` or the WhatsApp Contact Button block.
-* Make as many buttons as you like in the Shortcode Builder, with a live preview. Each has its own text, message, colors, size and alignment, and a short code such as `[wa-hello button="1"]`. Change a button once and it changes on every page.
-* Each button knows who answers: your main number, another number, one agent, or a list of agents to pick from.
+https://www.youtube.com/embed/Hwcjt6v_X4g
+
+The [documentation](https://www.onlinestorekit.com/docs/ocwh/) explains every option step by step, and the [changelog](https://www.onlinestorekit.com/changelog/oneclick-wp-hello/) shows what is new in each version. If you get stuck, [support](https://www.onlinestorekit.com/support/) is there to help.
+
+### Contact buttons
+
+* Add one with the shortcode `[wa-hello]` or the WhatsApp Contact Button block. The block shows the real button in the editor.
+* Make as many buttons as you like in the Shortcode Builder, with a live preview. Each has its own text, message, colors, size, icon and alignment, and a short code such as `[wa-hello button="1"]`. Change a button once and it changes on every page.
+* Choose who answers each button: your main number, another number, one agent, or a list of agents to pick from.
 * The message is already typed when WhatsApp opens. The visitor can still change it.
-* Show it on phones only, if you like.
-* Ask for consent first: a tick box with a link to your privacy policy.
+* Ask for consent first: a tick box with a link to your privacy policy, for the default button and for the buttons you choose in the Shortcode Builder.
+* Show the contact buttons on phones only, if you like.
 * The number is checked while you type. Test it with one click, or scan the QR code with your phone.
+
+Learn how to [place the contact button](https://www.onlinestorekit.com/docs/ocwh/contact-button/) and how to [make your own buttons in the Shortcode Builder](https://www.onlinestorekit.com/docs/ocwh/saved-buttons/), or look up [every option of the shortcodes and blocks](https://www.onlinestorekit.com/docs/ocwh/shortcodes/).
 
 ### Floating button
 
-* Three styles: circle, pill with text, and square. Left or right on the screen.
-* An optional tooltip, and an optional greeting (the chat teaser) that opens the chat when clicked.
-* The greeting can appear right away, after some seconds, or after scrolling down. It stays away for as many days as you choose once a visitor closes it.
-* Choose where the button appears: everywhere, only on chosen posts and pages, or everywhere except those. Every post and page can also have its own choice.
+* Three styles: circle, pill with text, and square. Left or right on the screen, and higher up when a cookie bar or a menu is in the way.
+* An optional tooltip for the circle and the square, and an optional greeting (the chat teaser) that opens the chat when clicked.
+* The greeting can appear right away, after some seconds, or after scrolling down. Once a visitor closes it, it stays away for as many days as you choose.
+* Choose where the button appears: everywhere, only on chosen posts and pages, or everywhere except those. The homepage and lists of posts have switches of their own. Every post and page can also have its own choice, in the editor.
+* Hide it on phones, if you like.
 
-### Agents
+See how to [set up the floating button and the teaser](https://www.onlinestorekit.com/docs/ocwh/floating-button/) and how to [choose where the button shows](https://www.onlinestorekit.com/docs/ocwh/display-rules/).
 
-* Add as many people as you like, with a name, role, number, message and photo.
+### Agents and opening hours
+
+* Add as many people as you like, with a name, role, photo, number and message.
 * With two or more active agents, the floating button opens a list to choose from. With one, it opens that chat directly.
 * Three styles for the list: Classic, Minimal and Dark.
-* Every agent can have working days and hours.
+* Set the days and hours of the whole site, in the time zone you choose. Agents can have hours of their own, also past midnight.
+* When nobody can answer, keep the floating button, hide it, or show a badge or a message of your own. Each button from the Shortcode Builder has its own choice.
+* An optional dot shows whether someone can answer right now.
 
-### Opening hours
-
-* Set the days and hours of the whole site, in the time zone you choose.
-* Agents without hours of their own follow the hours of the site.
-* When nobody can answer, keep the button, hide it, or show a badge or a message of your own.
+Read how to [add your agents](https://www.onlinestorekit.com/docs/ocwh/agents/) and how to [set opening hours and away messages](https://www.onlinestorekit.com/docs/ocwh/opening-hours/).
 
 ### Share button
 
 * Lets readers send the page to anyone in their WhatsApp contacts.
-* Added to your posts automatically (above the text, below it, or both), or anywhere with the shortcode `[wa-hello-share]` or the block.
+* Added to your posts automatically (above the text, below it, or both), or anywhere with the shortcode `[wa-hello-share]` or the WhatsApp Share Button block.
+* Show it on all devices, on phones only or on computers only.
+
+The guide to [the share button](https://www.onlinestorekit.com/docs/ocwh/share-button/) shows every way to place it.
 
 ### Variables
 
@@ -58,36 +70,53 @@ Messages can hold variables that are filled in for the page the visitor is on:
 
 `{page_title}`, `{page_url}`, `{site_name}`, `{site_url}`, `{site_tagline}`, `{current_date}`, `{current_time}`, `{post_author}`, `{post_date}`, `{post_excerpt}`, `{post_category}`
 
+The ones that start with `post_` work on single posts and pages, the category on posts only.
+
+The page about [message variables](https://www.onlinestorekit.com/docs/ocwh/message-variables/) shows what each one turns into.
+
 ### Looks
 
-* Colors, size, corners and shadow, separately for the contact, floating and share buttons. The icon follows the size of the button, or gets a size of its own.
-* A choice of icons for contact and share buttons, or your own image, before or after the text.
+* Colors, size and shadow, separately for the contact, floating and share buttons. Contact and share buttons also have a choice of corners.
+* A choice of icons for contact and share buttons, or your own image, before or after the text. The icon follows the size of the button, or gets a size of its own.
 * An optional pulse around the floating button. It respects the "reduce motion" setting of the visitor's device.
 
-### Click counts
+All choices are in the guide to [colors, sizes and icons](https://www.onlinestorekit.com/docs/ocwh/appearance/).
 
-* A report with charts for the last 7 days, 28 days or 3 months, compared with the time before.
-* See which buttons, agents and pages bring you chats, and on which weekday and at what hour.
+### Click report
+
+* Charts for the last 7 days, 28 days or 3 months, compared with the time before.
+* See which buttons, agents and pages are clicked most, and on which weekday and at what time.
 * Everything is counted on your own site. Off until you switch it on.
-* Can send an event to Google Analytics 4 or the Facebook Pixel, when your site already has them.
+* A small box on your WordPress dashboard with the totals.
+* Can also send each click as an event to Google Analytics 4 or the Facebook Pixel, when your site already has them.
+
+Learn how to [read the click report](https://www.onlinestorekit.com/docs/ocwh/click-report/) and how to [send clicks to Google Analytics 4 and the Facebook Pixel](https://www.onlinestorekit.com/docs/ocwh/google-analytics-facebook-pixel/).
 
 ### Good to know
 
-* Works with WPML and Polylang: every language can have its own texts and numbers.
-* Works from right to left as well.
-* Export, import and reset the settings on the Advanced tab.
+* Works on cached pages: opening hours, dates and times are worked out in the visitor's browser.
+* Works with [WPML and Polylang](https://www.onlinestorekit.com/docs/ocwh/translations/): every language can have its own texts and numbers.
+* Works from right to left, with the keyboard and with screen readers. A complete Indonesian translation is included.
+* You can [export, import and reset](https://www.onlinestorekit.com/docs/ocwh/import-export/) the settings on the Advanced tab.
 * Deleting the plugin keeps your settings, unless you ask for them to be removed too.
 * Styles and scripts load only for the features you use. The plugin adds one small database table, and only when you count clicks.
+* For developers: [CSS classes, options and the filter](https://www.onlinestorekit.com/docs/ocwh/developers/), and the source code on [GitHub](https://github.com/walterpinem/oneclick-wp-hello).
 
-### Privacy
+### Privacy and outside services
 
-The buttons are plain links to WhatsApp. Nothing is sent to WhatsApp before a visitor clicks.
+The buttons are plain links to WhatsApp (wa.me). Nothing is sent to WhatsApp before a visitor clicks. After a click, WhatsApp opens with your number and the message, and its [terms](https://www.whatsapp.com/legal/terms-of-service) and [privacy policy](https://www.whatsapp.com/legal/privacy-policy) apply.
 
 Click counts are stored on your own site: how many clicks per hour, for each button, agent and page. Nothing about the visitor is saved with them. To keep one visitor from inflating them, a scrambled form of the visitor's IP address is kept for up to a day. The chat teaser sets a cookie when a visitor closes it, so that it stays closed.
 
+Google Analytics 4 and the Facebook Pixel only get an event when you switch that on, and only when your site already loads them. This plugin does not load them.
+
+You can read more about [the privacy notice and visitor data](https://www.onlinestorekit.com/docs/ocwh/privacy/) in the documentation.
+
 ### Do you run a WooCommerce store?
 
-[**OneClick Chat to Order**](https://wordpress.org/plugins/oneclick-whatsapp-order/) is made for that. It lets customers order through WhatsApp from product pages, the cart and the thank you page, with product names, prices and quantities filled in. Both plugins work next to each other. [Read the documentation](https://www.onlinestorekit.com/docs/octo/).
+[**OneClick Chat to Order**](https://www.onlinestorekit.com/oneclick-chat-to-order/) is made for that. It lets customers order through WhatsApp from product pages, the cart and the thank you page, with product names, prices and quantities filled in. It is free on [WordPress.org](https://wordpress.org/plugins/oneclick-whatsapp-order/), and both plugins work next to each other.
+
+OneClick WP Hello is an independent plugin. It is not made, endorsed or sponsored by WhatsApp or Meta. WhatsApp is a trademark of WhatsApp LLC.
 
 == Installation ==
 
@@ -97,11 +126,17 @@ Click counts are stored on your own site: how many clicks per hour, for each but
 4. Type your WhatsApp number with the country code, for example 6281234567890, and save.
 5. Put `[wa-hello]` or the WhatsApp Contact Button block in a page, or switch on the floating button on the **Floating** tab.
 
+If you want more help, follow the steps to [install the plugin](https://www.onlinestorekit.com/docs/ocwh/installation/) and to [add your number and your first button](https://www.onlinestorekit.com/docs/ocwh/first-button/).
+
 == Frequently Asked Questions ==
 
 = Is it free? =
 
 Yes. There is no paid version and no locked feature.
+
+= Do I need the WhatsApp Business API? =
+
+No. Any number that uses WhatsApp or WhatsApp Business works. The plugin opens a chat with that number. It does not send messages by itself, and it is not a bot.
 
 = How should I write my number? =
 
@@ -109,15 +144,15 @@ With the country code and without a 0 or + in front. An Indonesian number such a
 
 = How do I show the contact button? =
 
-Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. For a button with its own look, or one that you use on several pages, make it in the Shortcode Builder on the **Buttons** tab and put its shortcode in your pages.
+Put the shortcode `[wa-hello]` in any post, page or text widget, or add the WhatsApp Contact Button block. A button can differ from your settings: `[wa-hello phone="6281234567890" text="Chat now" message="Hi, I need help" align="center"]`. For a button with its own look, or one that you use on several pages, make it in the Shortcode Builder on the **Buttons** tab and put its shortcode in your pages. All options are in the [shortcode and block reference](https://www.onlinestorekit.com/docs/ocwh/shortcodes/).
 
 = How do I make a button for one agent? =
 
-Choose the agent in the block or for a button in the Shortcode Builder. As a shortcode it looks like `[wa-hello agent="2"]`: the second agent on the **Agents** tab. For a button that lets visitors pick from several agents, tick those agents in the Shortcode Builder.
+Choose the agent in the block or for a button in the Shortcode Builder. As a shortcode it looks like `[wa-hello agent="2"]`. The number is the one in front of the agent's name on the **Agents** tab, and it stays the same when you move agents. For a button that lets visitors pick from several agents, tick those agents in the Shortcode Builder.
 
 = Can I show the button on phones only? =
 
-Yes. Switch on **Phones only** on the **Buttons** tab. Screens up to 768 pixels wide count as phones.
+Yes. For contact buttons, switch on **Phones only** on the **Buttons** tab. The share button has its own choice of devices. Screens up to 768 pixels wide count as phones.
 
 = Can I show the floating button only during opening hours? =
 
@@ -127,17 +162,25 @@ Yes. On the **Agents** tab, open **Availability**, switch on **Use hours** and *
 
 Yes. Type `{page_title}`, or click the variable above the message field. Under **Buttons**, Variables, you can switch them off. The share button always fills them in.
 
+= Does it work with a cache plugin? =
+
+Yes. Opening hours, dates and times are worked out in the visitor's browser, so a cached page shows them right too. After you change a setting, empty the cache once.
+
 = The chat teaser does not show. Why? =
 
-Your browser probably remembers that you closed it. The **Floating** tab has a button to make it forget, under **Chat Teaser**.
+Your browser probably remembers that you closed it. The **Floating** tab has a button to make it forget, under **Chat Teaser**. More answers are on the [troubleshooting page](https://www.onlinestorekit.com/docs/ocwh/troubleshooting/).
 
 = Does it work with WooCommerce? =
 
-The buttons work on any page, products included. For orders with product names, prices and quantities, use [OneClick Chat to Order](https://wordpress.org/plugins/oneclick-whatsapp-order/).
+The buttons work on any page, products included. For orders with product names, prices and quantities, use [OneClick Chat to Order](https://www.onlinestorekit.com/oneclick-chat-to-order/).
+
+= I update from 1.0.0. What changes? =
+
+Your number, texts and other settings stay. Some buttons behave a little differently, for example the share button now opens the list of contacts. Read [what changes when you update to 1.1.0](https://www.onlinestorekit.com/docs/ocwh/update-to-1-1-0/) before you update.
 
 = Where can I get help? =
 
-Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsapp-hello/) or through my [contact page](https://walterpinem.me/projects/contact/).
+Look in the [documentation](https://www.onlinestorekit.com/docs/ocwh/) first. For questions and ideas, write in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsapp-hello/) or through the [support page of Online Store Kit](https://www.onlinestorekit.com/support/).
 
 == Screenshots ==
 
@@ -153,6 +196,8 @@ Ask in the [support forum](https://wordpress.org/support/plugin/oneclick-whatsap
 10. The Analytics tab: clicks per day, button, agent and page.
 
 == Changelog ==
+
+The history of all versions is also on the [changelog page](https://www.onlinestorekit.com/changelog/oneclick-wp-hello/).
 
 = 1.1.0 =
 
