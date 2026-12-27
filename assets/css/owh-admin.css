@@ -1097,10 +1097,6 @@ form + [data-owh-section="settings"] {
 	gap: 12px;
 }
 
-.owh-links {
-	margin: 0;
-}
-
 /* Welcome ------------------------------------------------------------------ */
 
 .owh-steps {

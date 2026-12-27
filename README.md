@@ -78,4 +78,4 @@ Indonesian (`id_ID`) comes with the plugin. Other languages are welcome on [tran
 
 [GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) or later.
 
-Made by [Walter Pinem](https://walterpinem.me/). For WooCommerce stores there is [OneClick Chat to Order](https://www.onlinestorekit.com/oneclick-chat-to-order/).
+Made by [Walter Pinem](https://walterpinem.com/). For WooCommerce stores there is [OneClick Chat to Order](https://www.onlinestorekit.com/oneclick-chat-to-order/).

@@ -8,7 +8,7 @@
  * @subpackage OneClick_WP_Hello/includes
  * @since      1.1.0
  * @author     Walter Pinem
- * @link       https://walterpinem.me
+ * @link       https://walterpinem.com
  * @copyright  Copyright (c) 2019–2026, Walter Pinem
  * @license    https://www.gnu.org/licenses/gpl-3.0.html GNU General Public License v3.0
  */

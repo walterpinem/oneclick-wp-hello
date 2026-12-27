@@ -1,11 +1,11 @@
 <?php
 /**
  * Plugin Name:       OneClick WP Hello
- * Plugin URI:        https://walterpinem.me/projects/oneclick-wp-hello/
+ * Plugin URI:        https://www.onlinestorekit.com/oneclick-wp-hello/
  * Description:       Let visitors start a WhatsApp chat with one click: contact buttons, a floating button, several agents, opening hours and a share button.
  * Version:           1.1.0
  * Author:            Walter Pinem
- * Author URI:        https://walterpinem.me/
+ * Author URI:        https://walterpinem.com/
  * Text Domain:       oneclick-whatsapp-hello
  * Domain Path:       /languages
  * License:           GPL-3.0
