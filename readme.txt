@@ -199,7 +199,7 @@ Look in the [documentation](https://www.onlinestorekit.com/docs/ocwh/) first. Fo
 
 The history of all versions is also on the [changelog page](https://www.onlinestorekit.com/changelog/oneclick-wp-hello/).
 
-= 1.1.0 =
+= 1.1.0 - December 27, 2026 =
 
 **You may notice this on your site**
 
