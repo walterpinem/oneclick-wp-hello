@@ -201,7 +201,7 @@ class OCWAHELLO_Agents {
 			'name'         => sanitize_text_field( $raw['name'] ?? '' ),
 			'role'         => sanitize_text_field( $raw['role'] ?? '' ),
 			'phone'        => ocwahello_sanitize_phone_number( is_scalar( $raw['phone'] ?? '' ) ? $raw['phone'] ?? '' : '' ),
-			'message'      => sanitize_textarea_field( $raw['message'] ?? '' ),
+			'message'      => ocwahello_sanitize_message( $raw['message'] ?? '' ),
 			'avatar'       => absint( $raw['avatar'] ?? 0 ),
 			'active'       => ( isset( $raw['active'] ) && 'yes' === $raw['active'] ) ? 'yes' : '',
 			'shift_enable' => ( isset( $raw['shift_enable'] ) && 'yes' === $raw['shift_enable'] ) ? 'yes' : '',

@@ -2044,6 +2044,14 @@ class OCWAHELLO_Admin {
 				'sort_column' => 'post_title',
 			)
 		);
+		if ( '' !== $selected && ! in_array( $selected, wp_list_pluck( $pages, 'post_name' ), true ) ) {
+			// Not in the list right now, such as a draft or a page in another language. Without it, saving the tab would lose the choice.
+			$page    = get_page_by_path( $selected );
+			$pages[] = (object) array(
+				'post_name'  => $selected,
+				'post_title' => $page ? $page->post_title : urldecode( $selected ),
+			);
+		}
 		echo '<select name="' . esc_attr( $name ) . '" id="' . esc_attr( $name ) . '">';
 		echo '<option value="">' . esc_html__( 'Select a page', 'oneclick-whatsapp-hello' ) . '</option>';
 		foreach ( $pages as $page ) {

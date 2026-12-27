@@ -243,7 +243,7 @@ The history of all versions is also on the [changelog page](https://www.onlinest
 * The privacy tick box works for every button on a page.
 * Opening hours past midnight, and time zones such as +07:00.
 * `{current_date}` and `{current_time}` are right on cached pages. Page titles with `$` or quotes arrive whole.
-* Messages with line breaks, quotes, `&` or `]` arrive as typed, from settings, shortcodes and blocks.
+* Messages with line breaks, quotes, `&`, `]` or a link with codes such as `%20` arrive as typed, from settings, shortcodes and blocks.
 * Middle click and Ctrl+click on a button with variables.
 * The share button no longer ends up in excerpts or in other posts listed on a page.
 * Agents can be reached with the keyboard only when the list is open, and a long list scrolls.
@@ -252,7 +252,7 @@ The history of all versions is also on the [changelog page](https://www.onlinest
 * An agent keeps its shortcode number when you move or remove others.
 * The choice in the editor also counts for the page of posts and the shop page.
 * `{page_title}` on lists of posts, and `{current_date}` in languages where the month changes next to a day.
-* The privacy link to a page below another page. A consent text or page that was left empty no longer gives an empty line or a dead link.
+* The privacy link to a page below another page. The page you chose also stays chosen while it is a draft or in another language, and its address can be in any script. A consent text or page that was left empty no longer gives an empty line or a dead link.
 * Photos of agents are no longer mixed up when you import on another site.
 * Backslashes in front of quotes in agents. If you still see one from before, delete it once.
 * A blank page after saving on some servers.
@@ -284,4 +284,4 @@ The history of all versions is also on the [changelog page](https://www.onlinest
 == Upgrade Notice ==
 
 = 1.1.0 =
-New settings screen, opening hours, better blocks, WPML and Polylang support, and many fixes. Share buttons now open WhatsApp's contact list, and the floating button also shows when only agents have a number.
+New settings screen, opening hours, better blocks, WPML and Polylang support, and many fixes. Share buttons now open WhatsApp's contact list, and the floating button also shows when only agents have a number. With a cache plugin, empty its cache after the update.

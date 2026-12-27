@@ -165,7 +165,7 @@ class OCWAHELLO_Buttons {
 			'id'      => min( absint( $raw['id'] ?? 0 ), 999999999 ), // "shortcode-" and the number must fit in the column for clicks.
 			'name'    => sanitize_text_field( $raw['name'] ?? '' ),
 			'text'    => sanitize_text_field( $raw['text'] ?? '' ),
-			'message' => sanitize_textarea_field( $raw['message'] ?? '' ),
+			'message' => ocwahello_sanitize_message( $raw['message'] ?? '' ),
 			'who'     => $one_of( 'who', array( 'main', 'number', 'agents' ) ),
 			'phone'   => ocwahello_sanitize_phone_number( (string) ( $raw['phone'] ?? '' ) ),
 			'agents'  => array_values( array_unique( array_filter( array_map( 'absint', (array) ( $raw['agents'] ?? array() ) ) ) ) ),

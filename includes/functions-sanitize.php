@@ -208,6 +208,16 @@ function ocwahello_sanitize_timezone( $value ) {
 }
 
 /**
+ * Sanitize a message. Alone, sanitize_textarea_field() cuts codes such as %20 out of a link and so breaks it.
+ *
+ * @param  mixed $value Raw input, without slashes.
+ * @return string
+ */
+function ocwahello_sanitize_message( $value ) {
+	return str_replace( '&#37;', '%', sanitize_textarea_field( str_replace( '%', '&#37;', $value ) ) );
+}
+
+/**
  * Sanitize the value of any setting by its key. Used when saving a tab and when importing a file.
  *
  * @param  string $key   Key in OCWAHELLO_Settings::DEFAULTS.
@@ -245,10 +255,15 @@ function ocwahello_sanitize_setting( $key, $value ) {
 			return ocwahello_sanitize_phone_number( $value );
 		case 'gdpr_message':
 			return wp_kses_post( $value );
+		case 'gdpr_privacy_page':
+			return sanitize_title_with_dashes( $value ); // sanitize_text_field() would empty an address in Arabic or Russian letters.
+		case 'floating_button_label':
+			$value = sanitize_text_field( $value );
+			return __( 'Chat with us', 'oneclick-whatsapp-hello' ) === $value ? $default : $value; // The field shows the default translated.
 		case 'shortcode_message':
 		case 'floating_message':
 		case 'share_message_template':
-			return sanitize_textarea_field( $value );
+			return ocwahello_sanitize_message( $value );
 		case 'shortcode_target':
 		case 'floating_target':
 		case 'share_target':

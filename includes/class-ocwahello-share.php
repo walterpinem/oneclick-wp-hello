@@ -77,7 +77,7 @@ class OCWAHELLO_Share {
 
 		// Sanitize inline overrides.
 		$override_text     = sanitize_text_field( $atts['text'] );
-		$override_template = sanitize_textarea_field( $atts['template'] );
+		$override_template = ocwahello_sanitize_message( $atts['template'] );
 		$extra_class       = implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $atts['class'] ) ) ) );
 
 		// Resolve alignment: per-instance attribute overrides the global default.

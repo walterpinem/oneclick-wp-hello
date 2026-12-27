@@ -185,8 +185,8 @@ class OCWAHELLO_Frontend {
 
 		// A saved button says itself whether it asks. Of the others, one with a number of its own shows no consent notice.
 		$consent = 'yes' === $this->settings->get( 'gdpr_status_enable' ) && ( $saved ? 'yes' === $saved['consent'] : ! $agent && '' === $atts['phone'] );
-		if ( $consent && is_feed() ) {
-			return ''; // Nothing there to agree with.
+		if ( ( $consent || $list ) && is_feed() ) {
+			return ''; // Nothing there to agree with, and no script that opens the list.
 		}
 		$align = in_array( $atts['align'], array( 'left', 'center', 'right', 'full' ), true ) ? $atts['align'] : $this->settings->get( 'shortcode_align', '' );
 		$style = $saved && 'own' === $saved['look'] ? OCWAHELLO_Appearance::custom_properties( $saved ) : '';
